@@ -20,7 +20,7 @@
           <div class="flex flex-col items-center text-center">
             <h2
               id="our-story-title"
-              class="font-display text-4xl text-ink sm:text-5xl lg:text-[56px] font-semibold"
+              class="section-title"
             >
               Our Journey &amp; Philosophy
             </h2>

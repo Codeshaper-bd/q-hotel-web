@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  /* Shared section heading: 44px / 54px from `sm` up, scaled down on phones
+     so long titles don't break awkwardly. Sections on dark surfaces override
+     the colour with a text utility. */
+  .section-title {
+    @apply font-display text-[2rem] font-normal leading-10 text-[#0F0F10] sm:text-[2.75rem] sm:leading-[3.375rem];
+  }
+}
+
 @font-face {
   font-family: 'Avenir';
   font-style: normal;

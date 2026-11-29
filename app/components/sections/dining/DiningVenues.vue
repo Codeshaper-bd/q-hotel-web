@@ -14,7 +14,7 @@
       <div class="mb-14 flex flex-col items-center text-center">
         <h2
           id="dining-section-title"
-          class="font-display font-semibold text-4xl sm:text-5xl text-[#0F0F10] lg:text-[56px]"
+          class="section-title"
         >
           Exceptional Dining, Every Time
         </h2>

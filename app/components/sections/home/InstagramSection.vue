@@ -32,7 +32,7 @@
     <BaseContainer size="xl">
       <FadeReveal>
         <div class="relative flex flex-col items-center text-center">
-          <h2 id="experience-title" class="font-display text-[32px] text-ink sm:text-5xl">
+          <h2 id="experience-title" class="section-title">
             Experience Q Hotel Dhaka
           </h2>
           <BaseArrowCta

@@ -7,7 +7,7 @@
   <div :id="id" class="scroll-mt-24 bg-[#FDFBF7] py-10 px-10">
     <FadeReveal>
       <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-        <h2 class="text-[44px] font-semibold text-[#000000]">{{ name }}</h2>
+        <h2 class="section-title">{{ name }}</h2>
         <span
           v-if="reservationRecommended"
           class="inline-flex items-center gap-2 border border-copper px-4 py-2 text-sm font-medium uppercase text-copper"

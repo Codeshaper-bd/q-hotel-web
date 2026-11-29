@@ -37,7 +37,7 @@
               </p>
               <h2
                 id="long-stay-savings-title"
-                class="mt-3 font-display text-4xl font-semibold text-paper sm:text-5xl lg:text-[56px] lg:leading-[66px]"
+                class="section-title mt-3 text-paper"
               >
                 Stay More, Save More
               </h2>

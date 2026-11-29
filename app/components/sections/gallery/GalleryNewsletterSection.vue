@@ -42,7 +42,7 @@
 
               <h2
                 id="gallery-connect-title"
-                class="mt-8 font-display text-3xl font-semibold text-ink sm:text-4xl lg:text-[44px] lg:leading-[54px] max-w-[464px]"
+                class="section-title mt-8 max-w-[464px]"
               >
                 Stay up to date with Q Hotel Dhaka
               </h2>

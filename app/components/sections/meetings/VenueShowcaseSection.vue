@@ -142,7 +142,7 @@ const {
         <div class="mb-14 flex flex-col items-center text-center">
           <h2
             id="venue-showcase-title"
-            class="font-display text-4xl text-ink sm:text-5xl"
+            class="section-title"
           >
             Find The Perfect Venue
           </h2>

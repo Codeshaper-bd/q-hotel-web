@@ -1,7 +1,7 @@
 <template>
   <BaseSection tone="paper" spacing="lg" container-size="xl" class="!pt-4 sm:!pt-5">
     <div class="flex flex-col items-center text-center">
-      <h2 class="font-display text-4xl  sm:text-5xl lg:text-[56px] text-[#0F0F10]">
+      <h2 class="section-title">
         Make a Reservation Today
       </h2>
 

@@ -18,7 +18,7 @@
       <div class="flex flex-col items-center text-center">
         <h2
           id="long-stay-rooms-title"
-          class="font-display text-4xl text-ink sm:text-5xl lg:text-[56px]"
+          class="section-title"
         >
           Rooms and Suites
         </h2>

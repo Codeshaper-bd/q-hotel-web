@@ -20,7 +20,7 @@
         <h2
           data-reveal-item
           id="terms-title"
-          class="font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl lg:text-[56px]"
+          class="section-title"
         >
           Find the Places That Matter Most
         </h2>

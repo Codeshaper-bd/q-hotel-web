@@ -5,7 +5,7 @@
     email/CRM backend exists for this project yet.
   -->
   <form ref="formRef" class="bg-[#fdfbf7] p-7 sm:p-10" aria-labelledby="contact-form-title" @submit.prevent="handleSubmit">
-    <h2 id="contact-form-title" class="font-display text-3xl font-semibold text-ink sm:text-[2.75rem]">
+    <h2 id="contact-form-title" class="section-title">
       Request Information
     </h2>
 

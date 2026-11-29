@@ -14,7 +14,7 @@
       <div class="flex flex-col items-center text-center">
         <h2
           id="long-stay-amenities-title"
-          class="font-display text-4xl text-ink sm:text-5xl lg:text-[56px] font-semibold"
+          class="section-title"
         >
           Thoughtful Amenities For A <br />
           Seamless Stay

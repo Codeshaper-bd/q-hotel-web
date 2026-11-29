@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="flex flex-col items-center text-center">
-      <h2 class="font-display text-4xl text-ink sm:text-5xl">What's Next?</h2>
+      <h2 class="section-title">What's Next?</h2>
       <p class="mt-3 text-base text-ink/60">Everything you need for a seamless stay.</p>
     </div>
 

@@ -165,7 +165,7 @@ const firstFacilityIndexInFinalRow = facilities.length - 3;
         <div class="text-center">
           <h2
             id="facilities-amenities-title"
-            class="font-display text-4xl font-semibold sm:text-5xl"
+            class="section-title"
           >
             Our Hotel Facilities
           </h2>

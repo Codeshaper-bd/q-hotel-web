@@ -7,7 +7,7 @@
   -->
   <BaseSection tone="paper" spacing="lg" container-size="lg" aria-labelledby="faqs-list-title" class="!pb-4 sm:!pb-8">
     <div class="flex flex-col items-center text-center">
-      <h2 id="faqs-list-title" class="font-display text-4xl text-ink sm:text-5xl">
+      <h2 id="faqs-list-title" class="section-title">
         Everything You Need To Know
       </h2>
       <p class="mt-4 max-w-xl text-ink/60">
