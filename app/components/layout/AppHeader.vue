@@ -5,12 +5,12 @@
       'fixed inset-x-0 top-0 z-40 transition-[opacity,transform] duration-normal ease-in-out motion-reduce:transition-none',
       headerVisibilityClass,
     ]"
-    :inert="isHeaderHidden"
+    :inert="!isMenuRevealed"
   >
     <!-- Solid paper background, crossfaded in as a layer -->
     <div
       :class="[
-        'absolute inset-0 border-b bg-paper transition-[opacity,border-color] duration-normal ease-premium',
+        'absolute inset-0 border-b bg-paper transition-[opacity,border-color] duration-slow ease-in-out motion-reduce:transition-none',
         hasSolidBackground ? 'opacity-100' : 'opacity-0',
         hasScrolledPastCover ? 'border-line/70' : 'border-transparent',
       ]"
@@ -231,9 +231,6 @@ const isMenuRevealed = useState("hero-menu-revealed", () => true);
 // footage; HeroSection allows it again near the journey's end (default: allowed)
 const isNavGlassAllowed = useState("hero-nav-glass", () => true);
 
-// Sections that own the viewport (e.g. the Rooms showcase) can ask the fixed
-// header to stay tucked away while they are active, even when scrolling stops.
-const isSectionNavHidden = useState("section-nav-hidden", () => false);
 const activeMenuId = ref<string | null>(null);
 const isMobileOpen = ref(false);
 const isScrolledPastHero = ref(false);
@@ -253,40 +250,11 @@ const isHome = computed(() => route.path === "/");
 // Dismissal lives for the tab session only (sessionStorage): closing the bar
 // never snaps it back mid-session, but a fresh visit sees it again.
 const PROMO_STORAGE_KEY = "q-hotel-promo-dismissed";
-const PROMO_SCROLL_IDLE_DELAY = 180;
 const promoDismissed = ref(false);
-const isPromoScrollHidden = ref(false);
-let lastScrollY = 0;
-let promoRevealTimer: ReturnType<typeof setTimeout> | undefined;
 
-const showPromoBar = computed(
-  () => isHome.value && !promoDismissed.value && !isPromoScrollHidden.value,
-);
-
-function clearPromoRevealTimer() {
-  if (!promoRevealTimer) return;
-  clearTimeout(promoRevealTimer);
-  promoRevealTimer = undefined;
-}
-
-function schedulePromoReveal() {
-  clearPromoRevealTimer();
-  promoRevealTimer = setTimeout(() => {
-    isPromoScrollHidden.value = false;
-    promoRevealTimer = undefined;
-  }, PROMO_SCROLL_IDLE_DELAY);
-}
-
-function resetPromoScrollState() {
-  clearPromoRevealTimer();
-  isPromoScrollHidden.value = false;
-  if (import.meta.client) {
-    lastScrollY = Math.max(window.scrollY, 0);
-  }
-}
+const showPromoBar = computed(() => isHome.value && !promoDismissed.value);
 
 function handlePromoDismiss() {
-  clearPromoRevealTimer();
   promoDismissed.value = true;
   if (import.meta.client) {
     sessionStorage.setItem(PROMO_STORAGE_KEY, "1");
@@ -339,79 +307,17 @@ const hasSolidBackground = computed(
     isMobileOpen.value,
 );
 
-// ─── Scroll header hide ───────────────────────────────────────────
-// Any scroll gesture tucks the header away; stopping brings it back
-// so the navigation is always one gesture away.
-const HEADER_HIDE_THRESHOLD = 80;
-const HEADER_SCROLL_IDLE_DELAY = 180;
-const isHeaderScrollHidden = ref(false);
-let headerRevealTimer: ReturnType<typeof setTimeout> | undefined;
-
-const isHeaderHidden = computed(
-  () =>
-    !isMenuRevealed.value ||
-    isHeaderScrollHidden.value ||
-    isSectionNavHidden.value,
+// The header stays fixed while scrolling. It is only tucked away while the
+// home hero intro holds the menu back.
+const headerVisibilityClass = computed(() =>
+  isMenuRevealed.value
+    ? "translate-y-0 opacity-100"
+    : "-translate-y-4 opacity-0",
 );
 
-const headerVisibilityClass = computed(() => {
-  if (!isMenuRevealed.value) return "-translate-y-4 opacity-0";
-  return isHeaderScrollHidden.value || isSectionNavHidden.value
-    ? "-translate-y-full opacity-0"
-    : "translate-y-0 opacity-100";
-});
-
-function clearHeaderRevealTimer() {
-  if (!headerRevealTimer) return;
-  clearTimeout(headerRevealTimer);
-  headerRevealTimer = undefined;
-}
-
-function scheduleHeaderReveal() {
-  clearHeaderRevealTimer();
-  headerRevealTimer = setTimeout(() => {
-    isHeaderScrollHidden.value = false;
-    headerRevealTimer = undefined;
-  }, HEADER_SCROLL_IDLE_DELAY);
-}
-
-function resetHeaderScrollState() {
-  clearHeaderRevealTimer();
-  isHeaderScrollHidden.value = false;
-}
-
 function handleScroll() {
-  const currentScrollY = Math.max(window.scrollY, 0);
   const threshold = isHome.value ? window.innerHeight * 0.5 : 80;
-  const hasScrollPositionChanged = currentScrollY !== lastScrollY;
-
-  isScrolledPastHero.value = currentScrollY > threshold;
-
-  if (
-    isHome.value &&
-    !promoDismissed.value &&
-    hasScrollPositionChanged
-  ) {
-    isPromoScrollHidden.value = true;
-    schedulePromoReveal();
-  }
-
-  if (hasScrollPositionChanged) {
-    const shouldKeepHeaderVisible =
-      currentScrollY <= HEADER_HIDE_THRESHOLD ||
-      activeMenuId.value !== null ||
-      isMobileOpen.value;
-
-    if (shouldKeepHeaderVisible) {
-      clearHeaderRevealTimer();
-      isHeaderScrollHidden.value = false;
-    } else {
-      isHeaderScrollHidden.value = true;
-      scheduleHeaderReveal();
-    }
-  }
-
-  lastScrollY = currentScrollY;
+  isScrolledPastHero.value = window.scrollY > threshold;
 }
 
 const activeMegaMenuItem = computed(
@@ -475,15 +381,12 @@ watch(
   () => {
     isMobileOpen.value = false;
     closeMenu();
-    resetPromoScrollState();
-    resetHeaderScrollState();
     nextTick(() => handleScroll());
   },
 );
 
 onMounted(() => {
   document.addEventListener("click", handleDocumentClick);
-  lastScrollY = Math.max(window.scrollY, 0);
   window.addEventListener("scroll", handleScroll, { passive: true });
   handleScroll();
 
@@ -506,8 +409,6 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener("click", handleDocumentClick);
   window.removeEventListener("scroll", handleScroll);
-  clearPromoRevealTimer();
-  clearHeaderRevealTimer();
   if (closeTimer) clearTimeout(closeTimer);
 });
 </script>

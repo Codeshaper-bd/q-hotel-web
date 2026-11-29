@@ -328,7 +328,6 @@ onMounted(async () => {
         scrollTrigger: {
           trigger: sectionElement,
           // The stage fills the whole viewport; the fixed header overlays it
-          // while visible and tucks away on scroll
           start: "top top",
           end: () => `+=${mediaLayers.length * window.innerHeight * 0.8}`,
           pin: true,
