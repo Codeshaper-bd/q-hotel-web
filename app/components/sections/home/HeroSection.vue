@@ -17,7 +17,7 @@
         :quality="90"
         sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw xxl:100vw"
         priority
-        class="h-full w-full object-[center_100%] md:object-[center_68%] xl:object-[center_20%]"
+        class="h-full w-full object-[center_100%] md:object-[center_68%] xl:-translate-y-[6%] xl:object-[center_20%]"
       />
 
       <!-- Phone / tablet follow the Figma frames (clear sky, then a 0.7 black
