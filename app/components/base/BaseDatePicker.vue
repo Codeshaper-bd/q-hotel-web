@@ -194,7 +194,7 @@ function formatDisplay(iso: string): string {
 
 function dayClass(cell: CalendarCell): string[] {
   const classes = [
-    "mx-auto flex h-9 w-9 items-center justify-center rounded-full text-base font-semibold transition-colors duration-fast",
+    "mx-auto flex h-9 w-9 items-center justify-center rounded-full pt-[5px] text-base font-semibold transition-colors duration-fast",
   ]
   if (cell.disabled) {
     classes.push("cursor-not-allowed text-[#B9B9B9]")
