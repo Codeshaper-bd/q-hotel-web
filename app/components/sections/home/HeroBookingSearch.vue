@@ -341,7 +341,7 @@ const checkOut = ref(props.initialQuery?.checkOut ?? (startEmpty ? '' : addDaysI
 const rooms = ref(props.initialQuery?.rooms ?? 1)
 const adults = ref(props.initialQuery?.adults ?? 2)
 const children = ref(props.initialQuery?.children ?? 0)
-const promoCode = ref(props.initialQuery?.promoCode ?? '')
+const promoCode = ref(props.initialQuery?.promoCode || '0')
 
 /** The guests field shows placeholders until the guest makes a selection */
 const placeholders = ref(startEmpty)
@@ -350,7 +350,7 @@ const placeholders = ref(startEmpty)
 // glass hero bar vs. the white, champagne-bordered bar on the /rooms banner
 const barClass = computed(() => props.tone === 'light'
   ? 'bg-white shadow-[0_20px_60px_-20px_rgba(255,255,255,0.9),0_10px_30px_-10px_rgba(15,15,16,0.12)]'
-  : 'bg-ink/60 shadow-[0_20px_60px_-20px_rgba(255,255,255,0.28)]')
+  : 'border border-[#EAD09F]/45 bg-ink/60')
 const labelClass = computed(() => props.tone === 'light' ? 'text-ink/60' : 'text-paper/70')
 const iconClass = computed(() => props.tone === 'light' ? 'text-ink/70' : 'text-paper')
 const valueClass = computed(() => props.tone === 'light' ? 'text-ink' : 'text-paper')
