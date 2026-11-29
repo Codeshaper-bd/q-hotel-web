@@ -316,7 +316,7 @@ const headerVisibilityClass = computed(() =>
 );
 
 function handleScroll() {
-  const threshold = isHome.value ? window.innerHeight * 0.5 : 80;
+  const threshold = isHome.value ? window.innerHeight * 0.2 : 80;
   isScrolledPastHero.value = window.scrollY > threshold;
 }
 
