@@ -20,7 +20,7 @@ useWordReveal(titleRef);
     <!-- Heading sits above the map on the section's own night colour; the
          map's top edge feathers into that same colour, so the two read as one
          surface rather than a title stacked on a panel -->
-    <BaseContainer size="xl" class="relative z-10 pt-20 sm:pt-24">
+    <BaseContainer size="xl" class="relative z-10 pt-16 md:pt-20 desktop:pt-24">
       <h2
         id="location-title"
         ref="titleRef"

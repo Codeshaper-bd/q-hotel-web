@@ -158,7 +158,7 @@ const firstFacilityIndexInFinalRow = facilities.length - 3;
 <template>
   <section
     aria-labelledby="facilities-amenities-title"
-    class="pt-20 text-ink sm:pt-24"
+    class="pt-16 text-ink md:pt-20 desktop:pt-24"
   >
     <BaseContainer size="xl">
       <FadeReveal>
@@ -179,7 +179,7 @@ const firstFacilityIndexInFinalRow = facilities.length - 3;
             class="flex min-h-72 flex-col justify-center px-5 py-10 sm:px-8 lg:aspect-[4/5] lg:px-5 xl:px-8"
           >
             <h3
-              class="font-display text-xl lg:text-[28px] text-[#A75B27] font-semibold"
+              class="font-display text-xl lg:text-[22px] desktop:text-[28px] text-[#A75B27] font-semibold"
             >
               Everything You Need,<br />All in One Place
             </h3>
@@ -231,7 +231,7 @@ const firstFacilityIndexInFinalRow = facilities.length - 3;
                 </div>
 
                 <h3
-                  class="mt-4 font-display text-xl lg:text-[28px] text-[#EED4A3] font-semibold"
+                  class="mt-4 font-display text-xl lg:text-[22px] desktop:text-[28px] text-[#EED4A3] font-semibold"
                 >
                   {{ facility.title }}
                 </h3>

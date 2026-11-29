@@ -35,12 +35,12 @@
 
         <h1
           id="confirmed-title"
-          class="font-display text-4xl text-paper sm:text-5xl lg:text-[56px] font-semibold"
+          class="hero-title font-display text-paper font-semibold"
         >
           Booking Confirmed
         </h1>
 
-        <p class="max-w-xl text-lg font-medium text-white ">
+        <p class="max-w-xl text-sm font-medium text-white md:text-base">
           Thank you, {{ guestFirstName }}! Your reservation has been
           successfully confirmed. We've sent the confirmation details to
           <span class="text-[#E9C588]">{{ guestEmail }}</span

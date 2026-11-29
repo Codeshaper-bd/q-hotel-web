@@ -17,7 +17,7 @@
 
     <div class="mx-auto mt-16 max-w-3xl space-y-14">
       <div v-for="(category, categoryIndex) in categories" :key="category.title">
-        <h3 class="font-display text-2xl font-semibold text-[#373737]">
+        <h3 class="font-display text-[22px] font-semibold text-[#373737] desktop:text-2xl">
           {{ category.title }}
         </h3>
         <FaqAccordion :items="category.items" :id-prefix="`faq-${categoryIndex}`" class="mt-4" />

@@ -7,7 +7,7 @@
   <section
     ref="sectionRef"
     aria-labelledby="newsletter-title"
-    class="bg-paper px-5 pb-20  text-center text-ink sm:px-6"
+    class="bg-paper px-5 pb-16 text-center text-ink sm:px-6 md:pb-20"
   >
     <!-- The title animates itself (words rise, like the hero); the form then
          rises in as the same wave the other sections use (useWaveReveal) -->
@@ -15,9 +15,10 @@
       <h2
         id="newsletter-title"
         ref="titleRef"
-        class="mx-auto max-w-[34rem] font-display text-xl font-normal leading-[26px] text-ink sm:text-2xl sm:leading-[30px]"
+        class="mx-auto max-w-[36rem] font-display text-xl font-normal leading-[34px] text-ink sm:text-2xl sm:leading-[34px]"
       >
         Be the first to receive exclusive offers, the latest updates, and
+        <br class="hidden sm:block">
         unforgettable experiences at Q Hotel Dhaka.
       </h2>
 

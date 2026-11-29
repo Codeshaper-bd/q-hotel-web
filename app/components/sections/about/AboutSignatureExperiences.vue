@@ -12,7 +12,7 @@
     tone="paper"
     spacing="lg"
     container-size="xl"
-    class="lg:pt-[100px]"
+    class="desktop:pt-[100px]"
   >
     <div ref="blockRef" class="story-block">
       <div ref="headingRef" class="story-heading">
@@ -44,7 +44,7 @@
             aria-hidden="true"
           />
 
-          <div class="relative h-[586px] w-full shrink-0 sm:w-[46%]">
+          <div class="relative h-[360px] w-full shrink-0 sm:h-[586px] sm:w-[46%]">
             <BaseImage
               :src="story.image.src"
               :alt="story.image.alt"
@@ -62,7 +62,7 @@
               {{ story.kicker }}
             </p>
             <h3
-              class="mt-3 font-display font-semibold text-3xl text-ink sm:text-4xl lg:text-[44px]"
+              class="mt-3 font-display font-semibold text-[22px] text-ink desktop:text-[44px]"
             >
               {{ story.title }}
             </h3>

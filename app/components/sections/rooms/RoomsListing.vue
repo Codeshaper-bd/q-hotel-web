@@ -5,7 +5,7 @@
     tone="paper"
     spacing="md"
     container-size="xl"
-    class="!pt-8 sm:!pt-0"
+    class="!pb-4 !pt-8 sm:!pt-0 desktop:!pb-[36px]"
   >
     <h2 id="room-list-title" class="sr-only">Available Rooms</h2>
 

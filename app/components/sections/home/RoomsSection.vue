@@ -9,7 +9,7 @@
     tone="paper"
     :spacing="spacing"
     container-size="xl"
-    class="!pb-0 lg:!pt-[110px]"
+    class="!pb-0 desktop:!pt-[110px]"
   >
     <div ref="sectionRef" class="rooms-pin-wrap">
       <BaseTitle id="rooms-title" title-class="mb-3 shrink-0 motion-safe:lg:mb-1">
@@ -126,7 +126,7 @@
                 </span>
 
                 <h3
-                  class="mt-[18px] font-display text-[28px] font-normal leading-[38px]"
+                  class="mt-[18px] font-display text-[22px] font-normal leading-[30px] desktop:text-[28px] desktop:leading-[38px]"
                 >
                   {{ room.name }}
                 </h3>

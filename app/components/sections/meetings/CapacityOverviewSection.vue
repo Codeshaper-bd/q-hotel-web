@@ -111,7 +111,7 @@ function onTabKeydown(event: KeyboardEvent) {
     class="bg-[#f6f2e9] text-[#282522]"
   >
     <div
-      class="mx-auto w-full max-w-[760px] px-5 pt-11 pb-16 sm:px-6 lg:pt-24 lg:pb-[70px]"
+      class="mx-auto w-full max-w-[760px] px-5 pt-11 pb-16 sm:px-6 desktop:pt-24 desktop:pb-[70px]"
     >
       <!-- ── CAPACITY OVERVIEW ── -->
       <div class="flex items-center gap-5">

@@ -25,7 +25,7 @@
           ]"
         />
 
-        <h1 id="sitemap-banner-title" class="font-display text-4xl text-paper sm:text-5xl lg:text-[56px] lg:font-semibold">
+        <h1 id="sitemap-banner-title" class="hero-title font-display text-paper lg:font-semibold">
           Site Map
         </h1>
       </div>

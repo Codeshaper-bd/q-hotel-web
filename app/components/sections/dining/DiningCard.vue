@@ -4,10 +4,12 @@
   by `name` and `image` so callers can loop their venue data.
 -->
 <template>
-  <div :id="id" class="scroll-mt-24 bg-[#FDFBF7] py-10 px-10">
+  <div :id="id" class="scroll-mt-24 bg-[#FDFBF7] px-4 py-8 sm:px-6 md:py-10 desktop:px-10">
     <FadeReveal>
       <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-        <h2 class="section-title">{{ name }}</h2>
+        <h2 class="font-display text-[18px] font-normal leading-6 text-[#0F0F10] sm:text-[24px] sm:leading-8 desktop:text-[28px] desktop:leading-[38px]">
+          {{ name }}
+        </h2>
         <span
           v-if="reservationRecommended"
           class="inline-flex items-center gap-2 border border-copper px-4 py-2 text-sm font-medium uppercase text-copper"
@@ -31,7 +33,7 @@
       <div class="mt-6 grid gap-4 md:grid-cols-2">
         <!-- Left column: main image, fixed 740px on desktop -->
         <div class="col-span-2 md:col-span-1">
-          <div class="aspect-[4/3] md:aspect-auto md:h-[560px] lg:h-[740px]">
+          <div class="aspect-[4/3] md:aspect-auto md:h-[560px] desktop:h-[740px]">
             <BaseImage
               :src="mainImage"
               :alt="`${name} at Q Hotel Dhaka`"
@@ -45,7 +47,7 @@
         <!-- Right column: top + bottom, combined height equals the main image -->
         <div class="col-span-2 flex flex-col gap-4 md:col-span-1">
           <FadeReveal direction="up" :distance="24" start="top 92%">
-            <div class="h-64 sm:h-80 md:h-[272px] lg:h-[362px]">
+            <div class="h-64 sm:h-80 md:h-[272px] desktop:h-[362px]">
               <BaseImage
                 :src="topImage"
                 :alt="`${name} dining area at Q Hotel Dhaka`"
@@ -57,7 +59,7 @@
           </FadeReveal>
 
           <FadeReveal direction="up" :distance="24" start="top 92%">
-            <div class="h-64 sm:h-80 md:h-[272px] lg:h-[362px]">
+            <div class="h-64 sm:h-80 md:h-[272px] desktop:h-[362px]">
               <BaseImage
                 :src="bottomImage"
                 :alt="`${name} interior at Q Hotel Dhaka`"
@@ -75,7 +77,7 @@
       <div class="mt-4 grid gap-4 md:grid-cols-2">
         <div class="col-span-2 md:col-span-1 bg-[#FCF8F0]">
           <div class="p-5">
-            <h3 class="mb-2 font-display text-2xl font-semibold text-[#0F0F10]">
+            <h3 class="mb-2 font-display text-[22px] desktop:text-2xl font-semibold text-[#0F0F10]">
               {{ introTitle }}
             </h3>
             <p class="text-sm text-[#505155]">

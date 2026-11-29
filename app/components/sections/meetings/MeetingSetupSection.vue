@@ -5,7 +5,7 @@
 -->
 <template>
   <div :class="embedded ? '' : 'bg-[#F5F1E9]'">
-    <div :class="embedded ? '' : 'mx-auto w-full max-w-[800px] px-5 py-16 sm:px-6 lg:py-24'">
+    <div :class="embedded ? '' : 'mx-auto w-full max-w-[800px] px-5 py-16 sm:px-6 md:py-20 desktop:py-24'">
       <h2 v-if="!embedded" id="meeting-setup-title" class="sr-only">Meeting Set-Up Examples</h2>
 
       <!-- Theater -->

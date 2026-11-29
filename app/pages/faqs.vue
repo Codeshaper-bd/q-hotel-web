@@ -4,7 +4,7 @@
       title="Frequently Asked Questions"
       :breadcrumb="[{ label: 'Home', to: '/' }, { label: 'FAQs' }]"
       image="/images/faq/hero-terrace.jpg"
-      title-class="max-w-[480px] font-display text-3xl lg:text-[72px] lg:leading-[80px] font-bold text-white"
+      title-class="max-w-[480px] font-bold text-white"
     />
     <FaqsCategoryList />
     <FaqsContactCta />

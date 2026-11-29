@@ -3,11 +3,16 @@
 @tailwind utilities;
 
 @layer components {
-  /* Shared section heading: 44px / 54px from `sm` up, scaled down on phones
-     so long titles don't break awkwardly. Sections on dark surfaces override
-     the colour with a text utility. */
+  /* Shared page hero title: 28px through 1024px (matching the home hero on
+     tablet), 44/54 from desktop. */
+  .hero-title {
+    @apply text-[1.75rem] leading-9 desktop:text-[2.75rem] desktop:leading-[3.375rem];
+  }
+
+  /* Shared section heading: 28px on phones, 36px from tablet through small
+     desktop, and 44px on large desktop. Dark surfaces override the colour. */
   .section-title {
-    @apply font-display text-[2rem] font-normal leading-10 text-[#0F0F10] sm:text-[2.75rem] sm:leading-[3.375rem];
+    @apply font-display text-[1.75rem] font-normal leading-9 text-[#0F0F10] md:text-4xl md:leading-[2.875rem] xl:text-[2.75rem] xl:leading-[3.375rem];
   }
 }
 

@@ -15,7 +15,7 @@
     </FadeReveal>
 
     <FaqSection />
-    <div class="h-6 sm:h-[110px]"></div>
+    <div class="hidden desktop:block desktop:h-[110px]" aria-hidden="true"></div>
   </div>
 </template>
 

@@ -16,7 +16,7 @@
       </p>
     </div>
 
-    <div class="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+    <div class="mt-8 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
       <div>
         <label :class="labelClass" for="guest-first-name"
           >First Name <span class="text-[#FF0000]">*</span></label
@@ -89,7 +89,7 @@
               v-model="form.phoneCountryCode"
               name="phoneCountryCode"
               aria-label="Phone country code"
-              class="h-full appearance-none bg-transparent py-0 pl-4 pr-7 text-base text-ink focus-visible:outline-none"
+              class="h-full w-32 appearance-none truncate bg-transparent py-0 pl-4 pr-7 text-base text-ink focus-visible:outline-none sm:w-auto"
             >
               <option
                 v-for="code in phoneCountryCodes"
@@ -313,7 +313,7 @@
     />
 
     <div class="mt-8">
-      <div class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
         <div>
           <label :class="labelClass" for="flight-airline"
             >Airline

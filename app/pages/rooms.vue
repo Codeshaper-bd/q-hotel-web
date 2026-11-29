@@ -22,7 +22,7 @@
     </PageBanner>
     <RoomsListing />
     <FaqSection page="rooms" :initial-open-index="1" />
-    <div class="h-[100px]"></div>
+    <div class="hidden desktop:block desktop:h-[30px]" aria-hidden="true"></div>
   </div>
 </template>
 

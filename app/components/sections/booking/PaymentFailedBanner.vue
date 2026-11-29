@@ -51,20 +51,20 @@
 
         <h1
           id="payment-failed-title"
-          class="font-display text-4xl text-paper sm:text-5xl lg:text-[72px] font-bold"
+          class="hero-title font-display text-paper font-bold"
         >
           Payment Unsuccessful
         </h1>
 
         <div class="max-w-xl">
-          <p class="text-lg font-medium leading-7 text-paper">
+          <p class="text-sm font-medium text-paper md:text-base">
             We couldn't complete your payment at this time.
           </p>
-          <p class="text-lg font-medium leading-7 text-paper">
+          <p class="text-sm font-medium text-paper md:text-base">
             No amount has been charged to your account.
           </p>
         </div>
-        <p class="max-w-lg text-lg font-medium text-paper">
+        <p class="max-w-lg text-sm font-medium text-paper md:text-base">
           You can try again, use a different payment method, or contact our team
           for assistance.
         </p>

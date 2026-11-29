@@ -46,35 +46,31 @@
       </div>
     </div>
 
+    <!-- Details panel: full width over the photo's foot on small screens, a
+         404px translucent panel inset 24px from the bottom-right from lg -->
     <div
-      class="absolute bottom-0 left-0 right-0 z-10 flex flex-col p-7 text-paper sm:p-9 motion-safe:lg:inset-y-4 motion-safe:lg:left-auto motion-safe:lg:right-4 motion-safe:lg:w-[27rem] room-card motion-safe:lg:p-0 motion-safe:xl:inset-y-6 motion-safe:xl:right-6 motion-safe:xl:w-[30rem]"
+      class="room-card absolute inset-x-0 bottom-0 z-10 flex flex-col p-7 text-white sm:p-8 lg:left-auto lg:right-6 lg:bottom-6 lg:w-[404px]"
     >
-      <div
-        class="motion-safe:lg:absolute motion-safe:lg:inset-4 motion-safe:lg:flex motion-safe:lg:flex-col motion-safe:lg:border motion-safe:lg:border-copper motion-safe:lg:p-7 motion-safe:xl:inset-5 motion-safe:xl:p-8"
-      >
         <span
-          class="self-start border border-[#F9F0DB] px-3 pb-1 pt-2 text-sm font-semibold uppercase tracking-[0.18em] text-paper"
+          class="self-start border border-sand px-3.5 pb-[3px] pt-[7px] text-sm leading-5"
         >
           ${{ room.nightlyRateUsd }}++ / Night
         </span>
 
-        <h3 class="mt-5 font-display text-[28px] font-semibold">
+        <h3 class="mt-3 font-display text-[22px] font-normal leading-[30px] desktop:text-[28px] desktop:leading-[38px]">
           {{ room.name }}
         </h3>
 
-        <p class="mt-2.5 text-base text-paper">
+        <p class="mt-2.5 max-w-[340px] text-base leading-[22px] text-white/80">
           {{ room.description }}
         </p>
 
-        <div
-          class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-6 lg:block"
+        <ul
+          class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-base leading-6 lg:mt-9 lg:block lg:space-y-3.5"
         >
-          <ul
-            class="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-base text-paper lg:block lg:space-y-2.5"
-          >
-            <li class="flex items-center gap-3">
+          <li class="flex items-center gap-1.5">
             <svg
-              class="h-5 w-5 shrink-0 text-paper"
+              class="size-4 shrink-0"
               viewBox="0 0 20 20"
               fill="none"
               stroke="currentColor"
@@ -92,9 +88,9 @@
             </svg>
             {{ room.areaSqFt }} Sq Ft Room
           </li>
-          <li class="flex items-center gap-3">
+          <li class="flex items-center gap-1.5">
             <svg
-              class="h-5 w-5 shrink-0 text-paper"
+              class="size-4 shrink-0"
               viewBox="0 0 20 20"
               fill="none"
               stroke="currentColor"
@@ -113,9 +109,9 @@
             {{ room.maxOccupancy }}
             {{ room.maxOccupancy === 1 ? "Person" : "Persons" }}
           </li>
-          <li class="flex items-center gap-3">
+          <li class="flex items-center gap-1.5">
             <svg
-              class="h-5 w-5 shrink-0 text-paper"
+              class="size-4 shrink-0"
               viewBox="0 0 20 20"
               fill="none"
               stroke="currentColor"
@@ -136,47 +132,42 @@
             {{ room.bedType }}
           </li>
         </ul>
-      </div>
 
-      <!-- Below lg the actions follow the features; from lg, mt-auto
-           pins the actions to the panel's lower edge -->
-      <div
-        class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-auto lg:pt-6"
-      >
-        <BaseArrowCta
-          :to="`/booking?room=${room.id}`"
-          variant="gold"
-          label-class="text-[13px] leading-[20px] font-medium"
-        >
-          Book Now
-        </BaseArrowCta>
-        <button
-          type="button"
-          class="flex items-center gap-1.5 text-sm font-medium uppercase tracking-[0.08em] text-paper transition-colors duration-fast hover:text-champagne"
-          @click="isDetailsOpen = true"
-        >
-          Room Details
-          <svg
-            class="h-4 w-4"
-            viewBox="0 0 16 16"
+        <div class="mt-6 flex flex-wrap items-center gap-x-[52px] gap-y-3 lg:mt-9">
+          <BaseArrowCta
+            :to="`/booking?room=${room.id}`"
+            variant="gold"
+            class="!gap-1 [&>span]:!min-h-10 [&_.arrow-cta-arrow]:size-3.5 [&_.arrow-cta-icon]:w-10"
+            label-class="!px-4 !pt-[3px] !text-[13px] !font-medium !leading-5"
+          >
+            Book Now
+          </BaseArrowCta>
+          <button
+            type="button"
+            class="flex items-center gap-2 pt-[3px] text-sm font-medium uppercase leading-5 text-white transition-colors duration-fast hover:text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne"
+            @click="isDetailsOpen = true"
+          >
+            Room Details
+            <svg
+            class="mb-[3px] size-4"
+            viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.4"
+            stroke-width="1.75"
             aria-hidden="true"
           >
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M6 3l5 5-5 5"
+              d="M4 12h16m0 0l-6-6m6 6l-6 6"
             />
           </svg>
-        </button>
+          </button>
       </div>
     </div>
-  </div>
 
-  <RoomDetailsDialog v-model:open="isDetailsOpen" />
-</article>
+    <RoomDetailsDialog v-model:open="isDetailsOpen" />
+  </article>
 </template>
 
 <script setup lang="ts">
@@ -239,17 +230,11 @@ onBeforeUnmount(pauseSlider);
 
 <style scoped>
 .room-card {
-  background: rgba(15, 15, 15, 0.82);
-
-  backdrop-filter: blur(8px) saturate(120%);
-  -webkit-backdrop-filter: blur(8px) saturate(120%);
-
-  border: 1px solid rgba(255, 255, 255, 0.08);
-
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 20px 50px rgba(0, 0, 0, 0.2);
+  background: rgb(15 15 16 / 0.7);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
+
 .room-image-enter-active,
 .room-image-leave-active {
   transition: opacity var(--duration-normal) var(--ease-premium);

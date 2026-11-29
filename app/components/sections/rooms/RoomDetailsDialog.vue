@@ -141,7 +141,7 @@
               <p class="flex items-center gap-2 text-base text-ink">
                 <svg
                   class="h-4 w-4 shrink-0 text-ink"
-                  viewBox="0 0 20 20"
+                  :viewBox="category.icon.viewBox"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="1.4"
@@ -150,12 +150,14 @@
                   aria-hidden="true"
                 >
                   <path
-                    v-for="(iconPath, pathIndex) in category.iconPaths"
+                    v-for="(iconPath, pathIndex) in category.icon.paths"
                     :key="pathIndex"
                     :d="iconPath"
                   />
                 </svg>
-                {{ category.title }}
+                <!-- Avenir sits high in its line box; the top padding
+                     optically centres the title against its icon -->
+                <span class="pt-[6px]">{{ category.title }}</span>
               </p>
               <ul class="mt-3 space-y-3 text-sm leading-5 text-[#505155]">
                 <li v-for="line in category.lines" :key="line">{{ line }}</li>
@@ -205,7 +207,7 @@
                 stroke-linejoin="round"
               />
             </svg>
-            <p class="text-lg leading-5 text-[#0F0F10]">
+            <p class="pt-[5px] text-lg leading-5 text-[#0F0F10]">
               {{ getRowNote(row) }}
             </p>
           </div>
@@ -317,64 +319,70 @@ onBeforeUnmount(() => {
   setPageFrozen(false);
 });
 
+/** Each icon is drawn off-centre in its own coordinates, so its viewBox is a
+ *  20-unit square centred on the artwork */
+function defineIcon(centerX: number, centerY: number, paths: string[]) {
+  return { viewBox: `${centerX - 10} ${centerY - 10} 20 20`, paths };
+}
+
 /** Icon line-paths, shared across every category */
 const ICONS = {
-  overview: [
+  overview: defineIcon(8, 7.75, [
     "M2 7.5L8 2l6 5.5M3.5 6.5V13a.5.5 0 00.5.5h3v-4h2v4h3a.5.5 0 00.5-.5V6.5",
-  ],
-  bell: [
+  ]),
+  bell: defineIcon(8, 8, [
     "M8 2a3 3 0 00-3 3v1.9c0 .6-.22 1.16-.62 1.6L3 10.5h10L11.62 8.5A2.4 2.4 0 0111 6.9V5a3 3 0 00-3-3z",
     "M6.5 12.5a1.5 1.5 0 003 0",
-  ],
-  bed: [
+  ]),
+  bed: defineIcon(8.15, 8.05, [
     "M1.667 13.332V7.999c0-.353.14-.692.39-.942.25-.25.59-.39.943-.39h10.666c.354 0 .693.14.943.39.25.25.39.589.39.942v5.333",
     "M2.667 6.666V4.332c0-.353.14-.693.39-.943.25-.25.59-.39.943-.39h8c.354 0 .693.14.943.39.25.25.39.59.39.943v2.334",
     "M8 2.666v4",
     "M1.334 12h13.333",
-  ],
-  bath: [
+  ]),
+  bath: defineIcon(8, 8.25, [
     "M2 9.5h12v1.5a2.5 2.5 0 01-2.5 2.5h-7A2.5 2.5 0 012 11V9.5z",
     "M3 9.5V4.7c0-.9.6-1.7 1.5-1.7.5 0 1 .3 1.2.8",
     "M4.5 5.5h.01",
-  ],
-  sofa: [
+  ]),
+  sofa: defineIcon(8, 9.25, [
     "M3 8.5V6a1.5 1.5 0 013 0v2M10 8.5V6a1.5 1.5 0 013 0v2",
     "M2.5 8.5h11v3.5a1 1 0 01-1 1H3.5a1 1 0 01-1-1V8.5z",
     "M3.5 13v1M12.5 13v1",
-  ],
-  dinner: [
+  ]),
+  dinner: defineIcon(9.25, 8.5, [
     "M6 3v4.5M8.5 3v4.5M6 7.5a1.2 1.2 0 002.5 0M7.25 8.7V14",
     "M12.5 3c-1.4 1.9-1.4 4.6 0 6.5V14",
-  ],
-  wifi: [
+  ]),
+  wifi: defineIcon(8, 9.5, [
     "M3.2 7a8 8 0 019.6 0",
     "M5.4 9.4a5 5 0 015.2 0",
     "M7.6 11.7a2 2 0 012.8 0",
     "M8 13.6h.01",
-  ],
-  multimedia: ["M2 3.5h12v7.5H2z", "M5.5 13.5h5M8 11v2.5", "M2 5.5h12"],
-  wheelchair: [
+  ]),
+  multimedia: defineIcon(8, 8.5, ["M2 3.5h12v7.5H2z", "M5.5 13.5h5M8 11v2.5", "M2 5.5h12"]),
+  wheelchair: defineIcon(7, 6.95, [
     "M8 3a1.3 1.3 0 100-2.6A1.3 1.3 0 008 3z",
     "M8 5v3.5l3 3",
     "M8 8.5H5",
     "M5.5 8.5A2.5 2.5 0 108 11",
-  ],
-  hotel: [
+  ]),
+  hotel: defineIcon(8, 8.25, [
     "M3 14V5l5-2.5L13 5v9",
     "M6 14V9h4v5",
     "M6 6h.01M10 6h.01M6 8h.01M10 8h.01",
-  ],
-  car: ["M4.5 4.5h15v15h-15z", "M10 16.5V8h2.75a2.25 2.25 0 010 4.5H10"],
-  service: [
+  ]),
+  car: defineIcon(12, 12, ["M4.5 4.5h15v15h-15z", "M10 16.5V8h2.75a2.25 2.25 0 010 4.5H10"]),
+  service: defineIcon(8, 7, [
     "M2 10.5h12",
     "M4 10.5V7a1 1 0 011-1h6a1 1 0 011 1v3.5",
     "M7 6V4.5a1 1 0 012 0V6",
-  ],
-} as const;
+  ]),
+};
 
 interface AmenityCategory {
   title: string;
-  iconPaths: readonly string[];
+  icon: ReturnType<typeof defineIcon>;
   lines: string[];
   note?: string;
 }
@@ -388,17 +396,17 @@ const amenityRows: AmenityCategory[][] = [
   [
     {
       title: "Room Overview",
-      iconPaths: ICONS.overview,
+      icon: ICONS.overview,
       lines: ["Deluxe Twin Room"],
     },
     {
       title: "Special Benefits",
-      iconPaths: ICONS.bell,
+      icon: ICONS.bell,
       lines: ["High-speed Wi-Fi"],
     },
     {
       title: "Beds and Bedding",
-      iconPaths: ICONS.bed,
+      icon: ICONS.bed,
       lines: [
         "Maximum occupancy: 2",
         "Rollaway beds not permitted",
@@ -410,7 +418,7 @@ const amenityRows: AmenityCategory[][] = [
   [
     {
       title: "Room Features",
-      iconPaths: ICONS.overview,
+      icon: ICONS.overview,
       lines: [
         "32sqm/344sqft",
         "Air-conditioned",
@@ -425,7 +433,7 @@ const amenityRows: AmenityCategory[][] = [
     },
     {
       title: "Bath and Bathroom Features",
-      iconPaths: ICONS.bath,
+      icon: ICONS.bath,
       lines: [
         "Separate bathtub and shower",
         "Lighted makeup mirror",
@@ -436,7 +444,7 @@ const amenityRows: AmenityCategory[][] = [
     },
     {
       title: "Furniture and Furnishings",
-      iconPaths: ICONS.sofa,
+      icon: ICONS.sofa,
       lines: [
         "Alarm clock",
         "Safe, in room, for a fee",
@@ -449,7 +457,7 @@ const amenityRows: AmenityCategory[][] = [
   [
     {
       title: "Food & Beverages",
-      iconPaths: ICONS.dinner,
+      icon: ICONS.dinner,
       lines: [
         "Room Service, 24-hour",
         "Bottled water, complimentary",
@@ -460,7 +468,7 @@ const amenityRows: AmenityCategory[][] = [
     },
     {
       title: "Internet and Phones",
-      iconPaths: ICONS.wifi,
+      icon: ICONS.wifi,
       lines: [
         "Phones: 2",
         "Cordless phone, and Speaker phone",
@@ -470,7 +478,7 @@ const amenityRows: AmenityCategory[][] = [
     },
     {
       title: "Entertainment",
-      iconPaths: ICONS.multimedia,
+      icon: ICONS.multimedia,
       lines: [
         "Plug-in, high-tech room",
         "Cable/satellite",
@@ -482,7 +490,7 @@ const amenityRows: AmenityCategory[][] = [
   [
     {
       title: "Accessible Room Features",
-      iconPaths: ICONS.wheelchair,
+      icon: ICONS.wheelchair,
       lines: [
         "This room type does not offer mobility accessible rooms with tubs",
         "This room type does not offer accessible rooms with roll-in showers",
@@ -493,12 +501,12 @@ const amenityRows: AmenityCategory[][] = [
   [
     {
       title: "Hotel Highlights",
-      iconPaths: ICONS.hotel,
+      icon: ICONS.hotel,
       lines: ["This hotel has a smoke-free policy", "Hotel was built in 2014"],
     },
     {
       title: "Parking & Transportation",
-      iconPaths: ICONS.car,
+      icon: ICONS.car,
       lines: [
         "Registered hotel guests can park their cars during their stay at the designated parking areas through registration.",
         "Complimentary on-site parking",
@@ -506,7 +514,7 @@ const amenityRows: AmenityCategory[][] = [
     },
     {
       title: "Hotel Services & Amenities",
-      iconPaths: ICONS.service,
+      icon: ICONS.service,
       lines: [
         "Fitness center on-site",
         "Housekeeping service daily",

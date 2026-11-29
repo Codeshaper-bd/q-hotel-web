@@ -13,7 +13,7 @@
     tone="paper"
     spacing="lg"
     container-size="xl"
-    class="lg:!pb-[140px] lg:!pt-[130px]"
+    class="desktop:!pb-[140px] desktop:!pt-[130px]"
   >
     <BaseTitle id="meetings-events-title">Meetings &amp; Events</BaseTitle>
 
@@ -48,7 +48,7 @@
             <div
               class="venue-face venue-face-back flex flex-col gap-4 bg-white p-6 lg:overflow-hidden lg:p-5 xl:p-6"
             >
-              <h3 class="font-display text-[28px] leading-[38px] text-[#0F0F10]">
+              <h3 class="font-display text-[22px] leading-[30px] text-[#0F0F10] desktop:text-[28px] desktop:leading-[38px]">
                 {{ venue.name }}
               </h3>
 

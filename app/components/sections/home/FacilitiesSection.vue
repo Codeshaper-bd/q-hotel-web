@@ -51,7 +51,7 @@ useWaveReveal(gridRef, "[data-tile]");
     labelled-by="facilities-title"
     tone="paper"
     container-size="xl"
-    class="!pt-[78px] sm:!pt-[94px] lg:!pt-[140px] motion-safe:lg:!pt-[90px] !pb-0"
+    class="desktop:!pt-[140px] motion-safe:desktop:!pt-[90px] !pb-0"
   >
     <BaseTitle id="facilities-title">Facilities &amp; Amenities</BaseTitle>
 

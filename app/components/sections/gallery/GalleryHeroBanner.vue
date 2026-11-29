@@ -26,11 +26,11 @@
 
         <h1
           id="gallery-banner-title"
-          class="max-w-[840px] mt-1.5 font-display text-4xl text-paper sm:text-5xl lg:text-[56px] xl:text-[72px] lg:font-semibold"
+          class="max-w-[840px] mt-1.5 hero-title font-display text-paper lg:font-semibold"
         >
           A Glimpse of Q Hotel Dhaka
         </h1>
-        <p class="max-w-[840px] text-lg font-medium text-paper mt-2">
+        <p class="max-w-[840px] text-sm font-medium text-paper mt-2 md:text-base">
           Explore the beauty of Q Hotel Dhaka through our gallery. From elegant
           rooms and world-class dining to exceptional facilities and memorable
           moments.

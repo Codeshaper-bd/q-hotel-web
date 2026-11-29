@@ -54,7 +54,7 @@
              as in the Figma. Fades with its slide via data-dining-copy. -->
         <div class="absolute inset-0 flex items-end">
           <BaseContainer size="xl">
-            <div class="flex justify-end pb-16 sm:pb-20 lg:pb-[100px]">
+            <div class="flex justify-end pb-16 md:pb-20 desktop:pb-[100px]">
               <div
                 :data-dining-copy="venueIndex"
                 class="flex w-full max-w-[540px] flex-col items-center bg-[#FDFBF7] p-6 text-center sm:p-8"

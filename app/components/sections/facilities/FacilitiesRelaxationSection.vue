@@ -1,5 +1,5 @@
 <template>
-  <section aria-labelledby="facilities-relaxation-title" class="bg-paper pt-[140px] pb-20 text-ink sm:pb-24 lg:pb-32">
+  <section aria-labelledby="facilities-relaxation-title" class="bg-paper py-16 text-ink md:py-20 desktop:pb-32 desktop:pt-[140px]">
     <BaseContainer size="xl">
       <FadeReveal>
         <div class="text-center">
@@ -20,7 +20,7 @@
       </FadeReveal>
 
       <FadeReveal>
-        <div class="mx-auto mt-20 flex max-w-xl flex-col items-center text-center sm:mt-24">
+        <div class="mx-auto mt-16 flex max-w-xl flex-col items-center text-center md:mt-20 desktop:mt-24">
           <h3
             class="section-title max-w-[604px]">
             Dedicated Team Always At Your Service
