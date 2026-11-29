@@ -18,7 +18,7 @@
       <div class="flex flex-col items-center text-center">
         <h2
           id="long-stay-rooms-title"
-          class="font-display text-4xl text-ink sm:text-5xl lg:text-[56px]"
+          class="section-title"
         >
           Rooms and Suites
         </h2>
@@ -106,7 +106,7 @@
             class="lg:absolute lg:inset-4 lg:flex lg:flex-col lg:border lg:border-copper lg:p-7 xl:inset-5 xl:p-8"
           >
             <span
-              class="self-start border border-paper/70 px-3 py-1.5 text-sm font-semibold uppercase text-paper"
+              class="self-start border border-paper/70 px-3 pb-1 pt-2 text-sm font-semibold uppercase text-paper"
             >
               ${{ room.nightlyRateUsd }} ++ / Night
             </span>

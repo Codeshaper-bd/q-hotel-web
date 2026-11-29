@@ -9,17 +9,17 @@
     tone="paper"
     :spacing="spacing"
     container-size="xl"
-    class="!pb-0"
+    class="!pb-0 desktop:!pt-[110px]"
   >
-    <BaseTitle id="rooms-title" title-class="mb-0 pt-[24px]">
-      Rooms and Suites
-    </BaseTitle>
-    <div ref="sectionRef" class="rooms-pin-wrap mt-6">
+    <div ref="sectionRef" class="rooms-pin-wrap">
+      <BaseTitle id="rooms-title" title-class="mb-3 shrink-0 motion-safe:lg:mb-1">
+        Rooms and Suites
+      </BaseTitle>
       <FadeReveal v-if="showTabs" class="shrink-0">
         <div
           role="tablist"
           aria-label="Room types"
-          class="mb-4 flex flex-wrap justify-center gap-2.5 motion-safe:lg:mb-0"
+          class="mb-7 flex flex-wrap justify-center gap-2.5 motion-safe:lg:mb-0"
           @keydown="handleTablistKeydown"
         >
           <button
@@ -73,9 +73,9 @@
                     :key="selectedImage(room).src"
                     :src="selectedImage(room).src"
                     :alt="selectedImage(room).alt"
-                    :width="1920"
-                    :height="1200"
-                    :quality="90"
+                    :width="2400"
+                    :height="1500"
+                    :quality="95"
                     sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:1920px xxl:1920px"
                     class="absolute inset-0 h-full w-full object-cover"
                   />
@@ -85,60 +85,62 @@
                 v-if="room.images.length > 1"
                 role="group"
                 aria-label="Room photos"
-                class="absolute inset-x-0 bottom-4 z-20 flex justify-center lg:bottom-8"
+                class="absolute inset-x-0 bottom-2 z-20 flex justify-center lg:bottom-8"
               >
-                <div
-                  class="flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1.5"
+                <!-- Square dots, the active one stretched into a bar. Each
+                     button is taller than its mark to give a usable target -->
+                <button
+                  v-for="(image, imageIndex) in room.images"
+                  :key="image.src"
+                  type="button"
+                  class="group flex h-6 items-center px-1"
+                  :aria-label="`Show photo ${imageIndex + 1} of ${room.name}`"
+                  :aria-pressed="imageIndex === selectedImageIndex(room.id)"
+                  :tabindex="activeRoomId === room.id ? 0 : -1"
+                  @click="handleImageSelect(room.id, imageIndex)"
                 >
-                  <button
-                    v-for="(image, imageIndex) in room.images"
-                    :key="image.src"
-                    type="button"
+                  <span
                     :class="[
-                      'size-2.5 rounded-full transition-colors duration-fast',
+                      'block h-2 transition-colors duration-fast',
                       imageIndex === selectedImageIndex(room.id)
-                        ? 'bg-copper'
-                        : 'bg-paper/80 hover:bg-paper',
+                        ? 'w-9 bg-[#D78C38]'
+                        : 'w-2 bg-sand group-hover:bg-white',
                     ]"
-                    :aria-label="`Show photo ${imageIndex + 1} of ${room.name}`"
-                    :aria-pressed="imageIndex === selectedImageIndex(room.id)"
-                    :tabindex="activeRoomId === room.id ? 0 : -1"
-                    @click="handleImageSelect(room.id, imageIndex)"
+                    aria-hidden="true"
                   />
-                </div>
+                </button>
               </div>
             </div>
 
-            <!-- Details panel: solid below the photo on mobile, a copper-framed
-                 scrim overlay on desktop (frame inset from the tinted edge,
-                 matching the Figma room card). No inner scroll: the stack
-                 height below is sized to fit every room's content. -->
+            <!-- Details panel: below the photo on mobile, a 440px translucent
+                 panel inset 24px from the card's bottom-right on desktop. No
+                 inner scroll: the stack height below fits every room. -->
             <div
-              class="room-card relative flex flex-col p-7 text-paper sm:p-9 motion-safe:lg:absolute motion-safe:lg:bottom-4 motion-safe:lg:right-4 motion-safe:lg:w-[490px] motion-safe:lg:p-6 motion-safe:xl:bottom-8 motion-safe:xl:right-8 motion-safe:xl:p-10"
+              class="room-card relative flex flex-col p-7 text-white motion-safe:lg:absolute motion-safe:lg:bottom-6 motion-safe:lg:right-6 motion-safe:lg:w-[440px]"
             >
               <div class="flex flex-col">
                 <span
-                  class="self-start border border-paper/70 px-3 py-1.5 text-sm font-semibold uppercase text-paper"
+                  class="self-start border border-sand px-[13px] pb-[5px] pt-[9px] text-base leading-6"
                 >
                   ${{ room.nightlyRateUsd }} ++ / Night
                 </span>
 
                 <h3
-                  class="mt-4 font-display font-semibold text-[28px] sm:text-4xl lg:mt-3 lg:text-3xl xl:mt-4 xl:text-4xl"
+                  class="mt-[18px] font-display text-[22px] font-normal leading-[30px] desktop:text-[28px] desktop:leading-[38px]"
                 >
                   {{ room.name }}
                 </h3>
 
-                <p class="mt-3 text-base text-paper lg:text-sm lg:leading-6 xl:text-base">
+                <p class="mt-3.5 max-w-[384px] text-sm leading-5 text-white/80">
                   {{ room.description }}
                 </p>
 
                 <ul
-                  class="mt-[60px] space-y-3 text-sm text-paper/80"
+                  class="mt-[54px] space-y-3 text-base leading-6"
                 >
-                  <li class="flex items-center gap-3">
+                  <li class="flex items-center gap-2">
                     <svg
-                      class="h-5 w-5 shrink-0 text-paper"
+                      class="size-[18px] shrink-0"
                       viewBox="0 0 20 20"
                       fill="none"
                       stroke="currentColor"
@@ -156,9 +158,9 @@
                     </svg>
                     {{ room.areaSqFt.toLocaleString("en-US") }} Sq Ft Room
                   </li>
-                  <li class="flex items-center gap-3">
+                  <li class="flex items-center gap-2">
                     <svg
-                      class="h-5 w-5 shrink-0 text-paper"
+                      class="size-[18px] shrink-0"
                       viewBox="0 0 20 20"
                       fill="none"
                       stroke="currentColor"
@@ -177,9 +179,9 @@
                     {{ room.maxOccupancy }}
                     {{ room.maxOccupancy === 1 ? "Person" : "Persons" }}
                   </li>
-                  <li class="flex items-center gap-3">
+                  <li class="flex items-center gap-2">
                     <svg
-                      class="h-5 w-5 shrink-0 text-paper"
+                      class="size-[18px] shrink-0"
                       viewBox="0 0 20 20"
                       fill="none"
                       stroke="currentColor"
@@ -202,9 +204,11 @@
                 </ul>
 
                 <!-- "More Details" opens the full room-details popup -->
-                <div class="mt-[48px]">
+                <div class="room-card-cta mt-10">
                   <BaseArrowCta
                     variant="gold"
+                    class="!gap-1 [&_.arrow-cta-arrow]:size-3.5 [&_.arrow-cta-icon]:w-11"
+                    label-class="!px-4 !text-sm !font-medium !leading-5"
                     :tabindex="activeRoomId === room.id ? 0 : -1"
                     @click="isDetailsOpen = true"
                   >
@@ -478,9 +482,8 @@ onMounted(async () => {
       const timeline = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
-          // Pin the tabs and card stack together: the heading scrolls away,
-          // then the tab switcher holds just under the fixed header while the
-          // cards slide through. The header height is read from the wrapper's
+          // Pin the heading, tabs and card stack together: they hold just
+          // under the fixed header while the cards slide through. The header height is read from the wrapper's
           // resolved scroll-margin, so it follows --header-height on refresh.
           trigger: sectionElement,
           start: () =>
@@ -525,9 +528,8 @@ onMounted(async () => {
       );
 
       // Subtle counter-drift on each photo while its card crosses the frame,
-      // plus a gentle scale settle: the photo starts a touch oversized and
-      // breathes into rest as the card centers. The overscale both hides the
-      // edges the drift would expose and lends a push-in depth.
+      // plus a gentle scale settle. The overscale only just covers the edges
+      // the drift would expose: any more visibly softens the photograph.
       cards.forEach((card, index) => {
         const mediaElement =
           card.querySelector<HTMLElement>("[data-room-image-layer]");
@@ -535,19 +537,19 @@ onMounted(async () => {
           return;
         }
 
-        gsap.set(mediaElement, { scale: 1.16 });
+        gsap.set(mediaElement, { scale: 1.05 });
 
         const isFirst = index === 0;
         const isLast = index === cards.length - 1;
         timeline.fromTo(
           mediaElement,
           {
-            xPercent: isFirst ? 0 : 4,
-            scale: 1.16,
+            xPercent: isFirst ? 0 : 1.5,
+            scale: 1.05,
           },
           {
-            xPercent: isLast ? 0 : -4,
-            scale: 1.1,
+            xPercent: isLast ? 0 : -1.5,
+            scale: 1.035,
             duration: isFirst || isLast ? 1 : 2,
             ease: "power1.inOut",
           },
@@ -571,18 +573,9 @@ onMounted(async () => {
 
 <style scoped>
 .room-card {
-  background:
-    linear-gradient(
-      110deg,
-      rgba(43, 37, 33, 0.84) 0%,
-      rgba(28, 24, 22, 0.88) 50%,
-      rgba(61, 55, 51, 0.82) 100%
-    );
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
+  background: rgb(15 15 16 / 0.6);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 .rooms-track {
   display: grid;
@@ -613,8 +606,8 @@ onMounted(async () => {
 /* The pinned horizontal slider only exists when motion is allowed; reduced
      motion keeps the readable vertical flow at every width */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  /* Pin group: tabs and card stack together fill the viewport below the
-     fixed header. */
+  /* Pin group: heading, tabs and card stack together fill the viewport below
+     the fixed header. */
   .rooms-pin-wrap {
     display: flex;
     flex-direction: column;
@@ -624,14 +617,16 @@ onMounted(async () => {
   }
 
   .rooms-stack {
-    /* Exactly 24px between the tab buttons and the photograph, and 24px
-       between the photograph and the viewport bottom: the stack fills the
-       space the tabs leave and the fixed margins frame it. The floor keeps
-       the card tall enough that the details panel never needs to scroll
-       internally on short viewports. */
+    /* 40px above and below the photograph. The card fills the space the
+       heading and tabs leave, up to the design's
+       1620 x 700. The floor keeps it tall enough for the details panel on
+       short viewports. */
     flex: 1 1 auto;
-    min-height: 28rem;
-    margin-block: 1.5rem;
+    min-height: 30.25rem;
+    max-height: 43.75rem;
+    width: 100%;
+    max-width: 101.25rem;
+    margin: 2.5rem auto;
     overflow: hidden;
     position: relative;
   }
@@ -647,6 +642,19 @@ onMounted(async () => {
     flex: 0 0 100%;
     height: 100%;
     width: 100%;
+  }
+}
+
+/* Short laptop screens: tighten the details panel so the pinned heading, tabs
+   and card still fit in one viewport */
+@media (min-width: 1024px) and (max-height: 820px) and (prefers-reduced-motion: no-preference) {
+  .rooms-stack {
+    min-height: 27.5rem;
+  }
+
+  .room-card ul,
+  .room-card .room-card-cta {
+    margin-top: 1.25rem;
   }
 }
 </style>

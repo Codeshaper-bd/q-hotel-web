@@ -10,6 +10,11 @@ export default <Partial<Config>>{
   ],
   theme: {
     extend: {
+      // Section spacing stays at tablet values through 1024px, inclusive.
+      // Keep the standard lg breakpoint for existing layouts and animations.
+      screens: {
+        desktop: '1025px'
+      },
       colors: {
         ink: 'rgb(var(--color-ink) / <alpha-value>)',
         paper: 'rgb(var(--color-paper) / <alpha-value>)',

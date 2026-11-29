@@ -38,7 +38,7 @@
          clipped by the section) and sits below the hover card (z-10), so the
          card is never dimmed. -->
     <div
-      class="pointer-events-none absolute inset-x-0 -top-[140px] z-[5] h-[583px] bg-gradient-to-b from-[#060C14] to-[#060C14]/0"
+      class="pointer-events-none absolute inset-x-0 -top-[160px] z-[5] h-[583px] bg-gradient-to-b from-[#060C14] to-[#060C14]/0"
       aria-hidden="true"
     />
     <!-- Cursor hint: follows a mouse over the map so visitors know the pins
@@ -478,8 +478,11 @@ async function initMap() {
     card = new maplibreModule.Popup({
       closeButton: false,
       closeOnClick: false,
+      // Opening a card must not pre-focus its link, which drew a focus ring on
+      // every click; keyboard users still get the ring when they Tab to it
+      focusAfterOpen: false,
       offset: [0, -34],
-      maxWidth: '320px',
+      maxWidth: 'none',
       className: 'map-card',
     })
 
@@ -604,6 +607,15 @@ onBeforeUnmount(() => {
   font-family: inherit;
 }
 
+/* MapLibre's "Ctrl + scroll to zoom" notice dims the whole map while the page
+   scrolls over it, which exposed a hard edge against the section heading above.
+   Keep the notice, drop the dimming so the section's own overlay is the only
+   one, scrolling or not. */
+.location-map :deep(.maplibregl-cooperative-gesture-screen) {
+  background: transparent;
+  text-shadow: 0 1px 8px rgb(var(--color-night));
+}
+
 /* Attribution only — zoom is a real button in the control row */
 .location-map :deep(.maplibregl-ctrl-attrib) {
   background: transparent;
@@ -651,16 +663,16 @@ onBeforeUnmount(() => {
   z-index: 10;
 }
 
-/* Hover/click card: borderless night glass so it belongs to the map surface */
+/* Hover/click card, per the design: a 378px night panel with 24px padding.
+   The hairline border and shadow keep its surface clear of the dark map */
 .location-map :deep(.map-card .maplibregl-popup-content) {
-  background: rgb(var(--color-night) / 0.96);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 0;
+  width: min(23.625rem, calc(100vw - 2rem));
+  background: #060c14;
+  border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 0;
-  box-shadow: none;
-  color: rgb(var(--color-paper));
-  padding: 1.25rem;
+  box-shadow: 0 10px 32px -8px rgb(0 0 0 / 0.65);
+  color: #fff;
+  padding: 1.4375rem;
 }
 
 .location-map :deep(.map-card .maplibregl-popup-tip) {
@@ -668,35 +680,48 @@ onBeforeUnmount(() => {
 }
 
 .location-map :deep(.map-card-name) {
-  color: rgb(var(--color-paper));
+  color: #fff;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.3;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 2.125rem;
   margin: 0;
 }
 
 .location-map :deep(.map-card-body) {
-  color: rgb(var(--color-paper) / 0.65);
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  margin: 0.75rem 0 0;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  margin: 1.5rem 0 0;
 }
 
 .location-map :deep(.map-card-meta) {
-  color: #dfa558;
-  font-size: 0.7rem;
-  line-height: 1rem;
-  margin: 0.75rem 0 0;
+  color: #d78c38;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  margin: 2rem 0 0;
 }
 
 .location-map :deep(.map-card-link) {
-  color: rgb(var(--color-champagne));
+  background: #e9c588;
+  color: #0f0f10;
   display: inline-block;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  margin-top: 0.5rem;
+  letter-spacing: 0.08em;
+  line-height: 1rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
   text-transform: uppercase;
+  transition: background-color var(--duration-fast) var(--ease-premium);
+}
+
+.location-map :deep(.map-card-link:hover) {
+  background: rgb(var(--color-champagne));
+}
+
+.location-map :deep(.map-card-link:focus-visible) {
+  outline: 2px solid #dfa558;
+  outline-offset: 2px;
 }
 </style>

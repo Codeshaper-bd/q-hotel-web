@@ -14,7 +14,7 @@
       <FadeReveal :stagger="0.12" :blur="6"
         class="mx-auto flex max-w-[880px] flex-col items-center text-center">
         <h2 data-reveal-item id="privacy-policy-title"
-          class="font-display text-4xl font-semibold text-[#0F0F10] sm:text-5xl lg:text-[56px]">
+          class="section-title">
           Your Privacy Matters to Us
         </h2>
       </FadeReveal>

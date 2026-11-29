@@ -7,7 +7,7 @@
   -->
   <BaseSection tone="paper" spacing="lg" container-size="lg" aria-labelledby="faqs-list-title" class="!pb-4 sm:!pb-8">
     <div class="flex flex-col items-center text-center">
-      <h2 id="faqs-list-title" class="font-display text-4xl text-ink sm:text-5xl">
+      <h2 id="faqs-list-title" class="section-title">
         Everything You Need To Know
       </h2>
       <p class="mt-4 max-w-xl text-ink/60">
@@ -17,7 +17,7 @@
 
     <div class="mx-auto mt-16 max-w-3xl space-y-14">
       <div v-for="(category, categoryIndex) in categories" :key="category.title">
-        <h3 class="font-display text-2xl font-semibold text-[#373737]">
+        <h3 class="font-display text-[22px] font-semibold text-[#373737] desktop:text-2xl">
           {{ category.title }}
         </h3>
         <FaqAccordion :items="category.items" :id-prefix="`faq-${categoryIndex}`" class="mt-4" />

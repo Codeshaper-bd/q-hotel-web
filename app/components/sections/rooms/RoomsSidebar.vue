@@ -13,7 +13,7 @@ const directionsUrl =
   <aside class="flex flex-col gap-6" aria-label="Hotel information">
     <div class="bg-white p-5">
 
-      <h3 class="font-display text-xl lg:text-[28px] font-semibold text-[#0F0F10]">
+      <h3 class="font-display text-xl lg:text-[22px] desktop:text-[28px] font-semibold text-[#0F0F10]">
         Hotel Information
       </h3>
       <div class="h-px bg-[#0F0F10] mt-0.5 w-[110px] mb-7"></div>
@@ -51,7 +51,7 @@ const directionsUrl =
       </ul>
       <div class="h-px bg-[#50515526] my-6"></div>
 
-      <h3 class="font-display text-xl lg:text-[28px] font-semibold text-[#0F0F10]">
+      <h3 class="font-display text-xl lg:text-[22px] desktop:text-[28px] font-semibold text-[#0F0F10]">
         Contact Information
       </h3>
       <div class="h-px bg-[#0F0F10] mt-0.5 w-[110px] mb-8"></div>

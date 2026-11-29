@@ -8,13 +8,13 @@
         { label: 'Home', to: '/' },
         { label: 'Dining' },
       ]"
-      title-class="lg:text-[72px] font-bold  text-white"
+      title-class="font-bold text-white"
       description-class="max-w-[830px]"
     >
     </PageBanner>
     <DiningVenues />
     <FaqSection page="dining" />
-    <div class="h-20"></div>
+    <div class="hidden desktop:block desktop:h-20" aria-hidden="true"></div>
   </div>
 </template>
 

@@ -26,9 +26,9 @@ const toneClasses: Record<NonNullable<typeof props.tone>, string> = {
 }
 
 const spacingClasses: Record<NonNullable<typeof props.spacing>, string> = {
-  sm: 'py-14 sm:py-16',
-  md: 'py-20 sm:py-24',
-  lg: 'py-24 sm:py-32'
+  sm: 'py-16 md:py-20 desktop:py-16',
+  md: 'py-16 md:py-20 desktop:py-24',
+  lg: 'py-16 md:py-20 desktop:py-32'
 }
 
 const sectionClass = computed(() => [

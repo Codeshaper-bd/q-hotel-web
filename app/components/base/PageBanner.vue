@@ -30,7 +30,7 @@
       <div class="absolute inset-0 bg-[#0F0F10]/40" aria-hidden="true" />
 
       <FadeReveal :stagger="0.12" :blur="6" class="relative z-10">
-        <div class="flex flex-col items-center gap-4 text-center">
+        <div class="flex flex-col items-center gap-4 px-5 text-center sm:px-6">
           <div data-reveal-item>
             <BaseBreadcrumb v-if="breadcrumb?.length" :items="breadcrumb" />
           </div>
@@ -39,14 +39,13 @@
             data-reveal-item
             :id="bannerTitleId"
             :class="[
-              'font-display text-paper',
-              titleClass ??
-                'text-4xl sm:text-5xl lg:text-[56px] lg:font-semibold',
+              'hero-title font-display text-paper',
+              titleClass ?? 'lg:font-semibold',
             ]"
           >
             {{ title }}
           </h1>
-          <p v-if="description" data-reveal-item :class="['text-lg font-medium text-paper', descriptionClass ?? 'max-w-xl']">
+          <p v-if="description" data-reveal-item :class="['text-sm font-medium text-paper md:text-base', descriptionClass ?? 'max-w-xl']">
             {{ description }}
           </p>
         </div>

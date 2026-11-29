@@ -46,7 +46,7 @@
           <span
             :class="[
               'font-display font-semibold text-[#0F0F10]',
-              compact ? 'text-[22px] leading-tight lg:text-[28px]' : 'text-lg sm:text-xl lg:text-[28px]',
+              compact ? 'text-[22px] leading-tight desktop:text-[28px]' : 'text-lg sm:text-xl lg:text-[22px] desktop:text-[28px]',
             ]"
           >
             {{ item.question }}

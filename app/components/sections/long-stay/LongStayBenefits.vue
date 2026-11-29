@@ -19,7 +19,7 @@
       <div class="flex flex-col items-center text-center">
         <h2
           id="long-stay-benefits-title"
-          class="font-display text-4xl text-ink sm:text-5xl lg:text-[56px] font-semibold"
+          class="section-title"
         >
           Everything You Need <br />
           For A Longer, Better Stay

@@ -3,7 +3,7 @@
     <PageBanner
       title="Welcome To Q Hotel Dhaka"
       image="/images/about/about-us.png"
-      title-class="max-w-[600px] text-[72px] leading-[80px] font-bold"
+      title-class="max-w-[600px] font-bold"
     >
       <template #scroll-cue>
         <span

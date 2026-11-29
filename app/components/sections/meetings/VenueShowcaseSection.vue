@@ -137,12 +137,12 @@ const {
     aria-labelledby="venue-showcase-title"
     class="bg-[#F5F1E9] text-[#171717]"
   >
-    <BaseContainer size="xl" class="pt-16 lg:pt-24">
+    <BaseContainer size="xl" class="pt-16 md:pt-20 desktop:pt-24">
       <FadeReveal>
         <div class="mb-14 flex flex-col items-center text-center">
           <h2
             id="venue-showcase-title"
-            class="font-display text-4xl text-ink sm:text-5xl"
+            class="section-title"
           >
             Find The Perfect Venue
           </h2>
@@ -188,7 +188,7 @@ const {
             <div class="flex h-full flex-col justify-between bg-[#FAF8F3] p-5">
               <h3
                 :id="`venue-${venue.id}-title`"
-                class="font-display text-3xl text-[#171717] sm:text-4xl font-semibold border-b border-[#50515526] pb-2.5"
+                class="font-display text-[22px] text-[#171717] desktop:text-4xl font-semibold border-b border-[#50515526] pb-2.5"
               >
                 {{ venue.name }}
               </h3>

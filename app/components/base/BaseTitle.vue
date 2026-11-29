@@ -21,5 +21,5 @@ const titleRef = ref<HTMLElement | null>(null)
 useWordReveal(titleRef)
 
 const titleBase =
-  "font-display text-center text-[32px] font-normal leading-tight text-ink  sm:text-5xl lg:text-[56px]"
+  "section-title text-center"
 </script>

@@ -2,7 +2,7 @@
   <section :aria-labelledby="headingId">
     <div class="flex items-center gap-4">
       <span class="h-9 w-1 shrink-0 bg-champagne" aria-hidden="true" />
-      <h2 :id="headingId" class="font-display text-3xl text-ink sm:text-[2.75rem]">
+      <h2 :id="headingId" class="section-title">
         {{ title }}
       </h2>
     </div>

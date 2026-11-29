@@ -8,7 +8,7 @@
   <BaseSection id="offers" labelled-by="offers-title" tone="paper" spacing="lg" container-size="xl">
     <FadeReveal>
       <div class="flex flex-col items-center text-center">
-        <h2 id="offers-title" class="font-display text-[32px] text-ink sm:text-5xl">
+        <h2 id="offers-title" class="section-title">
           Offers &amp; Packages
         </h2>
       </div>

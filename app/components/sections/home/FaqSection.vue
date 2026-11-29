@@ -18,10 +18,10 @@
     aria-labelledby="faq-title"
     class="overflow-clip bg-paper text-ink"
   >
-    <div :class="['faq-stage flex flex-col', isHomeFaq ? 'pb-12 pt-24 sm:py-32 lg:py-0' : 'py-24 sm:py-32 lg:py-24']">
+    <div :class="['faq-stage flex flex-col pb-16 pt-16 md:pt-20', isHomeFaq ? 'md:pb-10 desktop:py-0' : 'desktop:py-24']">
       <!-- Section heading spans both columns, matching the approved composition. -->
-      <div data-faq-reveal :class="['flex shrink-0 flex-col items-center px-5 text-center sm:px-6', isHomeFaq ? 'lg:pt-[140px]' : 'lg:pt-0']">
-        <h2 id="faq-title" ref="titleRef" class="font-display text-[32px] font-semibold leading-[1.05] text-[#0F0F10] sm:text-5xl lg:text-[44px]">
+      <div data-faq-reveal :class="['flex shrink-0 flex-col items-center px-5 text-center sm:px-6', isHomeFaq ? 'desktop:pt-[130px]' : 'lg:pt-0']">
+        <h2 id="faq-title" ref="titleRef" class="section-title">
           Frequently<br>Asked Questions
         </h2>
       </div>
@@ -91,10 +91,8 @@ const props = withDefaults(defineProps<{
 
 const faqs = useFaqs(props.page)
 
-// The sketch column and the questions arrive on their own timing (title
-// first, then a soft wave), never tied to scroll position, so nothing resizes
-// or flickers as the visitor scrolls. See useWaveReveal.
-useWaveReveal(sectionRef, '[data-faq-visual], dl [data-faq-reveal]')
+// The sketch owns its restrained entrance; the accordion keeps its soft wave.
+useWaveReveal(sectionRef, 'dl [data-faq-reveal]')
 const isHomeFaq = computed(() => props.page === 'home')
 
 // FAQ structured data for rich results

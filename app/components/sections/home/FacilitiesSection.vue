@@ -4,7 +4,7 @@ import type { FacilityIconName } from "~/types/facility";
 
 /**
  * Amenity tile: label plus its Figma icon. `composite` icons already include
- * the circular frame; glyph-only icons are centered inside the shared circle.
+ * the circular frame; glyph-only icons are centered inside a drawn circle.
  */
 interface FacilityAmenity {
   id: FacilityIconName;
@@ -31,7 +31,7 @@ const GRID_COLUMNS = 5;
 function tileTintClass(index: number): string {
   const column = index % GRID_COLUMNS;
   const row = Math.floor(index / GRID_COLUMNS);
-  return (column + row) % 2 === 1 ? "lg:bg-white/50" : "lg:bg-transparent";
+  return (column + row) % 2 === 1 ? "lg:bg-cream" : "lg:bg-transparent";
 }
 
 // ─── Tile entrance ────────────────────────────────────────────────
@@ -43,7 +43,7 @@ useWaveReveal(gridRef, "[data-tile]");
 <template>
   <!--
     Facilities & Amenities: light section with a five-column checkerboard of
-    amenity tiles (circled icon above a serif label) and a closing
+    amenity tiles (circled icon above its label) and a closing
     "View All Facilities" CTA, following the Figma design.
   -->
   <BaseSection
@@ -51,56 +51,55 @@ useWaveReveal(gridRef, "[data-tile]");
     labelled-by="facilities-title"
     tone="paper"
     container-size="xl"
-    class="!pt-9 sm:!pt-[65px] !pb-0"
+    class="desktop:!pt-[140px] motion-safe:desktop:!pt-[90px] !pb-0"
   >
     <BaseTitle id="facilities-title">Facilities &amp; Amenities</BaseTitle>
 
+    <!-- 47px plus the title's 13px word-mask overhang gives the design's 60px -->
     <!-- Tiles rise in row by row as each row scrolls into view (see the
          tile entrance script) -->
     <div>
       <ul
         ref="gridRef"
-        class="mt-10 grid grid-cols-2 gap-px bg-line/20 sm:grid-cols-3 lg:mt-16 lg:grid-cols-5 lg:gap-0 lg:bg-transparent"
+        class="mx-auto mt-10 grid max-w-[101.25rem] grid-cols-2 gap-px bg-line/20 sm:grid-cols-3 lg:mt-[47px] lg:grid-cols-5 lg:gap-0 lg:bg-transparent"
       >
         <li
           v-for="(amenity, amenityIndex) in amenities"
           :key="amenity.id"
           data-tile
           :class="[
-            'facility-tile group relative isolate flex h-[168px] flex-col items-center justify-center gap-4 overflow-hidden bg-paper px-3 text-center sm:h-[200px] sm:gap-5 lg:h-[240px] 2xl:h-[280px]',
+            'facility-tile group relative isolate flex h-[168px] flex-col items-center justify-center gap-1.5 overflow-hidden bg-paper px-3 text-center sm:h-[200px] lg:h-[240px]',
             tileTintClass(amenityIndex),
           ]"
         >
-          <span
-            class="relative flex size-14 shrink-0 items-center justify-center sm:size-[68px]"
-          >
-            <img
-              v-if="!amenity.composite"
-              src="/images/facilities/icons/circle.svg"
-              alt=""
-              width="68"
-              height="68"
-              class="absolute inset-0 size-14 sm:size-[68px]"
-              aria-hidden="true"
-            />
+          <span class="relative flex size-[52px] shrink-0 items-center justify-center">
+            <!-- The icon sources are drawn for a 68px circle (31px glyphs);
+                 the design shows them in a 52px circle with 20.7px glyphs -->
             <FacilityMorphIcon
               :name="amenity.id"
-              class="relative max-sm:scale-[0.82]"
+              :class="['max-w-none shrink-0', amenity.composite ? 'scale-[0.7647]' : 'scale-[0.6667]']"
             />
             <span
+              v-if="!amenity.composite"
               aria-hidden="true"
-              class="pointer-events-none absolute inset-0 rounded-full border border-ink/20"
+              class="pointer-events-none absolute inset-0 rounded-full border border-[#0F0F10]/20 transition-colors duration-fast group-hover:border-[#D78C38]/60"
             />
           </span>
-          <span class="relative block font-display text-lg text-ink sm:text-2xl">
+          <span class="relative block text-base leading-6 text-[#0F0F10] sm:text-xl sm:leading-[30px]">
             {{ amenity.label }}
           </span>
         </li>
       </ul>
     </div>
 
-    <FadeReveal class="mt-10 flex justify-center lg:mt-16">
-      <BaseArrowCta to="/facilities-amenities" variant="gold">
+    <FadeReveal class="mt-10 flex justify-center lg:mt-[42px]">
+      <BaseArrowCta
+        to="/facilities-amenities"
+        variant="gold"
+        class="!gap-1 [&_.arrow-cta-arrow]:size-3.5 [&_.arrow-cta-icon]:w-11"
+        label-class="!px-4 !text-sm !font-medium !leading-5"
+        background-class="!bg-[#E9C588] group-hover:!bg-gold group-focus-visible:!bg-gold"
+      >
         View All Facilities
       </BaseArrowCta>
     </FadeReveal>

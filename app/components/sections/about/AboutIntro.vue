@@ -40,7 +40,7 @@
       </svg>
 
       <h2
-        class="mt-6 font-display text-4xl text-ink sm:text-5xl lg:text-[56px] font-semibold max-w-[480px]"
+        class="section-title mt-6 max-w-[480px]"
       >
         Your Perfect Stay Begins Here in Dhaka
       </h2>

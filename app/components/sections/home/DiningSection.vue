@@ -36,9 +36,9 @@
           <BaseImage
             :src="venue.poster.src"
             :alt="venue.poster.alt"
-            :width="1920"
-            :height="1080"
-            :quality="90"
+            :width="2560"
+            :height="1440"
+            :quality="95"
             sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw xxl:100vw"
             data-dining-photo
             class="absolute inset-0"
@@ -54,14 +54,14 @@
              as in the Figma. Fades with its slide via data-dining-copy. -->
         <div class="absolute inset-0 flex items-end">
           <BaseContainer size="xl">
-            <div class="flex justify-end pb-16 sm:pb-20 lg:pb-[100px]">
+            <div class="flex justify-end pb-16 md:pb-20 desktop:pb-[100px]">
               <div
                 :data-dining-copy="venueIndex"
                 class="flex w-full max-w-[540px] flex-col items-center bg-[#FDFBF7] p-6 text-center sm:p-8"
               >
                 <h3
                   data-dining-piece
-                  class="font-display text-[28px] font-normal leading-[38px] text-[#6C3E22]"
+                  class="font-display text-2xl font-normal leading-8 text-[#6C3E22]"
                 >
                   {{ venue.name }}
                 </h3>

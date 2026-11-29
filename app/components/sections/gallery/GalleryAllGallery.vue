@@ -14,7 +14,7 @@
       <div class="flex flex-col items-center text-center">
         <h2
           id="gallery-all-title"
-          class="font-display text-4xl text-ink sm:text-5xl"
+          class="section-title"
         >
           All Gallery
         </h2>

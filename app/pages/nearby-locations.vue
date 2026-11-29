@@ -8,19 +8,19 @@
         { label: 'Nearby Locations' },
       ]"
       image="/images/nearby/nearby-hero.png"
-      title-class="lg:text-[72px] font-bold"
+      title-class="font-bold"
       description-class="max-w-[905px]"
     />
     <section aria-labelledby="terms-title" class="px-5 sm:px-8">
       <FadeReveal
         :stagger="0.12"
         :blur="6"
-        class="mx-auto flex max-w-[880px] flex-col items-center pt-20 text-center sm:pt-28 lg:pt-36"
+        class="mx-auto flex max-w-[880px] flex-col items-center pt-16 text-center md:pt-20 desktop:pt-36"
       >
         <h2
           data-reveal-item
           id="terms-title"
-          class="font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl lg:text-[56px]"
+          class="section-title"
         >
           Find the Places That Matter Most
         </h2>

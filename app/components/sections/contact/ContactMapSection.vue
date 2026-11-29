@@ -1,8 +1,8 @@
 <template>
-  <BaseSection tone="paper" spacing="lg" container-size="xl" class="!pt-[140px] !pb-12 sm:!pb-16">
+  <BaseSection tone="paper" spacing="lg" container-size="xl" class="!pb-12 sm:!pb-16 desktop:!pt-[140px]">
     <div class="flex flex-col items-center text-center">
       <h2
-        class="font-display text-4xl text-[#0F0F10] font-semibold sm:text-5xl lg:text-[56px]"
+        class="section-title"
       >
         Get Directions Here
       </h2>
