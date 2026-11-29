@@ -59,6 +59,11 @@ defineEmits<{ dismiss: [] }>();
   background: rgb(255 255 255 / 0.2);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
+  /* Same timing as the header's paper layer, so both change colour together */
+  transition:
+    background-color var(--duration-slow) ease-in-out,
+    backdrop-filter var(--duration-slow) ease-in-out,
+    -webkit-backdrop-filter var(--duration-slow) ease-in-out;
 }
 
 .promo-bar-solid {
@@ -82,6 +87,7 @@ defineEmits<{ dismiss: [] }>();
   line-height: 24px;
   color: #0f0f10;
   text-align: center;
+  transition: color var(--duration-slow) ease-in-out;
 }
 
 .promo-close {
@@ -95,7 +101,9 @@ defineEmits<{ dismiss: [] }>();
   margin-right: 1.5rem;
   background: transparent;
   color: #0f0f10;
-  transition: opacity var(--duration-fast) var(--ease-premium);
+  transition:
+    color var(--duration-slow) ease-in-out,
+    opacity var(--duration-fast) var(--ease-premium);
 }
 
 .promo-close:hover {
@@ -104,5 +112,13 @@ defineEmits<{ dismiss: [] }>();
 
 .promo-close:active {
   opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-bar,
+  .promo-copy,
+  .promo-close {
+    transition: none;
+  }
 }
 </style>

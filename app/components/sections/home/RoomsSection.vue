@@ -15,7 +15,6 @@
       Rooms and Suites
     </BaseTitle>
     <div ref="sectionRef" class="rooms-pin-wrap mt-6">
-      <div ref="spacerRef" class="h-0 overflow-hidden transition-all duration-300"></div>
       <FadeReveal v-if="showTabs" class="shrink-0">
         <div
           role="tablist"
@@ -257,12 +256,6 @@ const isDetailsOpen = ref(false);
 const sectionRef = ref<HTMLElement | null>(null);
 const stackRef = ref<HTMLElement | null>(null);
 const trackRef = ref<HTMLElement | null>(null);
-const spacerRef = ref<HTMLElement | null>(null);
-
-// While the showcase is on screen the fixed header stays tucked away, so the
-// pinned room cards get the full viewport instead of the nav reappearing
-// whenever scrolling pauses.
-const isSectionNavHidden = useState("section-nav-hidden", () => false);
 
 const { gsap, createContext, prefersReducedMotion } = useGsap();
 const { addCleanup } = useAnimationCleanup();
@@ -463,31 +456,8 @@ onMounted(async () => {
 
   const mediaMatcher = gsap.matchMedia();
 
-  // Narrow viewports and reduced motion keep the readable stacked flow (no
-  // pin), so a plain span trigger keeps the header tucked away while the
-  // showcase crosses the viewport.
-  mediaMatcher.add(
-    "(max-width: 1023px), (prefers-reduced-motion: reduce)",
-    () => {
-      const navTrigger = ScrollTrigger.create({
-        trigger: sectionElement,
-        start: "top top",
-        end: "bottom top",
-        onToggle: (self) => {
-          isSectionNavHidden.value = self.isActive;
-        },
-      });
-
-      return () => {
-        isSectionNavHidden.value = false;
-        navTrigger.kill();
-      };
-    },
-  );
-
   mediaMatcher.add("(min-width: 1024px)", () => {
-    // Reduced motion keeps the stacked flow; the span trigger above owns the
-    // header state in that case
+    // Reduced motion keeps the stacked flow
     if (prefersReducedMotion.value) {
       return;
     }
@@ -509,10 +479,12 @@ onMounted(async () => {
         defaults: { ease: "none" },
         scrollTrigger: {
           // Pin the tabs and card stack together: the heading scrolls away,
-          // then the tab switcher holds at the top of the viewport (the navbar
-          // is hidden for this section) while the cards slide through.
+          // then the tab switcher holds just under the fixed header while the
+          // cards slide through. The header height is read from the wrapper's
+          // resolved scroll-margin, so it follows --header-height on refresh.
           trigger: sectionElement,
-          start: "top top",
+          start: () =>
+            `top ${getComputedStyle(sectionElement).scrollMarginTop}`,
           end: () => `+=${cards.length * window.innerHeight * 0.72}`,
           pin: true,
           scrub: 1,
@@ -526,17 +498,6 @@ onMounted(async () => {
           },
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          // Keep the navbar tucked away for the whole pinned journey, not
-          // just while the page is actively scrolling
-          onToggle: (self) => {
-            isSectionNavHidden.value = self.isActive;
-            if (spacerRef.value) {
-              gsap.to(spacerRef.value, {
-                height: self.isActive ? 40 : 0,
-                duration: 0.3,
-              });
-            }
-          },
           onUpdate: (self) => {
             const activeIndex = Math.min(
               rooms.length - 1,
@@ -597,14 +558,12 @@ onMounted(async () => {
 
     return () => {
       roomStackTrigger = undefined;
-      isSectionNavHidden.value = false;
       context?.revert();
     };
   });
 
   addCleanup(() => {
     roomStackTrigger = undefined;
-    isSectionNavHidden.value = false;
     mediaMatcher.revert();
   });
 });
@@ -654,30 +613,25 @@ onMounted(async () => {
 /* The pinned horizontal slider only exists when motion is allowed; reduced
      motion keeps the readable vertical flow at every width */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  /* Pin group: tabs and card stack together fill the viewport. The nav bar is
-     hidden while this section is active, so the top padding stands in for it.
-     The stack height deliberately avoids --header-height: that token changes
-     when the promo bar reveals/hides, which used to resize the slides. */
+  /* Pin group: tabs and card stack together fill the viewport below the
+     fixed header. */
   .rooms-pin-wrap {
     display: flex;
     flex-direction: column;
-    height: 100svh;
-    padding-top: 0;
-  }
-
-  .rooms-pin-wrap.is-pinned {
-    padding-top: 40px;
+    height: calc(100svh - var(--header-height));
+    padding-top: 1rem;
+    scroll-margin-top: var(--header-height);
   }
 
   .rooms-stack {
-    /* Exactly 40px between the tab buttons and the photograph, and 40px
+    /* Exactly 24px between the tab buttons and the photograph, and 24px
        between the photograph and the viewport bottom: the stack fills the
        space the tabs leave and the fixed margins frame it. The floor keeps
        the card tall enough that the details panel never needs to scroll
        internally on short viewports. */
     flex: 1 1 auto;
-    min-height: 32rem;
-    margin-block: 40px;
+    min-height: 28rem;
+    margin-block: 1.5rem;
     overflow: hidden;
     position: relative;
   }

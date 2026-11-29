@@ -9,7 +9,7 @@
     :class="[
       'p-5 backdrop-blur-xl',
       isLight
-        ? 'bg-white text-ink shadow-[0_20px_60px_-20px_rgba(255,255,255,0.9),0_10px_30px_-10px_rgba(15,15,16,0.12)]'
+        ? 'border border-ink/10 bg-white text-ink shadow-[0_20px_60px_-20px_rgb(var(--color-ink)/0.25)]'
         : 'bg-night/95 text-paper shadow-[0_20px_60px_-20px_rgba(255,255,255,0.28)]',
     ]"
   >
@@ -30,8 +30,8 @@
           v-for="(month, index) in months"
           :key="month.key"
           :class="[
-            'flex-1 text-center text-[0.75rem] font-bold uppercase tracking-[0.28em]',
-            isLight ? 'text-ink/70' : 'text-champagne/75',
+            'flex-1 text-center text-sm font-bold uppercase tracking-[0.2em]',
+            isLight ? 'text-ink' : 'text-champagne',
             index === 1 ? 'hidden md:block' : '',
           ]"
         >
@@ -62,8 +62,8 @@
             v-for="weekday in WEEKDAYS"
             :key="`${month.key}-${weekday}`"
             :class="[
-              'py-1 text-[0.7rem] font-bold uppercase tracking-[0.08em]',
-              isLight ? 'text-ink/50' : 'text-paper/40',
+              'py-1 text-[0.7rem] font-bold uppercase',
+              isLight ? 'text-ink/70' : 'text-paper/70',
             ]"
           >
             {{ weekday }}
@@ -174,18 +174,18 @@ function isBetween(iso: string): boolean {
 }
 
 function dayClass(cell: CalendarCell): string[] {
-  const classes = ['mx-auto flex h-9 w-9 items-center justify-center rounded-full text-base font-semibold transition-colors duration-fast']
+  const classes = ['mx-auto flex h-9 w-9 items-center justify-center rounded-full pt-[5px] text-base font-semibold transition-colors duration-fast']
   if (cell.disabled) {
-    classes.push(isLight ? 'cursor-not-allowed text-ink/25' : 'cursor-not-allowed text-paper/20')
+    classes.push(isLight.value ? 'cursor-not-allowed text-ink/40' : 'cursor-not-allowed text-paper/45')
   }
   else if (cell.iso === props.checkIn || cell.iso === props.checkOut) {
-    classes.push('bg-champagne font-semibold text-night')
+    classes.push(isLight.value ? 'bg-copper text-white' : 'bg-champagne text-night')
   }
   else if (isBetween(cell.iso)) {
-    classes.push(isLight ? 'bg-champagne/20 text-ink' : 'bg-champagne/15 text-paper')
+    classes.push(isLight.value ? 'bg-copper/15 text-ink' : 'bg-champagne/25 text-paper')
   }
   else {
-    classes.push(isLight ? 'text-ink/80 hover:bg-ink/5' : 'text-paper/80 hover:bg-paper/10')
+    classes.push(isLight.value ? 'text-ink hover:bg-copper/10' : 'text-paper hover:bg-paper/15')
   }
   return classes
 }
@@ -210,26 +210,26 @@ function handleDaySelect(iso: string) {
   height: 2rem;
   width: 2rem;
   border-radius: 9999px;
-  border: 1px solid rgb(var(--color-paper) / 0.2);
-  color: rgb(var(--color-paper) / 0.8);
+  border: 1px solid rgb(var(--color-paper) / 0.55);
+  color: rgb(var(--color-paper));
   transition: border-color var(--duration-fast) var(--ease-premium), opacity var(--duration-fast) var(--ease-premium);
 }
 
 .hero-cal-nav-light {
-  border-color: rgb(var(--color-ink) / 0.2);
-  color: rgb(var(--color-ink) / 0.8);
+  border-color: rgb(var(--color-ink) / 0.5);
+  color: rgb(var(--color-ink));
 }
 
 .hero-cal-nav.hero-cal-nav-light:hover:not(:disabled) {
-  border-color: rgb(var(--color-copper) / 0.6);
+  border-color: rgb(var(--color-copper));
 }
 
 .hero-cal-nav:hover:not(:disabled) {
-  border-color: rgb(var(--color-champagne) / 0.6);
+  border-color: rgb(var(--color-champagne));
 }
 
 .hero-cal-nav:disabled {
   cursor: not-allowed;
-  opacity: 0.3;
+  opacity: 0.4;
 }
 </style>
