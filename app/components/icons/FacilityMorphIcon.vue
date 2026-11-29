@@ -292,16 +292,46 @@ const meta = computed(() => ICON_META[props.name]);
 .icon-laundry-linens {
   transform-box: fill-box;
   transition:
+    fill var(--duration-fast) var(--ease-premium),
+    stroke var(--duration-fast) var(--ease-premium),
     transform var(--duration-normal) var(--ease-premium),
     opacity var(--duration-normal) var(--ease-premium);
+}
+
+/* Hover: every icon (and the circle drawn into the composite ones) takes the
+   primary colour. CSS beats the SVG's own fill/stroke attributes. */
+path {
+  transition:
+    fill var(--duration-fast) var(--ease-premium),
+    stroke var(--duration-fast) var(--ease-premium),
+    opacity var(--duration-fast) var(--ease-premium),
+    transform var(--duration-normal) var(--ease-premium);
+}
+
+.facility-tile:hover path[fill],
+.facility-tile:focus-within path[fill] {
+  fill: #d78c38;
+}
+
+.facility-tile:hover path[stroke],
+.facility-tile:focus-within path[stroke] {
+  stroke: #d78c38;
+}
+
+.facility-tile:hover path[opacity],
+.facility-tile:focus-within path[opacity] {
+  opacity: 0.6;
 }
 
 .icon-parking-barrier {
   transform-origin: 100% 100%;
 }
 
+.icon-shuttle-vehicle,
+.icon-dining-cutlery,
 .icon-wellness-glyph,
-.icon-iptv-screen {
+.icon-iptv-screen,
+.icon-laundry-linens {
   transform-origin: 50% 50%;
 }
 
@@ -314,18 +344,13 @@ const meta = computed(() => ICON_META[props.name]);
   transform-origin: 12% 90%;
 }
 
-.icon-laundry-linens {
-  transform-origin: 50% 0%;
-}
-
 @keyframes facility-shuttle-drive {
   0%,
   100% {
-    transform: translateX(0);
+    transform: scale(1);
   }
-  45%,
-  62% {
-    transform: translateX(7px);
+  50% {
+    transform: scale(1.07);
   }
 }
 
@@ -343,11 +368,10 @@ const meta = computed(() => ICON_META[props.name]);
 @keyframes facility-dining-lift {
   0%,
   100% {
-    transform: translateY(0);
+    transform: scale(1);
   }
-  45%,
-  70% {
-    transform: translateY(-5px);
+  50% {
+    transform: scale(1.07);
   }
 }
 
@@ -357,7 +381,7 @@ const meta = computed(() => ICON_META[props.name]);
     transform: translateX(0);
   }
   50% {
-    transform: translateX(4px);
+    transform: translateX(1.5px);
   }
 }
 
@@ -400,12 +424,10 @@ const meta = computed(() => ICON_META[props.name]);
 @keyframes facility-iptv-chevron {
   0%,
   100% {
-    transform: translateY(0);
     opacity: 1;
   }
   50% {
-    transform: translateY(-3px);
-    opacity: 0.65;
+    opacity: 0.35;
   }
 }
 
@@ -438,13 +460,13 @@ const meta = computed(() => ICON_META[props.name]);
 @keyframes facility-laundry-sway {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: rotate(0deg);
   }
-  40% {
-    transform: translateY(-3px) rotate(2deg);
+  35% {
+    transform: rotate(4deg);
   }
-  72% {
-    transform: translateY(-1px) rotate(-1deg);
+  70% {
+    transform: rotate(-3deg);
   }
 }
 

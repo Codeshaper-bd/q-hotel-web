@@ -53,7 +53,7 @@
         class="motion-safe:lg:absolute motion-safe:lg:inset-4 motion-safe:lg:flex motion-safe:lg:flex-col motion-safe:lg:border motion-safe:lg:border-copper motion-safe:lg:p-7 motion-safe:xl:inset-5 motion-safe:xl:p-8"
       >
         <span
-          class="self-start border border-[#F9F0DB] px-3 py-1.5 text-sm font-semibold uppercase tracking-[0.18em] text-paper"
+          class="self-start border border-[#F9F0DB] px-3 pb-1 pt-2 text-sm font-semibold uppercase tracking-[0.18em] text-paper"
         >
           ${{ room.nightlyRateUsd }}++ / Night
         </span>

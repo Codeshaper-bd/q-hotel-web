@@ -36,9 +36,9 @@
           <BaseImage
             :src="venue.poster.src"
             :alt="venue.poster.alt"
-            :width="1920"
-            :height="1080"
-            :quality="90"
+            :width="2560"
+            :height="1440"
+            :quality="95"
             sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw xxl:100vw"
             data-dining-photo
             class="absolute inset-0"
@@ -61,7 +61,7 @@
               >
                 <h3
                   data-dining-piece
-                  class="font-display text-[28px] font-normal leading-[38px] text-[#6C3E22]"
+                  class="font-display text-2xl font-normal leading-8 text-[#6C3E22]"
                 >
                   {{ venue.name }}
                 </h3>

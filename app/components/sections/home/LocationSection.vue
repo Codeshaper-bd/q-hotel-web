@@ -30,14 +30,15 @@ useWordReveal(titleRef);
       </h2>
     </BaseContainer>
 
-    <!-- The map follows the title (FadeReveal holds until the word reveal is
-         under way) and drifts up a little as it fades in -->
-    <FadeReveal :distance="24" :duration="1.4" start="top 90%" class="relative -mt-4 h-[36rem] sm:h-[42rem] lg:h-[48rem]">
+    <!-- Deliberately not scroll-revealed: the map carries the dark overlay that
+         blends this section into the one above, so it must be there at all
+         times, including mid-scroll -->
+    <div class="relative -mt-4 h-[36rem] sm:h-[42rem] lg:h-[48rem]">
       <LocationMap
         class="absolute inset-0"
         :hotel="hotel"
         :attractions="attractions"
       />
-    </FadeReveal>
+    </div>
   </section>
 </template>
