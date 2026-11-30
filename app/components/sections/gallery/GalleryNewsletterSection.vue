@@ -103,7 +103,8 @@
                     :alt="photo.alt"
                     :width="238"
                     :height="330"
-                    sizes="xs:50vw sm:25vw md:28vw lg:27vw xl:14vw"
+                    :quality="90"
+                    sizes="xs:240px"
                     class="absolute inset-0 h-full w-full object-cover"
                   />
                 </div>
@@ -124,7 +125,7 @@
                 </div>
 
                 <ul
-                  class="flex items-center gap-2.5"
+                  class="flex items-center gap-2.5 max-[379px]:gap-2"
                   aria-label="Q Hotel on social media"
                 >
                   <li v-for="social in socialLinks" :key="social.label">
@@ -132,7 +133,7 @@
                       :href="social.href"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="flex h-[3.75rem] w-[3.75rem] items-center justify-center bg-cream text-ink transition-colors duration-fast hover:text-copper"
+                      class="flex h-[3.75rem] w-[3.75rem] max-[379px]:h-12 max-[379px]:w-12 items-center justify-center bg-cream text-ink transition-colors duration-fast hover:text-copper"
                       :aria-label="`Q Hotel on ${social.label}`"
                     >
                       <svg

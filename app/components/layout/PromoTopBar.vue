@@ -1,8 +1,13 @@
 <template>
   <div :class="['promo-bar', { 'promo-bar-solid': solid }]">
-    <p class="promo-copy">
-      Bookings over 10 nights and more will be applicable for …% discount
-    </p>
+    <!-- Below md the copy is a one-line ticker; the hidden twin makes the
+         loop seamless -->
+    <div class="promo-viewport">
+      <div class="promo-track">
+        <p class="promo-copy">{{ message }}</p>
+        <p class="promo-copy promo-copy-twin" aria-hidden="true">{{ message }}</p>
+      </div>
+    </div>
     <button
       type="button"
       class="promo-close"
@@ -34,6 +39,8 @@
 </template>
 
 <script setup lang="ts">
+const message = "Bookings over 10 nights and more will be applicable for …% discount";
+
 withDefaults(defineProps<{
   /** True once the header is solid: the bar turns a deeper black than the
    *  header panel, with white copy */
@@ -81,8 +88,16 @@ defineEmits<{ dismiss: [] }>();
   background: transparent;
 }
 
-.promo-copy {
+.promo-viewport {
   grid-column: 2;
+  min-width: 0;
+}
+
+.promo-copy-twin {
+  display: none;
+}
+
+.promo-copy {
   font-size: 16px;
   line-height: 24px;
   color: #0f0f10;
@@ -112,6 +127,49 @@ defineEmits<{ dismiss: [] }>();
 
 .promo-close:active {
   opacity: 0.9;
+}
+
+/* Reduced-motion visitors keep the static, wrapping copy */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .promo-viewport {
+    grid-column: 1 / 3;
+    overflow: hidden;
+  }
+
+  .promo-track {
+    display: flex;
+    width: max-content;
+    animation: promo-ticker 18s linear infinite;
+  }
+
+  /* Touching or hovering the copy holds it still for reading */
+  .promo-viewport:hover .promo-track,
+  .promo-viewport:active .promo-track {
+    animation-play-state: paused;
+  }
+
+  .promo-copy {
+    font-size: 14px;
+    line-height: 20px;
+    min-width: calc(100vw - 3rem);
+    padding-inline: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .promo-copy-twin {
+    display: block;
+  }
+
+  .promo-close {
+    margin-right: 1rem;
+  }
+}
+
+/* One copy's width: the twin then sits exactly where the first began */
+@keyframes promo-ticker {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

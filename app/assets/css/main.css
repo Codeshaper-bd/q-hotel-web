@@ -84,6 +84,15 @@
   --promo-bar-height: 3.1875rem;
 }
 
+/* Phones: a slimmer header and promo bar leave more of the screen to the page */
+@media (max-width: 767px) {
+  :root {
+    --header-nav-height: 3.5rem;
+    --header-height: 3.6875rem;
+    --promo-bar-height: 2.25rem;
+  }
+}
+
 html {
   color-scheme: light;
   scroll-behavior: smooth;

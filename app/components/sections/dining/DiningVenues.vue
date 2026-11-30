@@ -8,7 +8,7 @@
     spacing="sm"
     container-size="xl"
     aria-labelledby="dining-section-title"
-    class="!pb-4 md:!pb-0 desktop:!pb-[39px] desktop:!pt-[140px]"
+    class="!pb-4 md:!pb-0 desktop:!pb-[39px] desktop:!pt-[125px]"
   >
     <FadeReveal>
       <div class="mb-14 flex flex-col items-center text-center">

@@ -12,7 +12,7 @@
       :aria-label="'Select currency, current: ' + selected.label + ' (' + selected.code + ')'"
       :class="[
         // Phone: 28px tall / 12px text; tablet: 36px / 14px (Figma); desktop nav keeps its padded sizing
-        'inline-flex h-7 items-center gap-1.5 bg-[#E9C588] px-3 text-xs font-medium uppercase leading-[18px] text-[#0F0F10] backdrop-blur-[5px] transition-colors duration-fast md:h-9 md:px-3.5 md:text-sm md:leading-5 lg:h-auto lg:py-2.5 xl:px-4',
+        'inline-flex h-7 items-center gap-1.5 bg-[#E9C588] px-3 max-[379px]:px-2 text-xs font-medium uppercase leading-[18px] text-[#0F0F10] backdrop-blur-[5px] transition-colors duration-fast md:h-9 md:px-3.5 md:text-sm md:leading-5 lg:h-auto lg:py-2.5 xl:px-4',
       ]"
       @click="toggle"
       @keydown.escape="close"

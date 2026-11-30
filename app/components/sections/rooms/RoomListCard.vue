@@ -16,7 +16,7 @@
           :alt="selectedImage.alt"
           :width="900"
           :height="675"
-          sizes="xs:100vw sm:58vw lg:46vw"
+          sizes="xs:100vw sm:100vw lg:100vw xl:60vw"
           class="absolute inset-0 h-full w-full object-cover"
         />
       </Transition>

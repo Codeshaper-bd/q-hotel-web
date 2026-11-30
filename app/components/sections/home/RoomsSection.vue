@@ -9,7 +9,7 @@
     tone="paper"
     :spacing="spacing"
     container-size="xl"
-    class="!pb-0 desktop:!pt-[110px]"
+    class="!pb-0 max-md:!pt-10 desktop:!pt-[110px]"
   >
     <div ref="sectionRef" class="rooms-pin-wrap">
       <BaseTitle id="rooms-title" title-class="mb-3 shrink-0 motion-safe:lg:mb-1">
@@ -19,7 +19,7 @@
         <div
           role="tablist"
           aria-label="Room types"
-          class="mb-7 flex flex-wrap justify-center gap-2.5 motion-safe:lg:mb-0"
+          class="mb-7 flex flex-wrap justify-center gap-2.5 max-[426px]:mb-5 max-[426px]:gap-1.5 max-[360px]:gap-1 motion-safe:lg:mb-0"
           @keydown="handleTablistKeydown"
         >
           <button
@@ -32,7 +32,7 @@
             :aria-controls="`room-panel-${room.id}`"
             :tabindex="activeRoomId === room.id ? 0 : -1"
             :class="[
-              'border border-[#DFA558] px-5 py-2 text-xs font-medium uppercase transition-colors duration-fast',
+              'border border-[#DFA558] px-5 py-2 text-xs font-medium uppercase transition-colors duration-fast max-[426px]:px-2 max-[426px]:py-1.5 max-[426px]:text-[10px] max-[360px]:px-1.5 max-[360px]:text-[9px]',
               activeRoomId === room.id
                 ? 'border-[#DFA558] bg-[#F9F0DB] text-[#DFA558]'
                 : 'border-[#DFA558] text-[#0F0F10] hover:border-[#DFA558] hover:text-[#DFA558]',
@@ -116,7 +116,7 @@
                  panel inset 24px from the card's bottom-right on desktop. No
                  inner scroll: the stack height below fits every room. -->
             <div
-              class="room-card relative flex flex-col p-7 text-white motion-safe:lg:absolute motion-safe:lg:bottom-6 motion-safe:lg:right-6 motion-safe:lg:w-[440px]"
+              class="room-card relative flex flex-col p-7 max-md:p-5 text-white motion-safe:lg:absolute motion-safe:lg:bottom-6 motion-safe:lg:right-6 motion-safe:lg:w-[440px]"
             >
               <div class="flex flex-col">
                 <span
@@ -126,17 +126,17 @@
                 </span>
 
                 <h3
-                  class="mt-[18px] font-display text-[22px] font-normal leading-[30px] desktop:text-[28px] desktop:leading-[38px]"
+                  class="mt-[18px] max-md:mt-3 font-display text-[22px] font-normal leading-[30px] desktop:text-[28px] desktop:leading-[38px]"
                 >
                   {{ room.name }}
                 </h3>
 
-                <p class="mt-3.5 max-w-[384px] text-sm leading-5 text-white/80">
+                <p class="mt-3.5 max-w-[384px] text-sm leading-5 text-white/80 max-md:mt-2">
                   {{ room.description }}
                 </p>
 
                 <ul
-                  class="mt-[54px] space-y-3 text-base leading-6"
+                  class="mt-[54px] space-y-3 text-base leading-6 max-md:mt-4 max-md:space-y-2"
                 >
                   <li class="flex items-center gap-2">
                     <svg
@@ -204,7 +204,7 @@
                 </ul>
 
                 <!-- "More Details" opens the full room-details popup -->
-                <div class="room-card-cta mt-10">
+                <div class="room-card-cta mt-10 max-md:mt-5">
                   <BaseArrowCta
                     variant="gold"
                     class="!gap-1 [&_.arrow-cta-arrow]:size-3.5 [&_.arrow-cta-icon]:w-11"
@@ -583,6 +583,15 @@ onMounted(async () => {
      never shifts the layout */
   grid-auto-rows: 1fr;
   gap: 1.5rem;
+}
+
+/* Phones read the cards as a plain list, so each is only as tall as its own
+   content */
+@media (max-width: 767px) {
+  .rooms-track {
+    grid-auto-rows: auto;
+    gap: 1rem;
+  }
 }
 
 /* Carousel image crossfade inside the fixed-aspect frame */

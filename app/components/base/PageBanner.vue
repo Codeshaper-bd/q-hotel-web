@@ -14,7 +14,12 @@
         'relative mt-[var(--header-height)] flex items-center justify-center overflow-hidden',
         isCompact
           ? 'h-[340px] sm:h-[420px] lg:h-[480px]'
-          : ['h-[480px] sm:h-[640px]', isShortOnLaptop ? 'lg:h-[560px] xl:h-[800px]' : 'lg:h-[800px]'],
+          : [
+              isFullScreenOnPhones
+                ? 'h-[calc(100svh-var(--header-height))] md:h-[640px]'
+                : 'h-[480px] sm:h-[640px]',
+              isShortOnLaptop ? 'lg:h-[560px] xl:h-[800px]' : 'lg:h-[800px]',
+            ],
       ]"
     >
       <BaseImage
@@ -24,7 +29,7 @@
         :height="1067"
         :quality="90"
         priority
-        sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:2560px"
+        :sizes="imageSizes"
         class="absolute inset-0"
       />
       <div class="absolute inset-0 bg-[#0F0F10]/40" aria-hidden="true" />
@@ -64,7 +69,13 @@
          No z-index here (and no isolate on the section above): a stacking
          context would cap the console's popover panels below the fixed
          header's z-40, hiding the calendar behind them. -->
-    <BaseContainer v-if="$slots.console" size="xl" class="relative -mt-14 pb-10 sm:-mt-12 sm:pb-12">
+    <!-- Compact banners carry the booking bar, pulled up by half its height
+         (56px bar below md, 92-94px from md) so it straddles the seam -->
+    <BaseContainer
+      v-if="$slots.console"
+      size="xl"
+      :class="['relative pb-10 sm:pb-12', isCompact ? '-mt-7 md:-mt-12' : '-mt-14 sm:-mt-12']"
+    >
       <slot name="console" />
     </BaseContainer>
   </section>
@@ -91,10 +102,17 @@ const props = withDefaults(defineProps<{
   isBrisk?: boolean
   /** Default variant only: shorter banner between the lg and xl breakpoints. */
   isShortOnLaptop?: boolean
+  /** Default variant only: below md the banner fills the screen under the header. */
+  isFullScreenOnPhones?: boolean
 }>(), {
   variant: 'default',
 })
 
 const isCompact = computed(() => props.variant === 'compact')
+// A screen-tall phone banner crops a wide photo to its height, so it needs far
+// more pixels than the screen's width suggests
+const imageSizes = computed(() => props.isFullScreenOnPhones
+  ? 'xs:1920px md:100vw lg:100vw xl:2560px'
+  : 'xs:100vw sm:100vw md:100vw lg:100vw xl:2560px')
 const bannerTitleId = useId()
 </script>

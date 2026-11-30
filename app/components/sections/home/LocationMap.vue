@@ -134,6 +134,7 @@ import type {
   LayerSpecification,
   Map as MapLibreMap,
   Marker,
+  Offset,
   Popup,
   StyleSpecification,
 } from 'maplibre-gl'
@@ -149,6 +150,20 @@ const BASE_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark'
 
 const HOTEL_ZOOM = 14
 const HIDE_DELAY_MS = 220
+
+/** Card offsets per side it hangs from, so on phones it sits beside, above or
+ *  below its 28px pin without covering it. The pin's point is the origin */
+const PHONE_CARD_OFFSET: Offset = {
+  'center': [0, 0],
+  'top': [0, 4],
+  'top-left': [8, 4],
+  'top-right': [-8, 4],
+  'bottom': [0, -32],
+  'bottom-left': [8, -32],
+  'bottom-right': [-8, -32],
+  'left': [16, -16],
+  'right': [-16, -16],
+}
 
 const mapContainerRef = ref<HTMLElement | null>(null)
 const isMapReady = ref(false)
@@ -475,13 +490,15 @@ async function initMap() {
       dragRotate: false,
     })
 
+    const isPhone = window.matchMedia('(max-width: 767px)').matches
+
     card = new maplibreModule.Popup({
       closeButton: false,
       closeOnClick: false,
       // Opening a card must not pre-focus its link, which drew a focus ring on
       // every click; keyboard users still get the ring when they Tab to it
       focusAfterOpen: false,
-      offset: [0, -34],
+      offset: isPhone ? PHONE_CARD_OFFSET : [0, -34],
       maxWidth: 'none',
       className: 'map-card',
     })
@@ -723,5 +740,36 @@ onBeforeUnmount(() => {
 .location-map :deep(.map-card-link:focus-visible) {
   outline: 2px solid #dfa558;
   outline-offset: 2px;
+}
+
+/* Phones: a compact card. At under two thirds of the map's width MapLibre can
+   always hang it from one side of its pin without leaving the screen */
+@media (max-width: 767px) {
+  .location-map :deep(.map-card .maplibregl-popup-content) {
+    width: min(14rem, 62vw);
+    padding: 0.875rem;
+  }
+
+  .location-map :deep(.map-card-name) {
+    font-size: 1.125rem;
+    line-height: 1.375rem;
+  }
+
+  .location-map :deep(.map-card-body) {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    margin-top: 0.5rem;
+  }
+
+  .location-map :deep(.map-card-meta) {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .location-map :deep(.map-card-link) {
+    margin-top: 0.625rem;
+    padding: 0.5rem 0.75rem;
+  }
 }
 </style>

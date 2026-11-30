@@ -33,13 +33,15 @@
       <div class="mt-6 grid gap-4 md:grid-cols-2">
         <!-- Left column: main image, fixed 740px on desktop -->
         <div class="col-span-2 md:col-span-1">
-          <div class="aspect-[4/3] md:aspect-auto md:h-[560px] desktop:h-[740px]">
+          <div class="group isolate aspect-[4/3] overflow-hidden md:aspect-auto md:h-[560px] desktop:h-[740px]">
             <BaseImage
               :src="mainImage"
               :alt="`${name} at Q Hotel Dhaka`"
-              :width="1200"
-              :height="900"
-              sizes="xs:100vw sm:100vw lg:50vw"
+              :width="1480"
+              :height="1440"
+              :quality="90"
+              sizes="xs:740px"
+              class="transition-transform duration-normal ease-premium group-hover:scale-105"
             />
           </div>
         </div>
@@ -47,25 +49,29 @@
         <!-- Right column: top + bottom, combined height equals the main image -->
         <div class="col-span-2 flex flex-col gap-4 md:col-span-1">
           <FadeReveal direction="up" :distance="24" start="top 92%">
-            <div class="h-64 sm:h-80 md:h-[272px] desktop:h-[362px]">
+            <div class="group isolate h-64 overflow-hidden sm:h-80 md:h-[272px] desktop:h-[362px]">
               <BaseImage
                 :src="topImage"
                 :alt="`${name} dining area at Q Hotel Dhaka`"
-                :width="800"
-                :height="600"
-                sizes="xs:100vw sm:100vw lg:50vw"
+                :width="1736"
+                :height="704"
+                :quality="90"
+                sizes="xs:868px"
+                class="transition-transform duration-normal ease-premium group-hover:scale-105"
               />
             </div>
           </FadeReveal>
 
           <FadeReveal direction="up" :distance="24" start="top 92%">
-            <div class="h-64 sm:h-80 md:h-[272px] desktop:h-[362px]">
+            <div class="group isolate h-64 overflow-hidden sm:h-80 md:h-[272px] desktop:h-[362px]">
               <BaseImage
                 :src="bottomImage"
                 :alt="`${name} interior at Q Hotel Dhaka`"
-                :width="800"
-                :height="600"
-                sizes="xs:100vw sm:100vw lg:50vw"
+                :width="1736"
+                :height="704"
+                :quality="90"
+                sizes="xs:868px"
+                class="transition-transform duration-normal ease-premium group-hover:scale-105"
               />
             </div>
           </FadeReveal>

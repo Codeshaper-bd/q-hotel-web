@@ -5,14 +5,16 @@ const directionsUrl =
 
 <template>
   <!--
-    Two stacked info cards beside the room list: a hotel summary (photo,
-    description, contact, TripAdvisor rating) and a static policy list.
+    Hotel policy and contact details. Below xl they are two cards above the
+    room list (side by side from md); from xl they merge into one sidebar card.
     Plain white cards on the page's paper background — no photography-driven
     layout here, just reference information a guest checks while browsing.
   -->
-  <aside class="flex flex-col gap-6" aria-label="Hotel information">
-    <div class="bg-white p-5">
-
+  <aside
+    class="grid gap-6 md:grid-cols-2 xl:block xl:bg-white xl:p-5"
+    aria-label="Hotel information"
+  >
+    <div class="bg-white p-5 xl:bg-transparent xl:p-0">
       <h3 class="font-display text-xl lg:text-[22px] desktop:text-[28px] font-semibold text-[#0F0F10]">
         Hotel Information
       </h3>
@@ -49,7 +51,10 @@ const directionsUrl =
           <span>Valid identification required at check-in</span>
         </li>
       </ul>
-      <div class="h-px bg-[#50515526] my-6"></div>
+    </div>
+
+    <div class="bg-white p-5 xl:bg-transparent xl:p-0">
+      <div class="my-6 hidden h-px bg-[#50515526] xl:block"></div>
 
       <h3 class="font-display text-xl lg:text-[22px] desktop:text-[28px] font-semibold text-[#0F0F10]">
         Contact Information
