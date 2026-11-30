@@ -121,7 +121,7 @@
       Room Requests and Accessibility
     </h2>
     <div class="mt-6">
-      <BookingRoomRequestsRecap />
+      <BookingRoomRequestsRecap :requests="roomRequests" />
     </div>
 
     <h2
@@ -133,7 +133,7 @@
       <div class="grid gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
         <dt class="text-xs uppercase text-[#505155]">Total Amount</dt>
         <dd class="text-[#0F0F10] sm:text-right">
-          {{ totalPrice.toLocaleString("en-US") }} BDT
+          {{ formatUsd(totalPrice) }}
         </dd>
       </div>
       <div class="grid gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
@@ -210,7 +210,7 @@
 </template>
 
 <script setup lang="ts">
-import type { GuestDetails } from "~/types/booking";
+import type { BookingRoomRequests, GuestDetails } from "~/types/booking";
 import type { Room } from "~/types/room";
 
 defineProps<{
@@ -221,6 +221,7 @@ defineProps<{
   nights: number;
   guestsCount: number;
   totalPrice: number;
+  roomRequests: BookingRoomRequests;
   failureReason: string;
   attemptedAtLabel: string;
 }>();

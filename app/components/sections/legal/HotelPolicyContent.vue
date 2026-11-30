@@ -6,42 +6,42 @@
     stack so each policy reads title-first, description-below.
   -->
   <BaseSection tone="paper" spacing="md" container-size="lg">
-    <FadeReveal
-      :stagger="0.12"
-      :blur="6"
-      class="flex flex-col items-center text-center"
-    >
-      <BaseTitle id="terms-title">
-        Everything You Need to Know
-      </BaseTitle>
-    </FadeReveal>
+    <!-- The title animates itself; wrapping it in a reveal would hide it until
+         after its own words had risen -->
+    <BaseTitle id="terms-title" is-brisk>
+      Everything You Need to Know
+    </BaseTitle>
 
-    <div class="overflow-x-auto bg-cream mt-[60px]">
-      <table
-        aria-label="Hotel Policy Information"
-        class="w-full border-collapse text-left"
-      >
-        <tbody>
-          <tr
-            v-for="row in policyRows"
-            :key="row.name"
-            class="border-t border-line first:border-t-0 max-sm:block"
-          >
-            <th
-              scope="row"
-              class="w-[22%] py-6 pr-6 text-center align-middle text-[18px] font-bold text-[#0F0F10] max-sm:block max-sm:w-full max-sm:pb-1 sm:py-7 sm:pr-8 lg:pr-10"
+    <!-- The table follows the title in: FadeReveal waits for the word reveal of
+         the section it sits in, and the delay lets the words settle first -->
+    <FadeReveal :delay="0.6" :duration="0.9" :distance="40" start="top 94%">
+      <div class="overflow-x-auto bg-cream mt-[60px]">
+        <table
+          aria-label="Hotel Policy Information"
+          class="w-full border-collapse text-left"
+        >
+          <tbody>
+            <tr
+              v-for="row in policyRows"
+              :key="row.name"
+              class="border-t border-line first:border-t-0 max-sm:block"
             >
-              {{ row.name }}
-            </th>
-            <td
-              class="border-l border-line p-8 align-middle text-[18px] leading-[1.7] text-[#373737] max-sm:block max-sm:w-full max-sm:border-l-0"
-            >
-              {{ row.description }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+              <th
+                scope="row"
+                class="w-[22%] py-6 pr-6 text-center align-middle text-[18px] font-bold text-[#0F0F10] max-sm:block max-sm:w-full max-sm:pb-1 sm:py-7 sm:pr-8 lg:pr-10"
+              >
+                {{ row.name }}
+              </th>
+              <td
+                class="border-l border-line p-8 align-middle text-[18px] leading-[1.7] text-[#373737] max-sm:block max-sm:w-full max-sm:border-l-0"
+              >
+                {{ row.description }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </FadeReveal>
   </BaseSection>
 </template>
 

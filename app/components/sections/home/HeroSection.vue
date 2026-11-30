@@ -83,34 +83,7 @@ const { gsap, createContext, prefersReducedMotion } = useGsap();
 /** Flips true as the preloader's curtains open (see AppPreloader) */
 const isPreloaderComplete = useState("preloader-complete", () => false);
 
-/** Hides the floating WhatsApp button while the hero fills the bottom of the
- *  screen. Set during setup too, so the server render never flashes it */
-const isHeroInView = useState("home-hero-in-view", () => false);
-isHeroInView.value = true;
-/** Distance from the viewport's foot that the floating button occupies */
-const BUTTON_ZONE_PX = 96;
-
-/** True while the hero still reaches down into the button's corner */
-function syncHeroInView() {
-  const section = sectionRef.value;
-  if (!section) {
-    return;
-  }
-  isHeroInView.value =
-    section.getBoundingClientRect().bottom > window.innerHeight - BUTTON_ZONE_PX;
-}
-
-onMounted(() => {
-  window.addEventListener("scroll", syncHeroInView, { passive: true });
-  window.addEventListener("resize", syncHeroInView, { passive: true });
-  syncHeroInView();
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("scroll", syncHeroInView);
-  window.removeEventListener("resize", syncHeroInView);
-  isHeroInView.value = false;
-});
+useCoversFloatingButton(sectionRef);
 
 /** On phones the booking panels open upward, kept clear of the header */
 const isPhone = ref(false);
@@ -240,20 +213,6 @@ function handleSearch(query: BookingSearchQuery) {
 </script>
 
 <style scoped>
-/* Phones: booking panels open upward and, on short screens, slide down just
-   enough to stay below the header and topbar (--popover-shift). Screens too
-   short for the whole panel scroll inside it. The section rises to z-39 while
-   one is open: over the floating buttons, under the header. */
-@media (max-width: 767px) {
-  #hero :deep([role='dialog']) {
-    max-height: calc(100dvh - var(--header-height) - 1rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    translate: 0 var(--popover-shift, 0);
-    box-shadow: 0 0 40px rgb(0 0 0 / 0.28);
-  }
-}
-
 /* Phones: covering a tall screen with the wide photograph would crop both
    towers, so it is sized by the building instead (44% of the frame's width,
    centred at 49.5%, its roof 22% down). The roof sits just under the header;

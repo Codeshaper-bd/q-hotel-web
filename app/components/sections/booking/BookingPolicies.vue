@@ -205,7 +205,6 @@ import type { Room } from "~/types/room";
 const props = defineProps<{
   room: Room;
   checkIn: string;
-  taxRatePercent: number;
   paymentMethod: "pay_now" | "pay_at_property";
 }>();
 

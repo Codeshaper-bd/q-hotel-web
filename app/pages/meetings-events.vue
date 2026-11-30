@@ -13,8 +13,8 @@
     >
     </PageBanner>
     <VenueShowcaseSection />
-    <FaqSection page="meetings" />
-    <div class="hidden desktop:block desktop:h-[100px]" aria-hidden="true" />
+    <FaqSection page="meetings" is-tight-top />
+    <div class="hidden desktop:block desktop:h-[50px]" aria-hidden="true" />
   </div>
 </template>
 

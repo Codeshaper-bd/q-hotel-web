@@ -135,7 +135,7 @@
 
         <div class="mt-6 flex flex-wrap items-center gap-x-[52px] gap-y-3 lg:mt-9">
           <BaseArrowCta
-            :to="`/booking?room=${room.id}`"
+            :to="bookingHref"
             variant="gold"
             class="!gap-1 [&>span]:!min-h-10 [&_.arrow-cta-arrow]:size-3.5 [&_.arrow-cta-icon]:w-10"
             label-class="!px-4 !pt-[3px] !text-[13px] !font-medium !leading-5"
@@ -176,6 +176,11 @@ import type { Room } from "~/types/room";
 const props = defineProps<{
   room: Room;
 }>();
+
+const route = useRoute();
+const bookingHref = computed(() =>
+  toBookingHref(props.room.id, parseBookingRouteQuery(route.query)),
+);
 
 const selectedImageIndex = ref(0);
 const isDetailsOpen = ref(false);

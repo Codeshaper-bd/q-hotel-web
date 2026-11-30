@@ -10,7 +10,7 @@
   -->
   <form
     ref="rootRef"
-    :class="['w-full lg:flex lg:items-center', compact ? 'relative' : '', tone === 'light' ? 'tone-light' : 'tone-dark']"
+    :class="['w-full lg:flex lg:items-center', compact ? 'relative' : '', tone === 'light' ? 'tone-light' : 'tone-dark', keepBelowHeader ? 'keeps-below-header' : '']"
     aria-label="Check room availability"
     @submit.prevent="handleSubmit"
     @keydown.escape="openPanel = null"
@@ -577,6 +577,19 @@ onUnmounted(() => {
    the bar's stacking order untouched. */
 .hero-bar-glass {
   position: relative;
+}
+
+/* Phones: panels open upward and, when short of room, slide down just enough to
+   stay below the header (--popover-shift). Screens too short for a whole panel
+   scroll inside it */
+@media (max-width: 767px) {
+  .keeps-below-header [role='dialog'] {
+    max-height: calc(100dvh - var(--header-height) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: 0 var(--popover-shift, 0);
+    box-shadow: 0 0 40px rgb(0 0 0 / 0.28);
+  }
 }
 
 .hero-bar-glass::before {

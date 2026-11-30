@@ -203,17 +203,36 @@
                   </li>
                 </ul>
 
-                <!-- "More Details" opens the full room-details popup -->
-                <div class="room-card-cta mt-10 max-md:mt-5">
+                <!-- Book Now leads to checkout; "More Details" opens the full
+                     room-details popup. Same pairing as the rooms listing -->
+                <div class="room-card-cta mt-10 flex flex-wrap items-center gap-x-10 gap-y-3 max-md:mt-5">
                   <BaseArrowCta
+                    :to="toBookingHref(room.id)"
                     variant="gold"
                     class="!gap-1 [&_.arrow-cta-arrow]:size-3.5 [&_.arrow-cta-icon]:w-11"
                     label-class="!px-4 !text-sm !font-medium !leading-5"
                     :tabindex="activeRoomId === room.id ? 0 : -1"
+                  >
+                    Book Now
+                  </BaseArrowCta>
+                  <button
+                    type="button"
+                    class="flex min-h-11 items-center gap-2 text-sm font-medium uppercase leading-5 text-white transition-colors duration-fast hover:text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne"
+                    :tabindex="activeRoomId === room.id ? 0 : -1"
                     @click="isDetailsOpen = true"
                   >
                     More Details
-                  </BaseArrowCta>
+                    <svg
+                      class="size-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16M14 6l6 6-6 6" />
+                    </svg>
+                  </button>
                 </div>
               </div>
             </div>

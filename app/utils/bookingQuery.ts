@@ -53,3 +53,9 @@ export function parseBookingRouteQuery(routeQuery: LocationQuery): BookingSearch
     promoCode: firstValue(routeQuery.promoCode) ?? '',
   }
 }
+
+/** Checkout link for a room, carrying the searched stay when there is one */
+export function toBookingHref(roomId: string, search?: BookingSearchQuery | null): string {
+  const params = new URLSearchParams({ room: roomId, ...(search ? toBookingRouteQuery(search) : {}) })
+  return `/booking?${params.toString()}`
+}

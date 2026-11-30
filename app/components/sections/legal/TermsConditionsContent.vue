@@ -11,108 +11,108 @@
     container-size="md"
     aria-labelledby="terms-document"
   >
-    <FadeReveal
-      :stagger="0.12"
-      :blur="6"
-      class="items-center text-center"
-    >
-      <BaseTitle id="terms-title">
-        Terms Designed for a Seamless Stay
-      </BaseTitle>
-    </FadeReveal>
+    <!-- The title animates itself; wrapping it in a reveal would hide it until
+         after its own words had risen -->
+    <BaseTitle id="terms-title" is-brisk>
+      Terms Designed for a Seamless Stay
+    </BaseTitle>
 
-    <p
-      id="terms-document"
-      class="text-xs font-medium uppercase tracking-[0.16em] text-ink sm:text-sm mt-[60px]"
-    >
-      Last Updated: August 2026
-    </p>
-
-    <p class="mt-8 text-base text-ink/70">
-      Welcome to Q Hotel Dhaka. These Terms & Conditions govern your use of our
-      website and the booking, accommodation, dining, event, and other
-      hospitality services provided by Q Hotel Dhaka, operated by Quality
-      Hospitality Limited.
-    </p>
-
-    <p class="mt-4 text-base leading-[1.7] text-ink/70">
-      By accessing our website, making a reservation, submitting an enquiry, or
-      using our services, you acknowledge that you have read, understood, and
-      agreed to these Terms & Conditions.
-    </p>
-
-    <div class="mt-8 space-y-12 sm:mt-9 sm:space-y-14">
-      <section
-        v-for="section in policySections"
-        :key="section.number"
-        :aria-labelledby="`terms-${section.number}`"
+    <!-- Everything below follows the title in: FadeReveal waits for the word
+         reveal of the section it sits in -->
+    <FadeReveal :duration="0.8" :distance="20" start="top 94%">
+      <p
+        id="terms-document"
+        class="text-xs font-medium uppercase tracking-[0.16em] text-ink sm:text-sm mt-[60px]"
       >
-        <h2
-          :id="`terms-${section.number}`"
-          class="font-display text-2xl font-semibold text-ink sm:text-[28px] "
+        Last Updated: August 2026
+      </p>
+
+      <p class="mt-8 text-base text-ink/70">
+        Welcome to Q Hotel Dhaka. These Terms & Conditions govern your use of our
+        website and the booking, accommodation, dining, event, and other
+        hospitality services provided by Q Hotel Dhaka, operated by Quality
+        Hospitality Limited.
+      </p>
+
+      <p class="mt-4 text-base leading-[1.7] text-ink/70">
+        By accessing our website, making a reservation, submitting an enquiry, or
+        using our services, you acknowledge that you have read, understood, and
+        agreed to these Terms & Conditions.
+      </p>
+
+      <div class="mt-8 space-y-12 sm:mt-9 sm:space-y-14">
+        <section
+          v-for="section in policySections"
+          :key="section.number"
+          :aria-labelledby="`terms-${section.number}`"
         >
-          {{ section.number }}. {{ section.title }}
-        </h2>
-
-        <div class="mt-6 space-y-4">
-          <p
-            v-for="paragraph in section.paragraphs"
-            :key="paragraph"
-            class="text-base leading-[1.7] text-ink/70"
+          <h2
+            :id="`terms-${section.number}`"
+            class="font-display text-2xl font-semibold text-ink sm:text-[28px] "
           >
-            {{ paragraph }}
-          </p>
+            {{ section.number }}. {{ section.title }}
+          </h2>
 
-          <p v-if="section.leadIn" class="text-base leading-[1.7] text-ink/80">
-            {{ section.leadIn }}
-          </p>
-
-          <ul
-            v-if="section.bullets?.length"
-            class="list-disc space-y-2.5 pl-5 text-base leading-[1.7] text-ink/70 marker:text-copper/60"
-          >
-            <li v-for="item in section.bullets" :key="item">
-              {{ item }}
-            </li>
-          </ul>
-
-          <p
-            v-for="paragraph in section.closingParagraphs"
-            :key="paragraph"
-            class="text-base leading-[1.7] text-ink/70"
-          >
-            {{ paragraph }}
-          </p>
-
-          <div
-            v-if="section.contact"
-            class="space-y-3 pt-2 text-base leading-[1.7] text-ink/70"
-          >
-            <p class="font-medium text-ink">{{ section.contact.name }}</p>
-            <p>{{ section.contact.address }}</p>
-            <p v-if="section.contact.addressNote" class="text-ink/60">
-              {{ section.contact.addressNote }}
+          <div class="mt-6 space-y-4">
+            <p
+              v-for="paragraph in section.paragraphs"
+              :key="paragraph"
+              class="text-base leading-[1.7] text-ink/70"
+            >
+              {{ paragraph }}
             </p>
-            <p>
-              <a
-                :href="`tel:${section.contact.phone}`"
-                class="transition-colors duration-fast hover:text-copper"
-              >
-                {{ section.contact.phone }}
-              </a>
+
+            <p v-if="section.leadIn" class="text-base leading-[1.7] text-ink/80">
+              {{ section.leadIn }}
             </p>
-            <p>
-              <a
-                :href="`mailto:${section.contact.email}`"
-                class="text-copper transition-colors duration-fast hover:text-ink"
-              >
-                {{ section.contact.email }}
-              </a>
+
+            <ul
+              v-if="section.bullets?.length"
+              class="list-disc space-y-2.5 pl-5 text-base leading-[1.7] text-ink/70 marker:text-copper/60"
+            >
+              <li v-for="item in section.bullets" :key="item">
+                {{ item }}
+              </li>
+            </ul>
+
+            <p
+              v-for="paragraph in section.closingParagraphs"
+              :key="paragraph"
+              class="text-base leading-[1.7] text-ink/70"
+            >
+              {{ paragraph }}
             </p>
+
+            <div
+              v-if="section.contact"
+              class="space-y-3 pt-2 text-base leading-[1.7] text-ink/70"
+            >
+              <p class="font-medium text-ink">{{ section.contact.name }}</p>
+              <p>{{ section.contact.address }}</p>
+              <p v-if="section.contact.addressNote" class="text-ink/60">
+                {{ section.contact.addressNote }}
+              </p>
+              <p>
+                <a
+                  :href="`tel:${section.contact.phone}`"
+                  class="transition-colors duration-fast hover:text-copper"
+                >
+                  {{ section.contact.phone }}
+                </a>
+              </p>
+              <p>
+                <a
+                  :href="`mailto:${section.contact.email}`"
+                  class="text-copper transition-colors duration-fast hover:text-ink"
+                >
+                  {{ section.contact.email }}
+                </a>
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    </FadeReveal>
   </BaseSection>
 </template>
 

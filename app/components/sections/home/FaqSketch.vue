@@ -34,10 +34,6 @@
         <clipPath v-for="tree in trees" :id="tree.id" :key="tree.id" clipPathUnits="userSpaceOnUse">
           <rect :x="tree.x" :y="tree.y" :width="tree.width" :height="tree.height" />
         </clipPath>
-        <radialGradient :id="windowGlowId" class="text-gold">
-          <stop offset="0" stop-color="currentColor" stop-opacity="0.65" />
-          <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
       <g ref="artworkRef" opacity="0.6">
@@ -46,14 +42,6 @@
           <g :clip-path="`url(#${tree.id})`">
             <use :href="`#${artworkId}`" />
           </g>
-        </g>
-      </g>
-
-      <!-- Coordinates sit inside existing glazing; the artwork is never redrawn. -->
-      <g class="text-gold">
-        <g v-for="window in windows" :key="`${window.x}-${window.y}`" data-sketch-window opacity="0">
-          <rect :x="window.x - 4" :y="window.y - 4" :width="window.width + 8" :height="window.height + 8" :fill="`url(#${windowGlowId})`" />
-          <rect :x="window.x" :y="window.y" :width="window.width" :height="window.height" fill="currentColor" fill-opacity="0.65" />
         </g>
       </g>
 
@@ -75,22 +63,11 @@ const SKETCH_OPACITY = 0.6
 const uniqueId = useId().replace(/:/g, '')
 const artworkId = `faq-artwork-${uniqueId}`
 const buildingMaskId = `faq-building-${uniqueId}`
-const windowGlowId = `faq-window-${uniqueId}`
 
 // Crops use original 1200 × 1030 artwork coordinates, above the fixed ground line.
 const trees = [
   { id: `faq-tree-left-${uniqueId}`, x: 32, y: 704, width: 248, height: 296 },
   { id: `faq-tree-right-${uniqueId}`, x: 976, y: 744, width: 208, height: 256 },
-]
-const windows = [
-  { x: 448, y: 648, width: 8, height: 32 },
-  { x: 520, y: 592, width: 8, height: 32 },
-  { x: 592, y: 544, width: 8, height: 32 },
-  { x: 576, y: 488, width: 8, height: 32 },
-  { x: 448, y: 440, width: 8, height: 32 },
-  { x: 520, y: 336, width: 8, height: 32 },
-  { x: 592, y: 280, width: 8, height: 32 },
-  { x: 576, y: 160, width: 8, height: 16 },
 ]
 
 const rootRef = ref<HTMLElement | null>(null)
@@ -233,12 +210,6 @@ async function prepareDrawing() {
       }
       drawing.to(artwork, { opacity: SKETCH_OPACITY, duration: 0.9, ease: 'power1.inOut' }, 4)
       drawing.to(group, { opacity: 0, duration: 0.9, ease: 'power1.inOut' }, 4)
-      drawing.to(root.querySelectorAll('[data-sketch-window]'), {
-        opacity: 0.28,
-        duration: 1.2,
-        stagger: 0.16,
-        ease: 'sine.inOut',
-      }, 4.6)
 
       const treeMotion = gsap.timeline({ paused: true, repeat: -1, yoyo: true })
       root.querySelectorAll<SVGGElement>('[data-sketch-tree]').forEach((tree, index) => {

@@ -2,7 +2,7 @@
   <!-- Floating WhatsApp contact: pinned to the bottom-right of every page so
        guests can reach the hotel from anywhere. A real link (not a button),
        opening WhatsApp in a new tab with the number prefilled. Tucked away
-       while the home hero holds the foot of the screen. -->
+       while a screen-tall hero holds the foot of the screen. -->
   <a
     href="https://wa.me/8801713377700"
     target="_blank"
@@ -25,6 +25,6 @@
 </template>
 
 <script setup lang="ts">
-/** Set by the home hero while it covers the button's corner of the screen */
+/** Set by a screen-tall hero while it covers the button's corner */
 const isHeroInView = useState("home-hero-in-view", () => false);
 </script>

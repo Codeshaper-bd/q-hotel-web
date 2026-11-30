@@ -42,8 +42,8 @@
     </div>
     <div class="border-b border-line my-6"></div>
     <div class="flex justify-between items-center">
-      <span class="text-[28px] font-semibold text-[#000000]">Total Amount</span>
-      <span class="text-xl font-medium text-[#0F0F10]">113,563 BDT</span>
+      <span class="text-[28px] font-semibold text-[#000000]">{{ totalLabel }}</span>
+      <span class="text-xl font-medium text-[#0F0F10]">{{ formatUsd(totalPrice) }}</span>
     </div>
   </div>
 </template>
@@ -59,12 +59,15 @@ const props = withDefaults(defineProps<{
   nights: number
   roomsCount: number
   guestsCount: number
+  roomSubtotal: number
   totalPrice: number
+  requestedExtras?: string[]
   /** "Total Paid" on the confirmation page; a failed attempt never charged
    *  anything, so that page passes a truthful label instead */
   totalLabel?: string
 }>(), {
   totalLabel: 'Total Paid',
+  requestedExtras: () => [],
 })
 
 const rows = computed(() => [
@@ -78,15 +81,17 @@ const rows = computed(() => [
 ])
 
 const rows2 = computed(() => [
-  { label: 'room total (2 nights)', value: '92,500 BDT' },
-  { label: 'rollway bed', value: '2,000 BDT' },
-  { label: 'baby cribs', value: '1,500 BDT' },
-  { label: 'Accessible room', value: '0 BDT' },
-  { label: 'early check-in', value: '3,000 BDT' },
+  {
+    label: `Room total (${props.nights} ${props.nights === 1 ? 'night' : 'nights'})`,
+    value: formatUsd(props.roomSubtotal),
+  },
+  ...props.requestedExtras.map(extra => ({
+    label: ROOM_REQUEST_LABELS[extra] ?? extra,
+    value: 'On request',
+  })),
 ])
-const rows3 = computed(() => [
-  { label: ' city taxes (1.5%) ', value: '1,485 BDT' },
-  { label: ' vat (15%) ', value: '14,850 BDT' },
-  { label: 'service charge (12.5%)', value: '12,375 BDT' },
-])
+const rows3 = computed(() => getBookingCharges(props.roomSubtotal).map(charge => ({
+  label: `${charge.label} (${charge.ratePercent}%)`,
+  value: formatUsd(charge.amount),
+})))
 </script>

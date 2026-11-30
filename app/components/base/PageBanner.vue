@@ -10,10 +10,15 @@
   -->
   <section :aria-labelledby="bannerTitleId" class="relative text-paper">
     <div
+      ref="bannerRef"
       :class="[
         'relative mt-[var(--header-height)] flex items-center justify-center overflow-hidden',
+        // The console moves inside on phones, so its panels must not be clipped
+        hasInsetConsole ? 'max-md:overflow-visible' : '',
         isCompact
-          ? 'h-[340px] sm:h-[420px] lg:h-[480px]'
+          ? isFullScreenOnPhones
+            ? 'h-[calc(100svh-var(--header-height))] min-h-[340px] md:h-[420px] lg:h-[480px]'
+            : 'h-[340px] sm:h-[420px] lg:h-[480px]'
           : [
               isFullScreenOnPhones
                 ? 'h-[calc(100svh-var(--header-height))] md:h-[640px]'
@@ -38,7 +43,7 @@
         :stagger="isBrisk ? 0.08 : 0.12"
         :duration="isBrisk ? 0.8 : 1.1"
         :blur="6"
-        class="relative z-10"
+        :class="['relative z-10', hasInsetConsole ? 'max-md:z-auto max-md:w-full' : '']"
       >
         <div class="flex flex-col items-center gap-4 px-5 text-center sm:px-6">
           <div data-reveal-item>
@@ -58,6 +63,9 @@
           <p v-if="description" data-reveal-item :class="['text-sm font-medium text-paper md:text-base', descriptionClass ?? 'max-w-xl']">
             {{ description }}
           </p>
+          <!-- Phones: the #console is teleported here, so breadcrumb, title and
+               console centre in the banner as one group -->
+          <div v-if="hasInsetConsole" ref="insetRef" class="mt-2 w-full md:hidden" />
         </div>
       </FadeReveal>
 
@@ -71,13 +79,19 @@
          header's z-40, hiding the calendar behind them. -->
     <!-- Compact banners carry the booking bar, pulled up by half its height
          (56px bar below md, 92-94px from md) so it straddles the seam -->
-    <BaseContainer
-      v-if="$slots.console"
-      size="xl"
-      :class="['relative pb-10 sm:pb-12', isCompact ? '-mt-7 md:-mt-12' : '-mt-14 sm:-mt-12']"
-    >
-      <slot name="console" />
-    </BaseContainer>
+    <Teleport v-if="$slots.console" :to="insetRef ?? 'body'" :disabled="!isInset">
+      <BaseContainer
+        size="xl"
+        :class="[
+          'relative',
+          isInset
+            ? '!px-0'
+            : ['pb-10 sm:pb-12', isCompact ? '-mt-7 md:-mt-12' : '-mt-14 sm:-mt-12'],
+        ]"
+      >
+        <slot name="console" />
+      </BaseContainer>
+    </Teleport>
   </section>
 </template>
 
@@ -102,7 +116,8 @@ const props = withDefaults(defineProps<{
   isBrisk?: boolean
   /** Default variant only: shorter banner between the lg and xl breakpoints. */
   isShortOnLaptop?: boolean
-  /** Default variant only: below md the banner fills the screen under the header. */
+  /** Below md the banner fills the screen under the header. With a #console
+   *  slot, that console moves inside the banner's foot. */
   isFullScreenOnPhones?: boolean
 }>(), {
   variant: 'default',
@@ -115,4 +130,34 @@ const imageSizes = computed(() => props.isFullScreenOnPhones
   ? 'xs:1920px md:100vw lg:100vw xl:2560px'
   : 'xs:100vw sm:100vw md:100vw lg:100vw xl:2560px')
 const bannerTitleId = useId()
+
+const slots = useSlots()
+const hasInsetConsole = computed(() => !!props.isFullScreenOnPhones && !!slots.console)
+const bannerRef = ref<HTMLElement | null>(null)
+
+const insetRef = ref<HTMLElement | null>(null)
+const isPhone = ref(false)
+const isInset = computed(() => isPhone.value && !!insetRef.value)
+
+// A phone banner holding the console also needs the floating WhatsApp button
+// out of its way
+if (hasInsetConsole.value) {
+  let phoneQuery: MediaQueryList | undefined
+  const syncPhone = () => {
+    isPhone.value = !(phoneQuery?.matches ?? true)
+  }
+
+  useCoversFloatingButton(bannerRef, isPhone)
+
+  onMounted(() => {
+    // The exact complement of Tailwind's `md`, so no width falls between
+    phoneQuery = window.matchMedia('(min-width: 768px)')
+    phoneQuery.addEventListener('change', syncPhone)
+    syncPhone()
+  })
+
+  onBeforeUnmount(() => {
+    phoneQuery?.removeEventListener('change', syncPhone)
+  })
+}
 </script>

@@ -37,7 +37,7 @@
         <h2
           class="font-display font-semibold text-2xl lg:text-[28px] text-[#0F0F10]"
         >
-          Deluxe Double Room
+          {{ room.name }}
         </h2>
         <p class="mt-1 text-base text-[#373737]">
           Plot C-11, Block A, Sector 1, Purbachal Road, Dhaka 1229
@@ -50,7 +50,8 @@
         <span class="font-medium uppercase tracking-[0.06em] text-ink"
           >Total Price</span
         >
-        <span class="text-base text-[#373737]">95,000 BDT</span>
+        <span class="text-base text-[#373737]">{{ formatUsd(totalPrice) }}</span
+        >
       </div>
     </div>
 
@@ -71,9 +72,9 @@
       <div class="flex items-center justify-between gap-4 text-sm mt-4">
         <span class="font-medium uppercase text-[#0F0F10]">Dates</span>
         <span class="text-right">
-          <span class="block text-base text-[#373737]"
-            >Jul 12-14, 2026 (2 Night)</span
-          >
+          <span class="block text-base text-[#373737]">
+            {{ dateRangeLabel }} ({{ nightsLabel }})
+          </span>
           <span class="mt-1 block text-sm text-[#505155]"
             >Check In 2:00 PM</span
           >
@@ -81,80 +82,63 @@
       </div>
     </div>
 
-    <div class="border-b border-line py-[18px]">
-      <div class="flex items-center justify-between text-sm">
-        <span class="font-medium uppercase text-[#0F0F10]">Reservation</span>
-        <span class="text-base text-[#373737]">1 Room, 1 Guest</span>
-      </div>
-    </div>
-
-    <div class="border-b border-line py-[18px]">
-      <div class="flex items-center justify-between text-sm">
-        <span class="font-medium uppercase text-[#0F0F10]">Room Type</span>
-        <span class="text-base text-[#373737]">1 King Premium</span>
+    <div
+      v-for="detail in stayDetails"
+      :key="detail.label"
+      class="border-b border-line py-[18px]"
+    >
+      <div class="flex items-center justify-between gap-4 text-sm">
+        <span class="font-medium uppercase text-[#0F0F10]">{{ detail.label }}</span>
+        <span class="text-right text-base text-[#373737]">{{ detail.value }}</span>
       </div>
     </div>
 
     <div class="border-b border-line py-[18px]">
       <div class="flex items-start justify-between gap-4 text-sm">
         <span>
-          <span class="font-medium uppercase text-[#0F0F10]">2 Night Stay</span>
-          <span class="mt-1.5 block text-sm text-ink/55">Jul 12 - Jul 14</span>
+          <span class="font-medium uppercase text-[#0F0F10]">{{ nightsLabel }} Stay</span>
+          <span class="mt-1.5 block text-sm text-ink/55">
+            {{ formatUsd(room.nightlyRateUsd) }} × {{ nightsLabel }}<template v-if="roomsCount > 1"> × {{ roomsCount }} Rooms</template>
+          </span>
         </span>
-        <span class="text-base text-[#0F0F10] block mt-auto">93,500 BDT</span>
+        <span class="mt-auto block text-base text-[#0F0F10]">{{ formatUsd(roomSubtotal) }}</span>
       </div>
     </div>
 
-    <div class="border-b border-line py-[18px]">
+    <div v-if="requestedExtras.length" class="border-b border-line py-[18px]">
       <p class="text-sm font-medium uppercase text-[#0F0F10]">
         Room Request &amp; Accessible
       </p>
-      <div class="mt-3 flex flex-col gap-3">
-        <div class="flex items-start justify-between gap-4 text-sm">
-          <span class="text-base text-[#0F0F10]">Rollaway Beds</span>
-          <span class="text-base text-[#373737]">2,000 BDT</span>
-        </div>
-        <div class="flex items-start justify-between gap-4 text-sm">
-          <span class="text-base text-[#0F0F10]">Baby Cribs</span>
-          <span class="text-base text-[#373737]">1,500 BDT</span>
-        </div>
-        <div class="flex items-start justify-between gap-4 text-sm">
-          <span class="text-base text-[#0F0F10]">Accessible Room</span>
-          <span class="text-base text-[#373737]">0 BDT</span>
-        </div>
-        <div class="flex items-start justify-between gap-4 text-sm">
-          <span class="text-base text-[#0F0F10]">Early Check-In</span>
-          <span class="text-base text-[#373737]">3,000 BDT</span>
-        </div>
-      </div>
+      <ul class="mt-3 flex flex-col gap-3">
+        <li
+          v-for="extra in requestedExtras"
+          :key="extra"
+          class="flex items-start justify-between gap-4 text-sm"
+        >
+          <span class="text-base text-[#0F0F10]">{{ ROOM_REQUEST_LABELS[extra] ?? extra }}</span>
+          <span class="text-base text-[#373737]">On request</span>
+        </li>
+      </ul>
     </div>
 
     <div class="border-b border-line py-[18px]">
       <div class="flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-4 text-sm">
+        <div
+          v-for="charge in charges"
+          :key="charge.label"
+          class="flex items-center justify-between gap-4 text-sm"
+        >
           <span class="font-medium uppercase text-[#0F0F10]"
-            >City Taxes (1.5%)</span
+            >{{ charge.label }} ({{ charge.ratePercent }}%)</span
           >
-          <span class="text-base text-[#373737]">1,485 BDT</span>
-        </div>
-        <div class="flex items-center justify-between gap-4 text-sm">
-          <span class="font-medium uppercase text-[#0F0F10]">VAT (15%)</span>
-          <span class="text-base text-[#373737]">14,850 BDT</span>
-        </div>
-        <div class="flex items-center justify-between gap-4 text-sm">
-          <span class="font-medium uppercase text-[#0F0F10]"
-            >Service Charge (12.5%)</span
-          >
-          <span class="text-base text-[#373737]">12,375 BDT</span>
+          <span class="text-base text-[#373737]">{{ formatUsd(charge.amount) }}</span>
         </div>
       </div>
     </div>
 
-    <div class="flex items-center justify-between py-[18px] pb-0">
-      <span class="text-[28px] font-semibold text-[##000000]"
-        >Total Amount</span
-      >
-      <span class="text-xl font-medium text-[##000000]">113,563 BDT</span>
+    <div class="flex items-center justify-between gap-4 py-[18px] pb-0">
+      <span class="text-[28px] font-semibold text-[#000000]">Total Amount</span>
+      <span class="text-xl font-medium text-[#000000]">{{ formatUsd(totalPrice) }}</span>
     </div>
   </div>
 </template>
@@ -170,8 +154,24 @@ const props = defineProps<{
   roomsCount: number;
   guestsCount: number;
   roomSubtotal: number;
-  taxes: number;
   totalPrice: number;
-  taxRatePercent: number;
+  /** Ids of the ticked room requests */
+  requestedExtras: string[];
 }>();
+
+const charges = computed(() => getBookingCharges(props.roomSubtotal));
+const nightsLabel = computed(
+  () => `${props.nights} ${props.nights === 1 ? "Night" : "Nights"}`,
+);
+const dateRangeLabel = computed(
+  () =>
+    `${formatBookingDay(props.checkIn)} – ${formatBookingDay(props.checkOut)}, ${isoToDate(props.checkOut).getFullYear()}`,
+);
+const stayDetails = computed(() => [
+  {
+    label: "Reservation",
+    value: `${props.roomsCount} ${props.roomsCount === 1 ? "Room" : "Rooms"}, ${props.guestsCount} ${props.guestsCount === 1 ? "Guest" : "Guests"}`,
+  },
+  { label: "Bed Type", value: props.room.bedType },
+]);
 </script>

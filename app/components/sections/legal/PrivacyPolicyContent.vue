@@ -10,135 +10,135 @@
     container-size="md"
     aria-labelledby="privacy-policy-document"
   >
-   
-      <FadeReveal :stagger="0.12" :blur="6"
-        class="mx-auto flex max-w-[880px] flex-col items-center text-center">
-        <h2 data-reveal-item id="privacy-policy-title"
-          class="section-title">
-          Your Privacy Matters to Us
-        </h2>
-      </FadeReveal>
+    <!-- The title animates itself (words rise, like the other pages) -->
+    <BaseTitle id="privacy-policy-title" is-brisk>
+      Your Privacy Matters to Us
+    </BaseTitle>
 
-    <div class="mt-[60px]">
-      <p
-        id="privacy-policy-document"
-        class="text-xs font-medium uppercase tracking-[0.16em] text-ink sm:text-sm"
-      >
-        Last Updated: August 2026
-      </p>
-
-      <p class="mt-8 text-base font-normal leading-[1.7] text-[#373737] sm:mt-12">
-        At Q Hotel Dhaka, operated by Quality Hospitality Limited, we respect
-        your privacy and are committed to protecting the personal information
-        you share with us. This Privacy Policy explains how we collect, use,
-        store, disclose, and protect your information when you visit our
-        website, make a reservation, stay at our hotel, use our facilities,
-        contact us, or interact with our services.
-      </p>
-
-      <p class="mt-4 text-base font-normal leading-[1.7] text-[#373737]">
-        By using our website or providing personal information to us, you
-        acknowledge the practices described in this Privacy Policy.
-      </p>
-
-      <div>
-        <section
-          v-for="section in policySections"
-          :key="section.number"
-          :aria-labelledby="`policy-${section.number}`"
-          class="pt-[60px]"
+    <!-- Everything below follows the title in: FadeReveal waits for the word
+         reveal of the section it sits in -->
+    <FadeReveal :duration="0.8" :distance="20" start="top 94%">
+      <div class="mt-[60px]">
+        <p
+          id="privacy-policy-document"
+          class="text-xs font-medium uppercase tracking-[0.16em] text-ink sm:text-sm"
         >
-          <h2
-            :id="`policy-${section.number}`"
-            class="font-display text-2xl font-semibold text-[#0F0F10] sm:text-[28px]"
+          Last Updated: August 2026
+        </p>
+
+        <p class="mt-8 text-base font-normal leading-[1.7] text-[#373737] sm:mt-12">
+          At Q Hotel Dhaka, operated by Quality Hospitality Limited, we respect
+          your privacy and are committed to protecting the personal information
+          you share with us. This Privacy Policy explains how we collect, use,
+          store, disclose, and protect your information when you visit our
+          website, make a reservation, stay at our hotel, use our facilities,
+          contact us, or interact with our services.
+        </p>
+
+        <p class="mt-4 text-base font-normal leading-[1.7] text-[#373737]">
+          By using our website or providing personal information to us, you
+          acknowledge the practices described in this Privacy Policy.
+        </p>
+
+        <div>
+          <section
+            v-for="section in policySections"
+            :key="section.number"
+            :aria-labelledby="`policy-${section.number}`"
+            class="pt-[60px]"
           >
-            {{ section.number }}. {{ section.title }}
-          </h2>
-
-          <div class="mt-6 space-y-4">
-            <p
-              v-for="paragraph in section.paragraphs"
-              :key="paragraph"
-              class="text-base font-normal leading-[1.7] text-[#373737]"
+            <h2
+              :id="`policy-${section.number}`"
+              class="font-display text-2xl font-semibold text-[#0F0F10] sm:text-[28px]"
             >
-              {{ paragraph }}
-            </p>
+              {{ section.number }}. {{ section.title }}
+            </h2>
 
-            <p
-              v-if="section.leadIn"
-              class="text-base font-normal leading-[1.7] text-[#373737]"
-            >
-              {{ section.leadIn }}
-            </p>
-
-            <ul
-              v-if="section.bullets?.length"
-              class="list-disc space-y-2.5 pl-5 text-base font-normal  text-[#373737] marker:text-[#505155]"
-            >
-              <li v-for="item in section.bullets" :key="item">
-                {{ item }}
-              </li>
-            </ul>
-
-            <div v-for="subsection in section.subsections" :key="subsection.title">
-              <h3
-                class="pt-4 font-display text-xl font-medium text-ink sm:text-[22px]"
+            <div class="mt-6 space-y-4">
+              <p
+                v-for="paragraph in section.paragraphs"
+                :key="paragraph"
+                class="text-base font-normal leading-[1.7] text-[#373737]"
               >
-                {{ subsection.title }}
-              </h3>
+                {{ paragraph }}
+              </p>
+
+              <p
+                v-if="section.leadIn"
+                class="text-base font-normal leading-[1.7] text-[#373737]"
+              >
+                {{ section.leadIn }}
+              </p>
 
               <ul
-                class="mt-4 list-disc space-y-2.5 pl-5 text-base font-normal leading-[1.7] text-[#373737] marker:text-[#373737]"
+                v-if="section.bullets?.length"
+                class="list-disc space-y-2.5 pl-5 text-base font-normal  text-[#373737] marker:text-[#505155]"
               >
-                <li v-for="item in subsection.items" :key="item">
+                <li v-for="item in section.bullets" :key="item">
                   {{ item }}
                 </li>
               </ul>
 
+              <div v-for="subsection in section.subsections" :key="subsection.title">
+                <h3
+                  class="pt-4 font-display text-xl font-medium text-ink sm:text-[22px]"
+                >
+                  {{ subsection.title }}
+                </h3>
+
+                <ul
+                  class="mt-4 list-disc space-y-2.5 pl-5 text-base font-normal leading-[1.7] text-[#373737] marker:text-[#373737]"
+                >
+                  <li v-for="item in subsection.items" :key="item">
+                    {{ item }}
+                  </li>
+                </ul>
+
+                <p
+                  v-if="subsection.note"
+                  class="mt-4 text-base font-normal leading-[1.7] text-[#373737]"
+                >
+                  {{ subsection.note }}
+                </p>
+              </div>
+
               <p
-                v-if="subsection.note"
-                class="mt-4 text-base font-normal leading-[1.7] text-[#373737]"
+                v-for="paragraph in section.closingParagraphs"
+                :key="paragraph"
+                class="text-base font-normal leading-[1.7] text-[#373737]"
               >
-                {{ subsection.note }}
+                {{ paragraph }}
               </p>
-            </div>
 
-            <p
-              v-for="paragraph in section.closingParagraphs"
-              :key="paragraph"
-              class="text-base font-normal leading-[1.7] text-[#373737]"
-            >
-              {{ paragraph }}
-            </p>
-
-            <div
-              v-if="section.contact"
-              class="space-y-3 pt-2 text-base font-normal leading-[1.7] text-[#373737]"
-            >
-              <p class="font-medium text-[#373737]">{{ section.contact.name }}</p>
-              <p>{{ section.contact.address }}</p>
-              <p>{{ section.contact.addressNote }}</p>
-              <p>
-                <a
-                  :href="`tel:${section.contact.phone}`"
-                  class="transition-colors duration-fast hover:text-copper"
-                >
-                  {{ section.contact.phone }}
-                </a>
-              </p>
-              <p>
-                <a
-                  :href="`mailto:${section.contact.email}`"
-                  class="text-copper transition-colors duration-fast hover:text-ink"
-                >
-                  {{ section.contact.email }}
-                </a>
-              </p>
+              <div
+                v-if="section.contact"
+                class="space-y-3 pt-2 text-base font-normal leading-[1.7] text-[#373737]"
+              >
+                <p class="font-medium text-[#373737]">{{ section.contact.name }}</p>
+                <p>{{ section.contact.address }}</p>
+                <p>{{ section.contact.addressNote }}</p>
+                <p>
+                  <a
+                    :href="`tel:${section.contact.phone}`"
+                    class="transition-colors duration-fast hover:text-copper"
+                  >
+                    {{ section.contact.phone }}
+                  </a>
+                </p>
+                <p>
+                  <a
+                    :href="`mailto:${section.contact.email}`"
+                    class="text-copper transition-colors duration-fast hover:text-ink"
+                  >
+                    {{ section.contact.email }}
+                  </a>
+                </p>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
-    </div>
+    </FadeReveal>
   </BaseSection>
 </template>
 

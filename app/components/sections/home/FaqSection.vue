@@ -18,7 +18,16 @@
     aria-labelledby="faq-title"
     class="overflow-clip bg-paper text-ink"
   >
-    <div :class="['faq-stage flex flex-col pb-16 pt-16 md:pt-20', isHomeFaq ? 'md:pb-10 desktop:py-0' : 'desktop:py-24']">
+    <div
+      :class="[
+        'faq-stage flex flex-col pb-16',
+        // Each step of the tight top spacing is 40px less than the usual one
+        isTightTop ? 'pt-6 md:pt-10' : 'pt-16 md:pt-20',
+        isHomeFaq
+          ? 'md:pb-10 desktop:py-0'
+          : ['desktop:pb-24', isTightTop ? 'desktop:pt-14' : 'desktop:pt-24'],
+      ]"
+    >
       <!-- Section heading spans both columns, matching the approved composition. -->
       <div data-faq-reveal :class="['flex shrink-0 flex-col items-center px-5 text-center sm:px-6', isHomeFaq ? 'desktop:pt-[130px]' : 'lg:pt-0']">
         <h2 id="faq-title" ref="titleRef" class="section-title">
@@ -83,6 +92,8 @@ const props = withDefaults(defineProps<{
   /** Retained for existing callers: the scroll-driven pin/scrub reveal is gone,
    *  so this no longer changes behaviour */
   pinned?: boolean
+  /** 40px less space above the heading (not used by the home page) */
+  isTightTop?: boolean
 }>(), {
   page: 'home',
   initialOpenIndex: 0,
