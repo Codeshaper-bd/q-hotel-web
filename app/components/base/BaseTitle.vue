@@ -13,12 +13,14 @@ const props = withDefaults(defineProps<{
   id?: string
   /** Extra Tailwind classes merged over the built-in design. */
   titleClass?: string
+  /** Quicker word reveal that starts a little earlier. */
+  isBrisk?: boolean
 }>(), {
   titleClass: "",
 })
 
 const titleRef = ref<HTMLElement | null>(null)
-useWordReveal(titleRef)
+useWordReveal(titleRef, { isBrisk: props.isBrisk })
 
 const titleBase =
   "section-title text-center"

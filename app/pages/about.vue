@@ -1,6 +1,8 @@
 <template>
   <div>
     <PageBanner
+      is-brisk
+      is-short-on-laptop
       title="Welcome To Q Hotel Dhaka"
       image="/images/about/about-us.png"
       title-class="max-w-[600px] font-bold"

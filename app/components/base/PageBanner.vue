@@ -14,7 +14,7 @@
         'relative mt-[var(--header-height)] flex items-center justify-center overflow-hidden',
         isCompact
           ? 'h-[340px] sm:h-[420px] lg:h-[480px]'
-          : 'h-[480px] sm:h-[640px] lg:h-[800px]',
+          : ['h-[480px] sm:h-[640px]', isShortOnLaptop ? 'lg:h-[560px] xl:h-[800px]' : 'lg:h-[800px]'],
       ]"
     >
       <BaseImage
@@ -29,7 +29,12 @@
       />
       <div class="absolute inset-0 bg-[#0F0F10]/40" aria-hidden="true" />
 
-      <FadeReveal :stagger="0.12" :blur="6" class="relative z-10">
+      <FadeReveal
+        :stagger="isBrisk ? 0.08 : 0.12"
+        :duration="isBrisk ? 0.8 : 1.1"
+        :blur="6"
+        class="relative z-10"
+      >
         <div class="flex flex-col items-center gap-4 px-5 text-center sm:px-6">
           <div data-reveal-item>
             <BaseBreadcrumb v-if="breadcrumb?.length" :items="breadcrumb" />
@@ -82,6 +87,10 @@ const props = withDefaults(defineProps<{
   titleClass?: string
   /** Optional classes overriding the default description width. */
   descriptionClass?: string
+  /** Quicker banner content entrance. */
+  isBrisk?: boolean
+  /** Default variant only: shorter banner between the lg and xl breakpoints. */
+  isShortOnLaptop?: boolean
 }>(), {
   variant: 'default',
 })

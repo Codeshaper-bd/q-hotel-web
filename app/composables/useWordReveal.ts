@@ -5,10 +5,24 @@
  * whenReached, so a fast scroll past it still reveals it). Plays once.
  * Skipped entirely under reduced motion (the title just renders).
  */
-/** Seconds after the first word starts rising before the section's content is released */
-const TITLE_LEAD_SECONDS = 0.85
+interface WordRevealTiming {
+  /** Seconds each word takes to rise */
+  duration: number
+  /** Seconds between neighbouring words */
+  stagger: number
+  /** Seconds after the first word starts rising before the section's content is released */
+  lead: number
+}
 
-export const useWordReveal = (target: Ref<HTMLElement | null>) => {
+const DEFAULT_TIMING: WordRevealTiming = { duration: 1.3, stagger: 0.14, lead: 0.85 }
+/** Quicker, tighter sequence for pages where content should follow almost at once */
+const BRISK_TIMING: WordRevealTiming = { duration: 0.9, stagger: 0.06, lead: 0.25 }
+
+export const useWordReveal = (
+  target: Ref<HTMLElement | null>,
+  options: { isBrisk?: boolean } = {},
+) => {
+  const timing = options.isBrisk ? BRISK_TIMING : DEFAULT_TIMING
   const { gsap, prefersReducedMotion } = useGsap()
   const isPreloaderComplete = useState('preloader-complete', () => false)
 
@@ -31,12 +45,12 @@ export const useWordReveal = (target: Ref<HTMLElement | null>) => {
     const play = () => {
       // Content starts while the last words are still settling, so the two
       // overlap into one continuous motion rather than a hard hand-off
-      signalTimer = gsap.delayedCall(TITLE_LEAD_SECONDS, () => markTitleLanded?.())
+      signalTimer = gsap.delayedCall(timing.lead, () => markTitleLanded?.())
       tween = gsap.to(words, {
         yPercent: 0,
         autoAlpha: 1,
-        duration: 1.3,
-        stagger: 0.14,
+        duration: timing.duration,
+        stagger: timing.stagger,
         ease: 'power3.out',
       })
     }
@@ -51,7 +65,7 @@ export const useWordReveal = (target: Ref<HTMLElement | null>) => {
           return
         }
         play()
-      }, 0.15)
+      }, options.isBrisk ? 0.08 : 0.15)
     }
 
     if (isPreloaderComplete.value) {

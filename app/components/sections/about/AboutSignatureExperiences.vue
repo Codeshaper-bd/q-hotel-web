@@ -12,20 +12,13 @@
     tone="paper"
     spacing="lg"
     container-size="xl"
-    class="desktop:pt-[100px]"
+    class="!pb-12 md:!pb-14 desktop:!pb-20 desktop:pt-[100px]"
   >
     <div ref="blockRef" class="story-block">
       <div ref="headingRef" class="story-heading">
-        <FadeReveal>
-          <div class="flex flex-col items-center text-center">
-            <h2
-              id="our-story-title"
-              class="section-title"
-            >
-              Our Journey &amp; Philosophy
-            </h2>
-          </div>
-        </FadeReveal>
+        <BaseTitle id="our-story-title" is-brisk>
+          Our Journey &amp; Philosophy
+        </BaseTitle>
       </div>
 
       <div ref="stackRef" class="story-stack">
@@ -50,29 +43,40 @@
               :alt="story.image.alt"
               :width="798"
               :height="506"
-              sizes="xs:100vw sm:46vw"
+              :quality="90"
+              sizes="xs:798px"
               class="absolute inset-0 p-2.5"
             />
           </div>
 
           <div class="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
-            <p
-              class="font-display text-xl lg:text-2xl font-semibold text-[#C9752D]"
+            <FadeReveal
+              :stagger="0.07"
+              :duration="0.75"
+              :distance="20"
+              start="top 92%"
             >
-              {{ story.kicker }}
-            </p>
-            <h3
-              class="mt-3 font-display font-semibold text-[22px] text-ink desktop:text-[44px]"
-            >
-              {{ story.title }}
-            </h3>
-            <div
-              class="mt-4 space-y-4 text-sm leading-7 text-[#505155] sm:text-base"
-            >
-              <p v-for="paragraph in story.paragraphs" :key="paragraph">
-                {{ paragraph }}
+              <p
+                data-reveal-item
+                class="font-display text-xl lg:text-2xl font-semibold text-[#C9752D]"
+              >
+                {{ story.kicker }}
               </p>
-            </div>
+              <h3
+                data-reveal-item
+                class="mt-3 font-display font-semibold text-[18px] text-ink lg:text-[22px] desktop:text-[36px]"
+              >
+                {{ story.title }}
+              </h3>
+              <div
+                data-reveal-item
+                class="mt-4 space-y-4 text-sm leading-7 text-[#505155] sm:text-base"
+              >
+                <p v-for="paragraph in story.paragraphs" :key="paragraph">
+                  {{ paragraph }}
+                </p>
+              </div>
+            </FadeReveal>
           </div>
         </article>
 

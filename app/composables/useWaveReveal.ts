@@ -17,6 +17,8 @@ export const useWaveReveal = (
      *  it animates (fraction of the viewport height). Default 0.12; pass 0 for
      *  content that sits at the very bottom edge of a full-viewport stage */
     offset?: number
+    /** Seconds each card takes to land. Default 1.1 */
+    duration?: number
     /** Evaluated once on mount; return false to leave the cards alone (e.g.
      *  when another animation owns them at this viewport size) */
     shouldRun?: () => boolean
@@ -84,7 +86,7 @@ export const useWaveReveal = (
               autoAlpha: 1,
               y: 0,
               scale: 1,
-              duration: 1.1,
+              duration: options.duration ?? 1.1,
               delay: delays[index],
               ease: 'power3.out',
               // Leave no inline transform on a card once it has landed
