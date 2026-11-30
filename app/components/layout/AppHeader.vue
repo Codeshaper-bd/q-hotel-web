@@ -7,10 +7,12 @@
     ]"
     :inert="!isMenuRevealed"
   >
-    <!-- Solid paper background, crossfaded in as a layer -->
+    <!-- Solid paper background, crossfaded in as a layer. Starts below the
+         promo bar, which paints its own background -->
     <div
       :class="[
-        'absolute inset-0 border-b bg-paper transition-[opacity,border-color] duration-slow ease-in-out motion-reduce:transition-none',
+        'absolute inset-x-0 bottom-0 border-b bg-paper transition-[opacity,border-color] duration-slow ease-in-out motion-reduce:transition-none',
+        showPromoBar ? 'top-[var(--promo-bar-height)]' : 'top-0',
         hasSolidBackground ? 'opacity-100' : 'opacity-0',
         hasScrolledPastCover ? 'border-line/70' : 'border-transparent',
       ]"
@@ -22,7 +24,7 @@
          keeps section offsets honest while the bar is visible. -->
     <Transition name="promo-bar" @after-leave="resetPromoHeaderHeight">
       <div v-if="showPromoBar" class="promo-bar-wrap">
-        <PromoTopBar :solid="hasSolidBackground" @dismiss="handlePromoDismiss" />
+        <PromoTopBar :solid="hasScrolledSolid" @dismiss="handlePromoDismiss" />
       </div>
     </Transition>
     <!-- Skip to content -->
@@ -36,7 +38,7 @@
     <BaseContainer size="xl" class="relative">
       <!-- Desktop: logo left, navigation right -->
       <div
-        class="flex min-h-[var(--header-nav-height)] items-center justify-between gap-6"
+        class="flex min-h-[var(--header-nav-height)] items-center justify-between gap-6 max-[379px]:gap-3"
       >
         <!-- Left: logo -->
         <NavLogo tone="on-light" />
@@ -128,7 +130,7 @@
         </nav>
 
         <!-- Mobile: currency selector + hamburger -->
-        <div class="flex items-center gap-4 lg:hidden">
+        <div class="flex items-center gap-4 max-[379px]:gap-2 lg:hidden">
           <CurrencyDropdown :has-solid-background="true" />
 
           <button
@@ -299,12 +301,17 @@ const hasDarkHero = computed(() => !NO_DARK_HERO_ROUTES.has(route.path));
 // Only the home page runs the transparent header that gains a paper-glass
 // background on scroll. Every other page starts solid so the nav is always
 // readable over its non-hero, light-on-light content.
-const hasSolidBackground = computed(
+// Solid because of the page or its scroll position. The promo bar follows only
+// this, so opening the mobile menu leaves the bar as it was
+const hasScrolledSolid = computed(
   () =>
     !isHome.value ||
     !hasDarkHero.value ||
-    (isScrolledPastHero.value && isNavGlassAllowed.value) ||
-    isMobileOpen.value,
+    (isScrolledPastHero.value && isNavGlassAllowed.value),
+);
+
+const hasSolidBackground = computed(
+  () => hasScrolledSolid.value || isMobileOpen.value,
 );
 
 // The header stays fixed while scrolling. It is only tucked away while the

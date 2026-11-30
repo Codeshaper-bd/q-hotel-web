@@ -14,7 +14,8 @@
         :width="1920"
         :height="820"
         priority
-        sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:1920px"
+        :quality="90"
+        sizes="xs:1920px"
         class="absolute inset-0"
       />
       <div class="absolute inset-0 bg-ink/70" aria-hidden="true" />

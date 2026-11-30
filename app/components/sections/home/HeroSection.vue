@@ -3,46 +3,50 @@
     id="hero"
     ref="sectionRef"
     aria-labelledby="home-title"
-    class="relative flex h-screen flex-col justify-end overflow-hidden bg-night text-paper"
+    class="relative flex h-[100svh] flex-col justify-end bg-night text-paper max-md:has-[[role=dialog]]:z-[39]"
   >
-    <div ref="bgRef" aria-hidden="true" class="absolute inset-0">
-            <!-- Served at native resolution and high quality: the entrance animation
-           holds the image at up to 1.12x scale, so a smaller/softer source
-           would visibly upscale and lose sharpness. -->
-      <BaseImage
-        src="/images/hero/q-hotel-hero-v3.jpg"
-        alt=""
-        :width="3346"
-        :height="1880"
-        :quality="90"
-        sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw xxl:100vw"
-        priority
-        class="h-full w-full object-[center_100%] md:object-[center_68%] xl:-translate-y-[6%] xl:object-[center_20%]"
-      />
+    <!-- The clip lives here, not on the section, so booking panels are never
+         cut off -->
+    <div aria-hidden="true" class="absolute inset-0 overflow-hidden">
+      <div ref="bgRef" class="hero-backdrop absolute inset-0">
+        <!-- Served at native resolution and high quality: the entrance animation
+             holds the image at up to 1.12x scale, so a smaller/softer source
+             would visibly upscale and lose sharpness. -->
+        <BaseImage
+          src="/images/hero/q-hotel-hero-v3.jpg"
+          alt=""
+          :width="3346"
+          :height="1880"
+          :quality="90"
+          sizes="xs:220vw sm:220vw md:100vw lg:100vw xl:100vw xxl:100vw"
+          priority
+          class="hero-photo h-full w-full md:object-[center_68%] xl:-translate-y-[6%] xl:object-[center_20%]"
+        />
 
-      <!-- Phone / tablet follow the Figma frames (clear sky, then a 0.7 black
-           shelf behind the copy and booking bar); xl keeps the longer ramp -->
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_30%,rgba(0,0,0,0.45)_46%,rgba(0,0,0,0.75)_62%)] md:bg-[linear-gradient(180deg,rgba(0,0,0,0)_45.89%,rgba(0,0,0,0.7)_69.601%)] xl:bg-[linear-gradient(180deg,rgba(0,0,0,0)_35%,rgba(0,0,0,0.55)_65%,#000_94.559%)]"
-      />
+        <!-- Phone / tablet follow the Figma frames (clear sky, then a 0.7 black
+             shelf behind the copy and booking bar); xl keeps the longer ramp -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_32%,rgba(0,0,0,0.6)_50%,rgba(0,0,0,0.75)_100%)] md:bg-[linear-gradient(180deg,rgba(0,0,0,0)_45.89%,rgba(0,0,0,0.7)_69.601%)] xl:bg-[linear-gradient(180deg,rgba(0,0,0,0)_35%,rgba(0,0,0,0.55)_65%,#000_94.559%)]"
+        />
+      </div>
     </div>
 
-    <BaseContainer size="xl" class="w-full !px-4 pb-4 pt-32 md:!px-8 md:pb-6 xl:pb-[52px]">
+    <BaseContainer size="xl" class="relative w-full !px-4 pb-10 pt-32 md:!px-8 xl:pb-[68px] [@media(max-height:600px)]:!pb-4 [@media(max-height:600px)]:pt-0">
       <div class="relative grid grid-cols-12 gap-3">
         <div ref="textRef" class="col-span-12 xl:col-span-5 2xl:col-span-6 text-center xl:text-left xl:mb-[94px]">
           <div class="overflow-hidden pb-2">
             <h1
               id="home-title"
               ref="headlineRef"
-              class="font-display text-[clamp(14px,4.75vw,21px)] font-normal uppercase leading-tight md:max-w-[560px] md:text-[28px] md:leading-7 xl:max-w-[620px] xl:text-[32px] xl:leading-8 mx-auto xl:mx-0"
+              class="font-display text-[clamp(14px,4.4vw,21px)] font-normal uppercase leading-tight md:max-w-[560px] md:text-[28px] md:leading-7 xl:max-w-[620px] xl:text-[32px] xl:leading-8 mx-auto xl:mx-0"
             >
               A new hospitality destination where glamour meets tranquility
             </h1>
           </div>
           <p
             ref="leadRef"
-            class="mt-2 mx-auto max-w-[398px] text-sm font-light leading-5 md:max-w-[643px] md:text-base md:font-normal md:leading-6 xl:mx-0 xl:max-w-[735px] xl:text-lg xl:leading-[26px]"
+            class="mt-2 mx-auto [@media(max-height:600px)]:hidden max-w-[398px] text-sm font-light leading-5 md:max-w-[643px] md:text-base md:font-normal md:leading-6 xl:mx-0 xl:max-w-[735px] xl:text-lg xl:leading-[26px]"
           >
             A refined stay for today’s business traveler, combining effortless
             convenience, exceptional comfort, and thoughtful services for work
@@ -54,7 +58,12 @@
           ref="consoleRef"
           class="mt-6 w-full col-span-12 xl:col-span-7 2xl:col-span-6 self-end xl:mt-10 max-w-4xl mx-auto xl:max-w-none xl:mx-0"
         >
-          <HeroBookingSearch compact @search="handleSearch" />
+          <HeroBookingSearch
+            compact
+            :popover-direction="isPhone ? 'up' : undefined"
+            :keep-below-header="isPhone"
+            @search="handleSearch"
+          />
         </div>
       </div>
     </BaseContainer>
@@ -73,6 +82,26 @@ const consoleRef = ref<HTMLElement | null>(null);
 const { gsap, createContext, prefersReducedMotion } = useGsap();
 /** Flips true as the preloader's curtains open (see AppPreloader) */
 const isPreloaderComplete = useState("preloader-complete", () => false);
+
+useCoversFloatingButton(sectionRef);
+
+/** On phones the booking panels open upward, kept clear of the header */
+const isPhone = ref(false);
+let phoneQuery: MediaQueryList | undefined;
+
+function syncPhone() {
+  isPhone.value = phoneQuery?.matches ?? false;
+}
+
+onMounted(() => {
+  phoneQuery = window.matchMedia("(max-width: 767px)");
+  phoneQuery.addEventListener("change", syncPhone);
+  syncPhone();
+});
+
+onBeforeUnmount(() => {
+  phoneQuery?.removeEventListener("change", syncPhone);
+});
 
 onMounted(() => {
   if (
@@ -184,6 +213,30 @@ function handleSearch(query: BookingSearchQuery) {
 </script>
 
 <style scoped>
+/* Phones: covering a tall screen with the wide photograph would crop both
+   towers, so it is sized by the building instead (44% of the frame's width,
+   centred at 49.5%, its roof 22% down). The roof sits just under the header;
+   sky fills above and the photograph melts into night below. */
+@media (max-width: 767px) {
+  .hero-backdrop {
+    background: linear-gradient(180deg, #a8c2f0 0%, #a8c2f0 30%, rgb(var(--color-night)) 75%);
+  }
+
+  .hero-photo {
+    --hero-photo-width: max(100vw, min(202vw, 110svh));
+    position: absolute;
+    left: 50%;
+    top: calc(var(--header-height) + 0.5rem - var(--hero-photo-width) * 0.1236);
+    width: var(--hero-photo-width);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 3346 / 1880;
+    transform: translateX(-49.5%);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 8%, #000 76%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 8%, #000 76%, transparent);
+  }
+}
+
 /* Scroll cue: a champagne pulse travelling down a hairline track. The parent
    is hidden with motion-safe:lg:flex, so reduced-motion users never see it
    animate (and never see it at all). transform-only, no layout shift. */

@@ -10,12 +10,14 @@
   -->
   <dialog
     ref="dialogRef"
-    class="room-details-dialog"
+    :class="['room-details-dialog', { 'is-closing': isClosing }]"
     :aria-labelledby="titleId"
-    @close="emit('update:open', false)"
+    @cancel.prevent="close"
+    @close="handleClose"
     @click="handleBackdropClick"
+    data-lenis-prevent
   >
-    <div class="room-details-panel bg-white" data-lenis-prevent>
+    <div class="room-details-panel bg-white">
       <div
         class="flex items-center justify-between gap-6 px-6 pt-6 sm:px-8 sm:pt-8"
       >
@@ -233,6 +235,8 @@ const emit = defineEmits<{
 const dialogRef = ref<HTMLDialogElement | null>(null);
 const closeButtonRef = ref<HTMLButtonElement | null>(null);
 const titleId = useId();
+/** True while the exit animation runs, before the native dialog closes */
+const isClosing = ref(false);
 
 /** Placeholder gallery — design-only until the rooms API lands */
 const slides: RoomImage[] = [
@@ -268,8 +272,36 @@ function close() {
 }
 
 function handleBackdropClick(event: MouseEvent) {
-  if (event.target === dialogRef.value) {
+  const dialog = dialogRef.value;
+  // The dialog is also the scroll container, so ignore hits on its scrollbar
+  if (dialog && event.target === dialog && event.clientX < dialog.clientWidth) {
     close();
+  }
+}
+
+/** Plays the exit animation, then closes. With no animation running (reduced
+ *  motion) it closes at once */
+async function closeSmoothly(dialog: HTMLDialogElement) {
+  isClosing.value = true;
+  await nextTick();
+  await Promise.allSettled(
+    dialog.getAnimations({ subtree: true }).map((animation) => animation.finished),
+  );
+
+  // Reopened while the exit was still playing: leave it open
+  if (props.open) {
+    return;
+  }
+
+  dialog.close();
+}
+
+/** Runs however the dialog closed, including a browser-forced Esc close */
+function handleClose() {
+  isClosing.value = false;
+  setPageFrozen(false);
+  if (props.open) {
+    emit("update:open", false);
   }
 }
 
@@ -298,11 +330,12 @@ watch(
 
     if (!isOpen) {
       if (dialog.open) {
-        dialog.close();
+        await closeSmoothly(dialog);
       }
-      setPageFrozen(false);
       return;
     }
+
+    isClosing.value = false;
 
     selectedSlideIndex.value = 0;
     if (!dialog.open) {
@@ -311,6 +344,7 @@ watch(
     }
 
     await nextTick();
+    dialog.scrollTop = 0;
     closeButtonRef.value?.focus();
   },
 );
@@ -526,16 +560,18 @@ const amenityRows: AmenityCategory[][] = [
 </script>
 
 <style scoped>
+/* Full-viewport scroll container: its scrollbar sits at the window edge,
+   where the page's own scrollbar was, and the panel grows to its content */
 .room-details-dialog {
   background: transparent;
   border: 0;
+  height: 100dvh;
   max-height: 100dvh;
-  max-width: 100vw;
+  max-width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0;
-}
-
-.room-details-dialog[open] {
-  display: flex;
+  width: 100%;
 }
 
 .room-details-dialog::backdrop {
@@ -544,39 +580,52 @@ const amenityRows: AmenityCategory[][] = [
 }
 
 .room-details-panel {
-  max-height: 92dvh;
-  overflow-y: auto;
-  width: min(75rem, 94vw);
-  /* Quiet chrome: the scrollbar stays invisible until the user engages with
-     the panel (hover or keyboard focus), then fades in. The thumb still
-     reserves its lane so nothing shifts when it appears. */
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-  -ms-overflow-style: none;
+  margin: 4dvh auto;
+  width: min(75rem, 94%);
 }
 
-.room-details-panel:hover,
-.room-details-panel:focus-within {
-  scrollbar-color: rgb(var(--color-copper) / 0.55) transparent;
+@media (prefers-reduced-motion: no-preference) {
+  .room-details-dialog[open]::backdrop {
+    animation: room-details-fade-in 350ms ease-out both;
+  }
+
+  .room-details-dialog[open] .room-details-panel {
+    animation: room-details-panel-in 450ms var(--ease-premium) both;
+  }
+
+  .room-details-dialog.is-closing::backdrop {
+    animation: room-details-fade-out 300ms ease-in both;
+  }
+
+  .room-details-dialog.is-closing .room-details-panel {
+    animation: room-details-panel-out 300ms ease-in both;
+  }
 }
 
-.room-details-panel::-webkit-scrollbar {
-  width: 6px;
+@keyframes room-details-fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
-.room-details-panel::-webkit-scrollbar-track {
-  background: transparent;
+@keyframes room-details-fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
-.room-details-panel::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background: transparent;
-  transition: background-color var(--duration-fast) var(--ease-premium);
+@keyframes room-details-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.98);
+  }
 }
 
-.room-details-panel:hover::-webkit-scrollbar-thumb,
-.room-details-panel:focus-within::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-copper) / 0.55);
+@keyframes room-details-panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.98);
+  }
 }
 
 .room-details-image-enter-active,

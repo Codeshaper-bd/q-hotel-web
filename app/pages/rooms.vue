@@ -2,6 +2,7 @@
   <div>
     <PageBanner
       variant="compact"
+      is-full-screen-on-phones
       :title="initialQuery ? 'Select Your Room' : 'Discover Your Perfect Stay'"
       :breadcrumb="[{ label: 'Home', to: '/' }, { label: 'Room List' }]"
       image="/images/hero/hero-bannar.png"
@@ -13,6 +14,8 @@
             compact
             tone="light"
             empty-state
+            :popover-direction="isPhone ? 'up' : undefined"
+            :keep-below-header="isPhone"
             :submit-label="initialQuery ? 'Modify Search' : 'Search'"
             :initial-query="initialQuery"
             @search="handleSearch"
@@ -38,6 +41,21 @@ useSeoMetaData({
 });
 
 const route = useRoute();
+
+/** Phones: booking panels open upward but never run under the header */
+const isPhone = ref(false);
+let wideQuery: MediaQueryList | undefined;
+const syncPhone = () => {
+  isPhone.value = !(wideQuery?.matches ?? true);
+};
+onMounted(() => {
+  wideQuery = window.matchMedia("(min-width: 768px)");
+  wideQuery.addEventListener("change", syncPhone);
+  syncPhone();
+});
+onBeforeUnmount(() => {
+  wideQuery?.removeEventListener("change", syncPhone);
+});
 
 // The URL is the source of truth for what this console displays: a plain
 // nav link to /rooms carries no query, so it correctly shows no stale

@@ -10,7 +10,7 @@
   -->
   <form
     ref="rootRef"
-    :class="['w-full lg:flex lg:items-center', compact ? 'relative' : '', tone === 'light' ? 'tone-light' : 'tone-dark']"
+    :class="['w-full lg:flex lg:items-center', compact ? 'relative' : '', tone === 'light' ? 'tone-light' : 'tone-dark', keepBelowHeader ? 'keeps-below-header' : '']"
     aria-label="Check room availability"
     @submit.prevent="handleSubmit"
     @keydown.escape="openPanel = null"
@@ -39,6 +39,7 @@
           v-if="openPanel === 'dates'"
           :class="['absolute left-0 z-50 w-[19.5rem] max-w-[calc(100vw-2rem)] md:w-[34rem]', panelDirection === 'down' ? 'top-full mt-3' : 'bottom-full mb-3']"
           role="dialog"
+          data-lenis-prevent
           aria-label="Select stay dates"
         >
           <HeroBookingCalendar
@@ -87,7 +88,7 @@
           @click="togglePanel('guests')"
         >
           <!-- Phone: icon + count pairs only (rooms/guests wording returns at md) -->
-          <span v-if="compact" :class="['flex items-center gap-2.5 text-xs uppercase leading-[18px] md:hidden', valueClass]">
+          <span v-if="compact" :class="['flex items-center gap-2.5 text-xs uppercase leading-[18px] max-[359px]:gap-1.5 md:hidden', valueClass]">
             <span class="sr-only">{{ guestsSummary }}</span>
             <span class="flex items-center gap-1" aria-hidden="true">
               <svg :class="['h-4 w-4 shrink-0', iconClass]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -123,6 +124,7 @@
           v-if="openPanel === 'guests'"
           :class="['absolute left-0 z-50 w-[19.5rem] max-w-[calc(100vw-2rem)]', panelDirection === 'down' ? 'top-full mt-3' : 'bottom-full mb-3']"
           role="dialog"
+          data-lenis-prevent
           aria-label="Select rooms and guests"
         >
           <div :class="[popoverSurfaceClass, 'p-5 backdrop-blur-xl']">
@@ -182,9 +184,10 @@
       <div v-if="showSpecialRates" :class="dividerClass" aria-hidden="true" />
 
       <!-- Special Rates, phone: the coupon icon, centred in its slot, opens the
-           same kind of popover as Guests & Rooms. Unlike the other panels, this
-           one anchors to its own slot so it sits right over the icon. -->
-      <div v-if="showSpecialRates && compact" class="relative flex min-w-0 flex-1 items-center justify-center md:hidden">
+           same kind of popover as Guests & Rooms. From 560px it centres over
+           its own slot; narrower screens anchor it to the bar's right edge, or
+           it would run off the left of the screen. -->
+      <div v-if="showSpecialRates && compact" class="relative flex min-w-6 flex-1 items-center justify-center max-[559px]:static md:hidden">
         <button
           type="button"
           class="flex h-full w-full items-center justify-center"
@@ -193,13 +196,21 @@
           :aria-expanded="openPanel === 'rates'"
           @click="togglePanel('rates')"
         >
-          <img src="/images/icons/hero-coupon.svg" alt="" width="12" height="14" class="h-3.5 w-3">
+          <!-- The artwork is pale for the dark bar, so the light bar darkens it -->
+          <img
+            src="/images/icons/hero-coupon.svg"
+            alt=""
+            width="12"
+            height="14"
+            :class="['h-3.5 w-3', isLight ? 'brightness-0 opacity-70' : '']"
+          >
         </button>
 
         <div
           v-if="openPanel === 'rates'"
-          :class="['absolute right-0 z-50 w-[19.5rem] max-w-[calc(100vw-2rem)] min-[560px]:left-1/2 min-[560px]:right-auto min-[560px]:-translate-x-1/2', popoverPositionClass]"
+          :class="['absolute right-0 z-50 w-[19.5rem] max-w-full min-[560px]:max-w-[calc(100vw-2rem)] min-[560px]:left-1/2 min-[560px]:right-auto min-[560px]:-translate-x-1/2', popoverPositionClass]"
           role="dialog"
+          data-lenis-prevent
           aria-label="Enter a special rate code"
         >
           <div :class="[popoverSurfaceClass, 'p-5 backdrop-blur-xl']">
@@ -287,6 +298,9 @@ const props = withDefaults(defineProps<{
    *  measured against the viewport each time a panel opens: down when there
    *  is room below the bar, otherwise up */
   popoverDirection?: 'up' | 'down'
+  /** Nudges an open popover down when it would run under the fixed header.
+   *  The owner applies the resulting `--popover-shift` in its CSS */
+  keepBelowHeader?: boolean
   /** Hides the Special Rates promo-code field (and its divider) — used on
    *  the long-stays banner, where rate offers are handled differently */
   showSpecialRates?: boolean
@@ -330,6 +344,8 @@ const MAX_CHILDREN = 6
 const rootRef = ref<HTMLElement | null>(null)
 const openPanel = ref<'dates' | 'guests' | 'rates' | null>(null)
 const ratesInputRef = ref<HTMLInputElement | null>(null)
+
+useKeepBelowHeader(rootRef, openPanel, () => props.keepBelowHeader)
 
 // Default stay: tonight, one night — the console is always submittable.
 // A handed-off `initialQuery` (e.g. from the hero into the /rooms page)
@@ -563,6 +579,19 @@ onUnmounted(() => {
   position: relative;
 }
 
+/* Phones: panels open upward and, when short of room, slide down just enough to
+   stay below the header (--popover-shift). Screens too short for a whole panel
+   scroll inside it */
+@media (max-width: 767px) {
+  .keeps-below-header [role='dialog'] {
+    max-height: calc(100dvh - var(--header-height) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: 0 var(--popover-shift, 0);
+    box-shadow: 0 0 40px rgb(0 0 0 / 0.28);
+  }
+}
+
 .hero-bar-glass::before {
   content: '';
   position: absolute;
@@ -606,6 +635,17 @@ onUnmounted(() => {
 
   .hero-bar-field-compact .hero-bar-label {
     font-size: 11px;
+  }
+}
+
+/* 320px-class phones: tighter still, so the coupon icon keeps its slot */
+@media (max-width: 359px) {
+  .hero-bar-field-compact {
+    padding: 0 0.375rem;
+  }
+
+  .hero-bar-field-compact .hero-bar-label {
+    font-size: 10px;
   }
 }
 

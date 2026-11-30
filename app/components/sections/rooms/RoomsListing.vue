@@ -40,13 +40,13 @@
     </div>
 
     <div
-      class="mt-8 lg:grid lg:grid-cols-[18rem_1fr] xl:grid-cols-[26rem_1fr] lg:items-start lg:gap-8"
+      class="mt-8 xl:grid xl:grid-cols-[26rem_1fr] xl:items-start xl:gap-8"
     >
-      <div class="lg:sticky lg:top-28">
+      <div class="xl:sticky xl:top-28">
         <RoomsSidebar />
       </div>
 
-      <div class="mt-10 flex flex-col gap-6 lg:mt-0">
+      <div class="mt-10 flex flex-col gap-6 xl:mt-0">
         <RoomListCard v-for="room in rooms" :key="room.id" :room="room" />
       </div>
     </div>

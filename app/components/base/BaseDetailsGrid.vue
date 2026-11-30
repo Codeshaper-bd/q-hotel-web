@@ -17,7 +17,9 @@
             v-bind="item.iconProps"
             class="h-5 w-5 text-ink/60"
           />
-          <span class="text-base text-[#0F0F10] uppercase">
+          <!-- Avenir sits high in its line box; the top padding optically
+               centres the label against its icon -->
+          <span class="pt-[5px] text-base text-[#0F0F10] uppercase">
             {{ item.label }}
           </span>
         </div>

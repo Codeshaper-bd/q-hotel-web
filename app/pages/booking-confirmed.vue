@@ -16,9 +16,9 @@
           :nights="nights"
           :guests-count="guestsCount"
           :room-subtotal="roomSubtotal"
-          :taxes="taxes"
           :total-price="totalPrice"
-          :tax-rate-percent="taxRatePercent"
+          :payment-method="paymentMethod"
+          :room-requests="roomRequests"
         />
 
         <div class="mt-8 lg:mt-0">
@@ -30,7 +30,10 @@
             :nights="nights"
             :rooms-count="roomsCount"
             :guests-count="guestsCount"
+            :room-subtotal="roomSubtotal"
             :total-price="totalPrice"
+            :requested-extras="roomRequests.additionalRequests"
+            :total-label="paymentMethod === 'pay_now' ? 'Total Paid' : 'Total Due'"
           />
         </div>
       </div>
@@ -58,7 +61,11 @@
 </template>
 
 <script setup lang="ts">
-import type { BookingConfirmation, GuestDetails } from "~/types/booking";
+import type {
+  BookingConfirmation,
+  BookingRoomRequests,
+  GuestDetails,
+} from "~/types/booking";
 import { useRoomsCatalog } from "#imports";
 
 useHead({
@@ -89,6 +96,13 @@ const FALLBACK_GUEST: GuestDetails = {
   note: "",
 };
 
+const DEFAULT_ROOM_REQUESTS: BookingRoomRequests = {
+  smokingPreference: "non_smoking",
+  additionalRequests: [],
+  earlyCheckInTime: "",
+  specialRequest: "",
+};
+
 const fallbackCheckIn = todayIsoDate();
 const fallbackReservationNumber = `QH-${fallbackCheckIn.replace(/-/g, "")}-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -111,19 +125,20 @@ const nights = computed(() =>
 );
 const roomsCount = computed(() => confirmation.value?.roomsCount ?? 1);
 const guestsCount = computed(() => confirmation.value?.guestsCount ?? 2);
-const taxRatePercent = computed(() => confirmation.value?.taxRatePercent ?? 15);
-const roomSubtotal = computed(
-  () =>
-    confirmation.value?.roomSubtotal ??
-    room.value.nightlyRateUsd * nights.value,
+const fallbackPrice = computed(() =>
+  calculateBookingPrice(room.value.nightlyRateUsd, nights.value, roomsCount.value),
 );
-const taxes = computed(
-  () =>
-    confirmation.value?.taxes ??
-    Math.round(roomSubtotal.value * (taxRatePercent.value / 100)),
+const roomSubtotal = computed(
+  () => confirmation.value?.roomSubtotal ?? fallbackPrice.value.roomSubtotal,
 );
 const totalPrice = computed(
-  () => confirmation.value?.totalPrice ?? roomSubtotal.value + taxes.value,
+  () => confirmation.value?.totalPrice ?? fallbackPrice.value.totalPrice,
+);
+const paymentMethod = computed(
+  () => confirmation.value?.paymentMethod ?? "pay_now",
+);
+const roomRequests = computed(
+  () => confirmation.value?.roomRequests ?? DEFAULT_ROOM_REQUESTS,
 );
 
 const confirmedAtLabel = computed(() => {

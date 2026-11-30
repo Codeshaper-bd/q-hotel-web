@@ -15,7 +15,7 @@
           <div class="hidden h-9 w-px bg-line sm:block" aria-hidden="true" />
           <div>
             <p class="text-xs font-medium uppercase tracking-[0.08em] text-ink/50">Total Stay</p>
-            <p class="mt-1 text-base text-ink">${{ totalPrice.toLocaleString('en-US') }}</p>
+            <p class="mt-1 text-base text-ink">{{ formatUsd(totalPrice) }}</p>
           </div>
         </div>
 

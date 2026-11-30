@@ -159,7 +159,7 @@
 
     <div class="mt-8 border border-[#EED4A3] bg-[#FCF8F0] p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
+        <div class="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <span
             class="flex size-[42px] shrink-0 items-center justify-center border border-[#EED4A3] text-[#864926]"
             aria-hidden="true"
@@ -252,9 +252,9 @@
       </div>
 
       <p
-        class="mt-4 border-t flex items-center gap-2 border-dashed border-champagne/60 pt-4 text-sm leading-6 text-[#505155]"
+        class="mt-4 border-t flex items-start gap-2 border-dashed border-champagne/60 pt-4 text-sm leading-6 text-[#505155] sm:items-center"
       >
-        <span class="text-copper" aria-hidden="true">
+        <span class="mt-1 shrink-0 text-copper sm:mt-0" aria-hidden="true">
           <svg
             width="16"
             height="16"

@@ -158,7 +158,7 @@ const firstFacilityIndexInFinalRow = facilities.length - 3;
 <template>
   <section
     aria-labelledby="facilities-amenities-title"
-    class="pt-16 text-ink md:pt-20 desktop:pt-24"
+    class="pt-4 text-ink sm:pt-16 md:pt-20 desktop:pt-24"
   >
     <BaseContainer size="xl">
       <FadeReveal>
@@ -173,10 +173,10 @@ const firstFacilityIndexInFinalRow = facilities.length - 3;
       </FadeReveal>
 
       <FadeReveal :stagger="0.045" :distance="24">
-        <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+        <div class="mt-4 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
           <div
             data-reveal-item
-            class="flex min-h-72 flex-col justify-center px-5 py-10 sm:px-8 lg:aspect-[4/5] lg:px-5 xl:px-8"
+            class="flex flex-col justify-center px-5 py-6 sm:min-h-72 sm:px-8 sm:py-10 lg:aspect-[4/5] lg:px-5 xl:px-8"
           >
             <h3
               class="font-display text-xl lg:text-[22px] desktop:text-[28px] text-[#A75B27] font-semibold"

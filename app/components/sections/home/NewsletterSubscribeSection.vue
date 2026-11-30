@@ -15,7 +15,7 @@
       <h2
         id="newsletter-title"
         ref="titleRef"
-        class="mx-auto max-w-[36rem] font-display text-xl font-normal leading-[34px] text-ink sm:text-2xl sm:leading-[34px]"
+        class="mx-auto max-w-[36rem] font-display text-xl font-normal leading-[1.45] text-ink sm:text-2xl sm:leading-[34px]"
       >
         Be the first to receive exclusive offers, the latest updates, and
         <br class="hidden sm:block">

@@ -14,7 +14,6 @@
     </PageBanner>
     <DiningVenues />
     <FaqSection page="dining" />
-    <div class="hidden desktop:block desktop:h-20" aria-hidden="true"></div>
   </div>
 </template>
 

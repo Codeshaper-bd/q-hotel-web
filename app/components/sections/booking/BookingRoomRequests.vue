@@ -164,7 +164,7 @@
 
         <div class="mt-4 grid gap-x-8 sm:grid-cols-2">
           <label
-            class="flex cursor-pointer items-center gap-3 border-b border-line py-5 sm:pr-4"
+            class="flex cursor-pointer items-start gap-3 border-b border-line py-5 sm:pr-4"
           >
             <input
               v-model="form.additionalRequests"
@@ -210,7 +210,7 @@
           </label>
 
           <label
-            class="flex cursor-pointer items-center gap-3 border-b border-line py-5 sm:pr-4"
+            class="flex cursor-pointer items-start gap-3 border-b border-line py-5 sm:pr-4"
           >
             <input
               v-model="form.additionalRequests"
@@ -254,7 +254,7 @@
           </label>
 
           <label
-            class="flex cursor-pointer items-center gap-3 border-b border-line py-5 sm:pr-4"
+            class="flex cursor-pointer items-start gap-3 border-b border-line py-5 sm:pr-4"
           >
             <input
               v-model="form.additionalRequests"
@@ -300,7 +300,7 @@
           </label>
 
           <label
-            class="flex cursor-pointer items-center gap-3 border-b border-line py-5 sm:pr-4"
+            class="flex cursor-pointer items-start gap-3 border-b border-line py-5 sm:pr-4"
           >
             <input
               v-model="form.additionalRequests"
@@ -408,6 +408,15 @@ const form = reactive({
   earlyCheckInTime: "",
   specialRequest: "",
 });
+
+/** Ticked add-ons, mirrored to the summary card */
+const requested = defineModel<string[]>("requested", { default: () => [] });
+watch(
+  () => [...form.additionalRequests],
+  (values) => {
+    requested.value = values;
+  },
+);
 
 function isRequested(value: string) {
   return form.additionalRequests.includes(value);

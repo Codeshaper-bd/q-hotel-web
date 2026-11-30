@@ -125,7 +125,7 @@
       Room Requests and Accessibility
     </h2>
     <div class="mt-6">
-      <BookingRoomRequestsRecap />
+      <BookingRoomRequestsRecap :requests="roomRequests" />
     </div>
 
     <div
@@ -136,42 +136,26 @@
       </h2>
       <span
         class="border border-[#008000] px-3 py-1 text-sm font-medium rounded-[6px] uppercase tracking-[0.06em] text-[#008000]"
-        >Paid</span
+        >{{ paymentStatus }}</span
       >
     </div>
     <div class="mt-4 space-y-3 text-sm">
-      <div class="flex items-center justify-between">
-        <span class="text-sm uppercase text-[#505155]">Room Total</span>
-        <span class="text-sm text-[#0F0F10]">92,500 BDT</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-sm uppercase text-[#505155]"
-          >Additional Price for Room Request</span
-        >
-        <span class="text-sm text-[#0F0F10]">6,000 BDT</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-sm uppercase text-[#505155]">City Taxes (1.5%)</span>
-        <span class="text-sm text-[#0F0F10]">1,485 BDT</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-sm uppercase text-[#505155]">VAT (15%)</span>
-        <span class="text-sm text-[#0F0F10]">14,850 BDT</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-sm uppercase text-[#505155]"
-          >Service Charges (12.5%)</span
-        >
-        <span class="text-sm text-[#0F0F10]">12,375 BDT</span>
+      <div
+        v-for="line in priceLines"
+        :key="line.label"
+        class="flex items-center justify-between gap-4"
+      >
+        <span class="text-sm uppercase text-[#505155]">{{ line.label }}</span>
+        <span class="text-sm text-[#0F0F10]">{{ formatUsd(line.amount) }}</span>
       </div>
     </div>
     <div
       class="mt-4 flex items-center justify-between border-t border-[#505155]/15 pt-4"
     >
       <span class="font-display text-[28px] font-semibold text-[#000000]"
-        >Total Paid</span
+        >{{ isPaid ? 'Total Paid' : 'Total Due' }}</span
       >
-      <span class="text-xl text-[#0F0F10]">113,563 BDT</span>
+      <span class="text-xl text-[#0F0F10]">{{ formatUsd(totalPrice) }}</span>
     </div>
 
     <div class="mt-6 flex flex-wrap gap-x-12 gap-y-4">
@@ -181,12 +165,8 @@
         >
           Payment Method
         </p>
-        <p class="mt-1.5 flex items-center gap-2 text-sm text-ink">
-          <span
-            class="border border-line px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-ink/60"
-            >Visa</span
-          >
-          Visa *******245
+        <p class="mt-1.5 text-sm text-ink">
+          {{ isPaid ? "Online payment" : "Pay at property" }}
         </p>
       </div>
       <div>
@@ -208,7 +188,7 @@
               d="M8 1.333A6.667 6.667 0 1014.667 8 6.674 6.674 0 008 1.333zm3.53 5.137l-4 4a.667.667 0 01-.943 0l-2-2a.667.667 0 11.943-.943L7 9.057l3.53-3.53a.667.667 0 01.943.943z"
             />
           </svg>
-          Paid
+          {{ paymentStatus }}
         </p>
       </div>
     </div>
@@ -471,7 +451,11 @@
 </template>
 
 <script setup lang="ts">
-import type { GuestDetails } from "~/types/booking";
+import type {
+  BookingConfirmation,
+  BookingRoomRequests,
+  GuestDetails,
+} from "~/types/booking";
 import type { Room } from "~/types/room";
 
 const props = defineProps<{
@@ -482,10 +466,20 @@ const props = defineProps<{
   nights: number;
   guestsCount: number;
   roomSubtotal: number;
-  taxes: number;
   totalPrice: number;
-  taxRatePercent: number;
+  paymentMethod: BookingConfirmation["paymentMethod"];
+  roomRequests: BookingRoomRequests;
 }>();
+
+const isPaid = computed(() => props.paymentMethod === "pay_now");
+const paymentStatus = computed(() => (isPaid.value ? "Paid" : "Due at property"));
+const priceLines = computed(() => [
+  { label: "Room Total", amount: props.roomSubtotal },
+  ...getBookingCharges(props.roomSubtotal).map((charge) => ({
+    label: `${charge.label} (${charge.ratePercent}%)`,
+    amount: charge.amount,
+  })),
+]);
 
 const checkInTime = "2:00 PM";
 const checkOutTime = "12:00 PM";

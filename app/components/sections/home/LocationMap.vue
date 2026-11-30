@@ -86,41 +86,43 @@
       </a>
     </div>
 
-    <!-- Recentre + zoom. Real buttons: keyboard-reachable. -->
+    <!-- Recentre on the hotel, top left. A real button: keyboard-reachable. -->
+    <button
+      v-if="isMapReady"
+      type="button"
+      class="absolute left-5 top-8 z-10 flex h-9 items-center gap-2 border border-champagne/70 bg-night/90 px-3 text-sm font-semibold tracking-[0.04em] text-champagne transition-colors duration-fast hover:bg-champagne hover:text-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne sm:left-6 lg:left-8"
+      @click="focusHotel"
+    >
+      <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.25" />
+        <path stroke-linecap="round" d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+      </svg>
+      QHOTEL
+    </button>
+
+    <!-- Zoom. Real buttons: keyboard-reachable. -->
     <div
       v-if="isMapReady"
       class="map-controls pointer-events-none absolute bottom-8 left-5 z-10 flex flex-wrap items-center gap-x-5 gap-y-2 sm:left-6 lg:left-8"
     >
-      <button
-        type="button"
-        class="pointer-events-auto flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-paper/60 transition-colors duration-fast hover:text-champagne"
-        @click="focusHotel"
-      >
-        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <circle cx="12" cy="12" r="3.25" />
-          <path stroke-linecap="round" d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
-        </svg>
-        The Hotel
-      </button>
-
-      <div class="pointer-events-auto flex items-center gap-1">
+      <div class="pointer-events-auto flex items-center gap-2">
         <button
           type="button"
-          class="flex h-7 w-7 items-center justify-center text-paper/60 transition-colors duration-fast hover:text-champagne"
+          class="flex h-9 w-9 items-center justify-center border border-champagne/70 bg-night/90 text-champagne transition-colors duration-fast hover:bg-champagne hover:text-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne"
           aria-label="Zoom in"
           @click="zoomBy(1)"
         >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path stroke-linecap="round" d="M12 5v14M5 12h14" />
           </svg>
         </button>
         <button
           type="button"
-          class="flex h-7 w-7 items-center justify-center text-paper/60 transition-colors duration-fast hover:text-champagne"
+          class="flex h-9 w-9 items-center justify-center border border-champagne/70 bg-night/90 text-champagne transition-colors duration-fast hover:bg-champagne hover:text-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne"
           aria-label="Zoom out"
           @click="zoomBy(-1)"
         >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path stroke-linecap="round" d="M5 12h14" />
           </svg>
         </button>
@@ -134,6 +136,7 @@ import type {
   LayerSpecification,
   Map as MapLibreMap,
   Marker,
+  Offset,
   Popup,
   StyleSpecification,
 } from 'maplibre-gl'
@@ -149,6 +152,20 @@ const BASE_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark'
 
 const HOTEL_ZOOM = 14
 const HIDE_DELAY_MS = 220
+
+/** Card offsets per side it hangs from, so on phones it sits beside, above or
+ *  below its 28px pin without covering it. The pin's point is the origin */
+const PHONE_CARD_OFFSET: Offset = {
+  'center': [0, 0],
+  'top': [0, 4],
+  'top-left': [8, 4],
+  'top-right': [-8, 4],
+  'bottom': [0, -32],
+  'bottom-left': [8, -32],
+  'bottom-right': [-8, -32],
+  'left': [16, -16],
+  'right': [-16, -16],
+}
 
 const mapContainerRef = ref<HTMLElement | null>(null)
 const isMapReady = ref(false)
@@ -475,13 +492,15 @@ async function initMap() {
       dragRotate: false,
     })
 
+    const isPhone = window.matchMedia('(max-width: 767px)').matches
+
     card = new maplibreModule.Popup({
       closeButton: false,
       closeOnClick: false,
       // Opening a card must not pre-focus its link, which drew a focus ring on
       // every click; keyboard users still get the ring when they Tab to it
       focusAfterOpen: false,
-      offset: [0, -34],
+      offset: isPhone ? PHONE_CARD_OFFSET : [0, -34],
       maxWidth: 'none',
       className: 'map-card',
     })
@@ -723,5 +742,36 @@ onBeforeUnmount(() => {
 .location-map :deep(.map-card-link:focus-visible) {
   outline: 2px solid #dfa558;
   outline-offset: 2px;
+}
+
+/* Phones: a compact card. At under two thirds of the map's width MapLibre can
+   always hang it from one side of its pin without leaving the screen */
+@media (max-width: 767px) {
+  .location-map :deep(.map-card .maplibregl-popup-content) {
+    width: min(14rem, 62vw);
+    padding: 0.875rem;
+  }
+
+  .location-map :deep(.map-card-name) {
+    font-size: 1.125rem;
+    line-height: 1.375rem;
+  }
+
+  .location-map :deep(.map-card-body) {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    margin-top: 0.5rem;
+  }
+
+  .location-map :deep(.map-card-meta) {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .location-map :deep(.map-card-link) {
+    margin-top: 0.625rem;
+    padding: 0.5rem 0.75rem;
+  }
 }
 </style>

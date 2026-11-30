@@ -3,11 +3,11 @@
     <BookingTopBar
       :check-in="checkIn"
       :check-out="checkOut"
-      :total-price="totalPrice"
+      :total-price="price.totalPrice"
     />
 
     <BaseSection container-size="xl" tone="paper" spacing="md" class="!pt-10 sm:!pt-12">
-      <h1 class="font-display font-semibold text-4xl text-[#0F0F10] sm:text-5xl lg:text-[56px]">
+      <h1 class="font-display text-[1.75rem] font-semibold leading-9 text-[#0F0F10] md:text-4xl md:leading-[2.875rem] lg:text-[2.75rem] lg:leading-[3.375rem]">
         Complete Your Booking
       </h1>
 
@@ -18,16 +18,23 @@
         <div class="flex flex-col gap-8">
           <BookingGuestForm />
           <BookingPaymentMethod v-model="paymentMethod" />
-          <BookingRoomRequests />
+          <BookingRoomRequests v-model:requested="requestedExtras" />
           <BookingPolicies
             :room="room"
             :check-in="checkIn"
-            :tax-rate-percent="TAX_RATE_PERCENT"
             :payment-method="paymentMethod"
           />
         </div>
 
-        <div class="mt-8 lg:sticky lg:top-28 lg:mt-0">
+        <!-- Sticky from lg, with its own scroll: wheeling over the summary reads
+             the summary and leaves the form where it is -->
+        <div
+          class="booking-sidebar mt-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper lg:sticky lg:top-28 lg:mt-0 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain"
+          role="region"
+          aria-label="Booking summary"
+          tabindex="0"
+          data-lenis-prevent
+        >
           <BookingSummaryCard
             :room="room"
             :check-in="checkIn"
@@ -35,10 +42,9 @@
             :nights="nights"
             :rooms-count="roomsCount"
             :guests-count="guestsCount"
-            :room-subtotal="roomSubtotal"
-            :taxes="taxes"
-            :total-price="totalPrice"
-            :tax-rate-percent="TAX_RATE_PERCENT"
+            :room-subtotal="price.roomSubtotal"
+            :total-price="price.totalPrice"
+            :requested-extras="requestedExtras"
           />
         </div>
       </form>
@@ -48,7 +54,7 @@
 
 <script setup lang="ts">
 import type { BookingConfirmation, BookingRoomRequests, BookingSearchQuery } from "~/types/booking";
-import { useRoomsCatalog } from "#imports";
+import { useRoomsCatalog, parseBookingRouteQuery } from "#imports";
 
 // Checkout: never worth indexing, and query-param room variants would
 // otherwise read as thin duplicate content
@@ -73,24 +79,30 @@ const bookingDraft = useState<BookingSearchQuery | null>(
   "booking-search-draft",
   () => null,
 );
-const checkIn = computed(() => bookingDraft.value?.checkIn ?? todayIsoDate());
+// The URL wins (it survives a refresh or a shared link), then the search made
+// earlier in this visit. A stay that has already started is ignored.
+const stay = computed(() => {
+  const search = parseBookingRouteQuery(route.query) ?? bookingDraft.value;
+  const isUsable =
+    !!search && search.checkIn >= todayIsoDate() && search.checkOut > search.checkIn;
+  return isUsable ? search : null;
+});
+const checkIn = computed(() => stay.value?.checkIn ?? todayIsoDate());
 const checkOut = computed(
-  () => bookingDraft.value?.checkOut ?? addDaysIso(todayIsoDate(), 1),
+  () => stay.value?.checkOut ?? addDaysIso(todayIsoDate(), 1),
 );
-const roomsCount = computed(() => bookingDraft.value?.rooms ?? 1);
+const roomsCount = computed(() => stay.value?.rooms ?? 1);
 const guestsCount = computed(
-  () => (bookingDraft.value?.adults ?? 2) + (bookingDraft.value?.children ?? 0),
+  () => (stay.value?.adults ?? 2) + (stay.value?.children ?? 0),
 );
 
 const nights = computed(() =>
   Math.max(1, nightsBetween(checkIn.value, checkOut.value)),
 );
-const TAX_RATE_PERCENT = 15;
-const roomSubtotal = computed(() => room.value.nightlyRateUsd * nights.value);
-const taxes = computed(() =>
-  Math.round(roomSubtotal.value * (TAX_RATE_PERCENT / 100)),
+const price = computed(() =>
+  calculateBookingPrice(room.value.nightlyRateUsd, nights.value, roomsCount.value),
 );
-const totalPrice = computed(() => roomSubtotal.value + taxes.value);
+const requestedExtras = ref<string[]>([]);
 
 const confirmation = useState<BookingConfirmation | null>(
   "booking-confirmation",
@@ -131,13 +143,21 @@ function handleSubmit(event: Event) {
     checkOut: checkOut.value,
     roomsCount: roomsCount.value,
     guestsCount: guestsCount.value,
-    roomSubtotal: roomSubtotal.value,
-    taxes: taxes.value,
-    totalPrice: totalPrice.value,
-    taxRatePercent: TAX_RATE_PERCENT,
+    ...price.value,
     confirmedAt: new Date().toISOString(),
   };
 
   navigateTo("/booking-confirmed");
 }
 </script>
+
+<style scoped>
+/* Scrolls without drawing a scrollbar */
+.booking-sidebar {
+  scrollbar-width: none;
+}
+
+.booking-sidebar::-webkit-scrollbar {
+  display: none;
+}
+</style>

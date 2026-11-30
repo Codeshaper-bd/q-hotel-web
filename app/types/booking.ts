@@ -27,6 +27,20 @@ export interface BookingRoomRequests {
   specialRequest: string
 }
 
+/** One tax or fee line on top of the room subtotal */
+export interface BookingCharge {
+  label: string
+  ratePercent: number
+  amount: number
+}
+
+export interface BookingPrice {
+  roomSubtotal: number
+  /** Sum of every charge */
+  taxes: number
+  totalPrice: number
+}
+
 /**
  * A completed checkout, handed from /booking to /booking-confirmed.
  * Static/local only — no PMS or payment gateway sits behind it yet.
@@ -44,7 +58,6 @@ export interface BookingConfirmation {
   roomSubtotal: number
   taxes: number
   totalPrice: number
-  taxRatePercent: number
   confirmedAt: string
 }
 
@@ -64,7 +77,7 @@ export interface PaymentFailure {
   roomSubtotal: number
   taxes: number
   totalPrice: number
-  taxRatePercent: number
+  roomRequests?: BookingRoomRequests
   attemptedAt: string
   failureReason: string
 }

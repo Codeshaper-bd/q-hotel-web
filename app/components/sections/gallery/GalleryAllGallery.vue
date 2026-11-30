@@ -22,7 +22,7 @@
         <div
           role="tablist"
           aria-label="Gallery categories"
-          class="mt-10 flex flex-wrap justify-center gap-2"
+          class="mt-10 flex flex-wrap justify-center gap-2.5"
         >
           <button
             v-for="category in categories"
@@ -32,7 +32,7 @@
             role="tab"
             :aria-selected="activeCategory === category.id"
             :class="[
-              'border px-6 py-3.5 text-sm font-medium uppercase tracking-[0.04em] transition-colors duration-fast',
+              'border px-5 py-2 text-xs font-medium uppercase transition-colors duration-fast',
               activeCategory === category.id
                 ? 'border-gold bg-sand text-ink'
                 : 'border-gold/60 text-ink hover:bg-sand/50',
@@ -63,7 +63,8 @@
               :alt="image.alt"
               :width="418"
               :height="320"
-              sizes="xs:50vw sm:33vw lg:24vw"
+              :quality="90"
+              sizes="xs:240px sm:420px"
               class="absolute inset-0 h-full w-full object-cover transition-transform duration-normal ease-premium group-hover:scale-105"
             />
           </button>
