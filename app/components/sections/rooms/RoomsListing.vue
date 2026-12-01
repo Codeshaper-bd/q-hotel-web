@@ -48,11 +48,14 @@
 
       <div class="mt-10 flex flex-col gap-6 xl:mt-0">
         <RoomListCard v-for="room in rooms" :key="room.id" :room="room" />
-        <p v-if="!rooms.length" class="text-base text-ink">
-          Our rooms cannot be shown right now. Please
-          <NuxtLink to="/contact" class="text-copper underline">contact us</NuxtLink>
-          for rates and availability.
-        </p>
+        <BaseEmptyState
+          v-if="!rooms.length"
+          description="Our rooms and suites will appear here soon. Contact us for rates and availability."
+        >
+          <BaseArrowCta to="/contact" variant="gold">
+            Contact Us
+          </BaseArrowCta>
+        </BaseEmptyState>
       </div>
     </div>
   </BaseSection>

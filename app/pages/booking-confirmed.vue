@@ -38,6 +38,13 @@
         </div>
       </div>
     </BaseSection>
+    <BaseSection v-else container-size="xl" tone="paper" spacing="md">
+      <BaseEmptyState description="The room details for this booking are not available right now.">
+        <BaseArrowCta to="/rooms" variant="gold">
+          View Rooms
+        </BaseArrowCta>
+      </BaseEmptyState>
+    </BaseSection>
 
     <BaseSection container-size="xl" tone="paper" spacing="md" class="!pt-[60px] sm:!pt-8">
       <BookingWhatsNext />

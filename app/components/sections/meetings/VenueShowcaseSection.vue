@@ -229,11 +229,13 @@ const {
       />
     </template>
 
-    <p v-if="!halls.length" class="px-5 pb-20 text-center text-base">
-      Our venues cannot be shown right now. Please
-      <NuxtLink to="/contact" class="text-copper underline">contact us</NuxtLink>
-      to plan your event.
-    </p>
+    <BaseContainer v-if="!halls.length" size="xl" class="pb-20">
+      <BaseEmptyState description="Our event venues will appear here soon. Contact us to plan your event.">
+        <BaseArrowCta to="/contact" variant="gold">
+          Contact Us
+        </BaseArrowCta>
+      </BaseEmptyState>
+    </BaseContainer>
 
     <EventReservationModal
       v-if="halls.length"

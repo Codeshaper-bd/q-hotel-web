@@ -33,11 +33,15 @@
       </FadeReveal>
     </div>
 
-    <p v-if="!restaurants.length" class="pb-10 text-center text-base">
-      Our restaurants cannot be shown right now. Please
-      <NuxtLink to="/contact" class="text-copper underline">contact us</NuxtLink>
-      to reserve a table.
-    </p>
+    <BaseEmptyState
+      v-if="!restaurants.length"
+      class="mb-10"
+      description="Our restaurants will appear here soon. Contact us to reserve a table."
+    >
+      <BaseArrowCta to="/contact" variant="gold">
+        Contact Us
+      </BaseArrowCta>
+    </BaseEmptyState>
   </BaseSection>
 
   <RestaurantReservationModal

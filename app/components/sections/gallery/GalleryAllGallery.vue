@@ -88,9 +88,10 @@
             Try Again
           </BaseArrowCta>
         </div>
-        <p v-else-if="!images.length" class="text-base text-ink/65">
-          No photos have been added here yet.
-        </p>
+        <BaseEmptyState
+          v-else-if="!images.length"
+          description="Photos will appear here soon. Please check back to explore the hotel."
+        />
 
         <BaseArrowCta v-if="hasMore && !isLoading && !hasError" variant="gold" @click="showMore">
           Load More

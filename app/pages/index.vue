@@ -2,9 +2,27 @@
   <div>
     <HeroSection :content="heroContent" />
     <RoomsSection v-if="rooms.length" :rooms="rooms" />
+    <BaseEmptySection
+      v-else
+      id="rooms"
+      title="Rooms and Suites"
+      description="Our rooms and suites will appear here soon. Contact us for rates and availability."
+    />
     <FacilitiesSection />
     <MeetingsEventsSection v-if="halls.length" :halls="halls" />
+    <BaseEmptySection
+      v-else
+      id="meetings-events"
+      title="Meetings & Events"
+      description="Our event venues will appear here soon. Contact us to plan your event."
+    />
     <DiningSection v-if="restaurants.length" :restaurants="restaurants" />
+    <BaseEmptySection
+      v-else
+      id="dining"
+      title="Dining"
+      description="Our restaurants will appear here soon. Contact us to reserve a table."
+    />
     <LocationSection />
 
     <!-- The attractions page holds the full neighbourhood guide -->
