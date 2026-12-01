@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Room } from '~/types/room'
+import type { Room } from '#shared/types/room'
 
 const props = withDefaults(defineProps<{
   room: Room
@@ -73,7 +73,7 @@ const props = withDefaults(defineProps<{
 const rows = computed(() => [
   { label: 'Reservation', value: props.reservationNumber },
   { label: 'Room Type', value: props.room.name },
-  { label: 'Bed Type', value: props.room.bedType },
+  { label: 'Bed Type', value: props.room.bedType ?? '—' },
   { label: 'Guests', value: `${props.guestsCount} ${props.guestsCount === 1 ? 'Adult' : 'Adults'}` },
   { label: 'Duration', value: `${props.nights} ${props.nights === 1 ? 'Night' : 'Nights'}` },
   { label: 'Check-in', value: `${formatBookingDay(props.checkIn)}, ${isoToDate(props.checkIn).getFullYear()}` },

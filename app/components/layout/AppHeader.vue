@@ -45,7 +45,7 @@
         class="flex min-h-[var(--header-nav-height)] items-center justify-between gap-6 max-[379px]:gap-3"
       >
         <!-- Left: logo -->
-        <NavLogo tone="on-light" />
+        <NavLogo />
 
         <!-- Right: primary navigation (hidden on mobile) -->
         <nav

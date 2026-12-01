@@ -22,3 +22,13 @@ export function toUnavailableError(resource: string, error: unknown) {
   console.error(`${resource} request failed:`, error instanceof Error ? error.message : error)
   return createError({ statusCode: 502, statusMessage: `${resource} unavailable` })
 }
+
+/** The trimmed string, or null when empty or not a string. */
+export function toText(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null
+}
+
+/** An absolute http(s) URL, or null. */
+export function toHttpUrl(value: unknown): string | null {
+  return typeof value === 'string' && /^https?:\/\//.test(value) ? value : null
+}

@@ -6,7 +6,7 @@
       :reservation-number="reservationNumber"
     />
 
-    <BaseSection container-size="xl" tone="paper" spacing="md">
+    <BaseSection v-if="room" container-size="xl" tone="paper" spacing="md">
       <div class="lg:grid lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-8">
         <BookingConfirmationDetails
           :room="room"
@@ -51,7 +51,7 @@
         />
         <BookingHelpfulActions
           :reservation-number="reservationNumber"
-          :room-name="room.name"
+          :room-name="room?.name ?? ''"
           :check-in="checkIn"
           :check-out="checkOut"
         />
@@ -66,7 +66,6 @@ import type {
   BookingRoomRequests,
   GuestDetails,
 } from "~/types/booking";
-import { useRoomsCatalog } from "#imports";
 
 useHead({
   meta: [{ name: "robots", content: "noindex, nofollow" }],
@@ -77,7 +76,7 @@ useSeoMetaData({
   path: "/booking-confirmed",
 });
 
-const rooms = useRoomsCatalog();
+const rooms = await useRoomTypes();
 const confirmation = useState<BookingConfirmation | null>(
   "booking-confirmation",
   () => null,
@@ -108,8 +107,8 @@ const fallbackReservationNumber = `QH-${fallbackCheckIn.replace(/-/g, "")}-${Mat
 
 const room = computed(
   () =>
-    rooms.find((candidate) => candidate.id === confirmation.value?.roomId) ??
-    rooms[0]!,
+    rooms.value.find((candidate) => candidate.id === confirmation.value?.roomId) ??
+    rooms.value[0],
 );
 const guest = computed(() => confirmation.value?.guest ?? FALLBACK_GUEST);
 const guestFirstName = computed(() => guest.value.firstName || "Guest");
@@ -126,7 +125,7 @@ const nights = computed(() =>
 const roomsCount = computed(() => confirmation.value?.roomsCount ?? 1);
 const guestsCount = computed(() => confirmation.value?.guestsCount ?? 2);
 const fallbackPrice = computed(() =>
-  calculateBookingPrice(room.value.nightlyRateUsd, nights.value, roomsCount.value),
+  calculateBookingPrice(room.value?.nightlyRateUsd ?? 0, nights.value, roomsCount.value),
 );
 const roomSubtotal = computed(
   () => confirmation.value?.roomSubtotal ?? fallbackPrice.value.roomSubtotal,

@@ -23,7 +23,7 @@
         </div>
       </template>
     </PageBanner>
-    <RoomsListing />
+    <RoomsListing :rooms="rooms" />
     <FaqSection page="rooms" :initial-open-index="1" />
     <div class="hidden desktop:block desktop:h-[30px]" aria-hidden="true"></div>
   </div>
@@ -41,6 +41,7 @@ useSeoMetaData({
 });
 
 const route = useRoute();
+const rooms = await useRoomTypes();
 
 /** Phones: booking panels open upward but never run under the header */
 const isPhone = ref(false);

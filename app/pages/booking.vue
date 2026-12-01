@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="room">
     <BookingTopBar
       :check-in="checkIn"
       :check-out="checkOut"
@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 import type { BookingConfirmation, BookingRoomRequests, BookingSearchQuery } from "~/types/booking";
-import { useRoomsCatalog, parseBookingRouteQuery } from "#imports";
+import { parseBookingRouteQuery } from "#imports";
 
 // Checkout: never worth indexing, and query-param room variants would
 // otherwise read as thin duplicate content
@@ -69,11 +69,11 @@ useSeoMetaData({
 });
 
 const route = useRoute();
-const rooms = useRoomsCatalog();
-const room = computed(
-  () =>
-    rooms.find((candidate) => candidate.id === route.query.room) ?? rooms[0]!,
-);
+const room = await useRoomType(String(route.query.room ?? ""));
+// Never check out a different room than the one asked for
+if (!room.value) {
+  await navigateTo("/rooms", { replace: true });
+}
 
 const bookingDraft = useState<BookingSearchQuery | null>(
   "booking-search-draft",
@@ -100,7 +100,7 @@ const nights = computed(() =>
   Math.max(1, nightsBetween(checkIn.value, checkOut.value)),
 );
 const price = computed(() =>
-  calculateBookingPrice(room.value.nightlyRateUsd, nights.value, roomsCount.value),
+  calculateBookingPrice(room.value?.nightlyRateUsd ?? 0, nights.value, roomsCount.value),
 );
 const requestedExtras = ref<string[]>([]);
 
@@ -112,6 +112,8 @@ const confirmation = useState<BookingConfirmation | null>(
 const paymentMethod = ref<'pay_now' | 'pay_at_property'>('pay_now');
 
 function handleSubmit(event: Event) {
+  if (!room.value) return;
+
   // Payment gateway + PMS integration land here. Until then, a valid native
   // submit (the browser only fires this once every `required` field passes)
   // hands the details straight to the confirmation page.

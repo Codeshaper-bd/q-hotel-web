@@ -200,7 +200,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Room } from "~/types/room";
+import type { Room } from "#shared/types/room";
 
 const props = defineProps<{
   room: Room;

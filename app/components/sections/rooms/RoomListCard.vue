@@ -68,7 +68,7 @@
         <ul
           class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-base leading-6 lg:mt-9 lg:block lg:space-y-3.5"
         >
-          <li class="flex items-center gap-1.5">
+          <li v-if="room.areaSqFt" class="flex items-center gap-1.5">
             <svg
               class="size-4 shrink-0"
               viewBox="0 0 20 20"
@@ -109,7 +109,7 @@
             {{ room.maxOccupancy }}
             {{ room.maxOccupancy === 1 ? "Person" : "Persons" }}
           </li>
-          <li class="flex items-center gap-1.5">
+          <li v-if="room.bedType" class="flex items-center gap-1.5">
             <svg
               class="size-4 shrink-0"
               viewBox="0 0 20 20"
@@ -166,12 +166,12 @@
       </div>
     </div>
 
-    <RoomDetailsDialog v-model:open="isDetailsOpen" />
+    <RoomDetailsDialog v-model:open="isDetailsOpen" :room="room" />
   </article>
 </template>
 
 <script setup lang="ts">
-import type { Room } from "~/types/room";
+import type { Room } from "#shared/types/room";
 
 const props = defineProps<{
   room: Room;

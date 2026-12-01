@@ -2,7 +2,7 @@
   <div>
     <PaymentFailedBanner :try-again-href="tryAgainHref" />
 
-    <BaseSection container-size="xl" tone="paper" spacing="md">
+    <BaseSection v-if="room" container-size="xl" tone="paper" spacing="md">
       <div class="lg:grid lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-8">
         <PaymentFailedDetails
           :room="room"
@@ -43,7 +43,6 @@
 
 <script setup lang="ts">
 import type { BookingRoomRequests, GuestDetails, PaymentFailure } from '~/types/booking'
-import { useRoomsCatalog } from '#imports'
 
 useHead({
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],
@@ -54,7 +53,7 @@ useSeoMetaData({
   path: '/payment-failed',
 })
 
-const rooms = useRoomsCatalog()
+const rooms = await useRoomTypes()
 const failure = useState<PaymentFailure | null>('payment-failure', () => null)
 
 // Same fallback philosophy as /booking-confirmed: a direct visit (a shared
@@ -79,7 +78,7 @@ const DEFAULT_ROOM_REQUESTS: BookingRoomRequests = {
 const fallbackCheckIn = todayIsoDate()
 const fallbackReference = `QH-${fallbackCheckIn.replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`
 
-const room = computed(() => rooms.find(candidate => candidate.id === failure.value?.roomId) ?? rooms[0]!)
+const room = computed(() => rooms.value.find(candidate => candidate.id === failure.value?.roomId) ?? rooms.value[0])
 const guest = computed(() => failure.value?.guest ?? FALLBACK_GUEST)
 const attemptReference = computed(() => failure.value?.attemptReference ?? fallbackReference)
 const checkIn = computed(() => failure.value?.checkIn ?? fallbackCheckIn)
@@ -87,13 +86,13 @@ const checkOut = computed(() => failure.value?.checkOut ?? addDaysIso(fallbackCh
 const nights = computed(() => Math.max(1, nightsBetween(checkIn.value, checkOut.value)))
 const roomsCount = computed(() => failure.value?.roomsCount ?? 1)
 const guestsCount = computed(() => failure.value?.guestsCount ?? 2)
-const fallbackPrice = computed(() => calculateBookingPrice(room.value.nightlyRateUsd, nights.value, roomsCount.value))
+const fallbackPrice = computed(() => calculateBookingPrice(room.value?.nightlyRateUsd ?? 0, nights.value, roomsCount.value))
 const roomSubtotal = computed(() => failure.value?.roomSubtotal ?? fallbackPrice.value.roomSubtotal)
 const totalPrice = computed(() => failure.value?.totalPrice ?? fallbackPrice.value.totalPrice)
 const roomRequests = computed(() => failure.value?.roomRequests ?? DEFAULT_ROOM_REQUESTS)
 const failureReason = computed(() => failure.value?.failureReason ?? 'Payment was declined by your bank.')
 
-const tryAgainHref = computed(() => toBookingHref(room.value.id, failure.value && {
+const tryAgainHref = computed(() => toBookingHref(room.value?.id ?? '', failure.value && {
   checkIn: failure.value.checkIn,
   checkOut: failure.value.checkOut,
   rooms: failure.value.roomsCount,

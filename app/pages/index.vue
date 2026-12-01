@@ -1,7 +1,7 @@
 <template>
   <div>
     <HeroSection :content="heroContent" />
-    <RoomsSection />
+    <RoomsSection v-if="rooms.length" :rooms="rooms" />
     <FacilitiesSection />
     <MeetingsEventsSection />
     <DiningSection />
@@ -28,5 +28,8 @@ useSeoMetaData({
 
 useHotelSchema()
 
-const heroContent = await useHeroSection('home')
+const [heroContent, rooms] = await Promise.all([
+  useHeroSection('home'),
+  useRoomTypes()
+])
 </script>

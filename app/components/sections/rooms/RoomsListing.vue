@@ -48,15 +48,24 @@
 
       <div class="mt-10 flex flex-col gap-6 xl:mt-0">
         <RoomListCard v-for="room in rooms" :key="room.id" :room="room" />
+        <p v-if="!rooms.length" class="text-base text-ink">
+          Our rooms cannot be shown right now. Please
+          <NuxtLink to="/contact" class="text-copper underline">contact us</NuxtLink>
+          for rates and availability.
+        </p>
       </div>
     </div>
   </BaseSection>
 </template>
 
 <script setup lang="ts">
-import { useRoomsCatalog, parseBookingRouteQuery } from "#imports";
+import type { Room } from "#shared/types/room";
+import { parseBookingRouteQuery } from "#imports";
+
+defineProps<{
+  rooms: Room[];
+}>();
 
 const route = useRoute();
-const rooms = useRoomsCatalog();
 const hasQuery = computed(() => !!parseBookingRouteQuery(route.query));
 </script>

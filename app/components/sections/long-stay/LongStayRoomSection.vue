@@ -25,7 +25,7 @@
       </div>
     </FadeReveal>
 
-    <FadeReveal v-if="room && roomImage">
+    <FadeReveal>
       <article
         class="room-showcase-card relative mt-10 overflow-hidden bg-ink lg:h-[clamp(32rem,calc(100svh-var(--header-height)-9rem),48rem)]"
         @mouseenter="pauseSlider"
@@ -124,7 +124,7 @@
             <ul
               class="mt-6 space-y-3 text-sm text-paper/80 lg:mt-auto lg:pt-6"
             >
-              <li class="flex items-center gap-3">
+              <li v-if="room.areaSqFt" class="flex items-center gap-3">
                 <svg
                   class="h-5 w-5 shrink-0 text-paper"
                   viewBox="0 0 20 20"
@@ -165,7 +165,7 @@
                 {{ room.maxOccupancy }}
                 {{ room.maxOccupancy === 1 ? "Person" : "Persons" }}
               </li>
-              <li class="flex items-center gap-3">
+              <li v-if="room.bedType" class="flex items-center gap-3">
                 <svg
                   class="h-5 w-5 shrink-0 text-paper"
                   viewBox="0 0 20 20"
@@ -203,18 +203,20 @@
 
   <!-- Dialog lives outside the card: a transformed ancestor would otherwise
        become the containing block for the fixed overlay -->
-  <RoomDetailsDialog v-model:open="isDetailsOpen" />
+  <RoomDetailsDialog v-model:open="isDetailsOpen" :room="props.room" />
 </template>
 
 <script setup lang="ts">
-import { useRoomsCatalog } from "#imports";
+import type { Room } from "#shared/types/room";
+
+const props = defineProps<{
+  room: Room;
+}>();
 
 const isDetailsOpen = ref(false);
 const selectedImageIndex = ref(0);
 const { prefersReducedMotion } = useReducedMotion();
 
-const room = useRoomsCatalog().find((item) => item.id === "presidential-suite");
-const roomImage = room?.images[0];
 
 interface SlideImage {
   src: string;

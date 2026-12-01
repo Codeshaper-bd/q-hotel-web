@@ -138,7 +138,7 @@
                 <ul
                   class="mt-[54px] space-y-3 text-base leading-6 max-md:mt-4 max-md:space-y-2"
                 >
-                  <li class="flex items-center gap-2">
+                  <li v-if="room.areaSqFt" class="flex items-center gap-2">
                     <svg
                       class="size-[18px] shrink-0"
                       viewBox="0 0 20 20"
@@ -179,7 +179,7 @@
                     {{ room.maxOccupancy }}
                     {{ room.maxOccupancy === 1 ? "Person" : "Persons" }}
                   </li>
-                  <li class="flex items-center gap-2">
+                  <li v-if="room.bedType" class="flex items-center gap-2">
                     <svg
                       class="size-[18px] shrink-0"
                       viewBox="0 0 20 20"
@@ -219,7 +219,7 @@
                     type="button"
                     class="flex min-h-11 items-center gap-2 text-sm font-medium uppercase leading-5 text-white transition-colors duration-fast hover:text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne"
                     :tabindex="activeRoomId === room.id ? 0 : -1"
-                    @click="isDetailsOpen = true"
+                    @click="openDetails(room)"
                   >
                     More Details
                     <svg
@@ -244,15 +244,16 @@
 
   <!-- Dialog lives outside the pinned stack: a transformed ancestor would
        otherwise become the containing block for the fixed overlay -->
-  <RoomDetailsDialog v-model:open="isDetailsOpen" />
+  <RoomDetailsDialog v-model:open="isDetailsOpen" :room="detailsRoom" />
 </template>
 
 <script setup lang="ts">
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
-import type { Room } from "~/types/room";
-import { useRoomsCatalog } from "#imports";
+import type Lenis from "lenis";
+import type { Room } from "#shared/types/room";
 
-const { showTabs = true, spacing = 'lg' } = defineProps<{
+const { rooms, showTabs = true, spacing = 'lg' } = defineProps<{
+  rooms: Room[];
   /**
    * Show the room-type tab switcher above the stack. Defaults to true
    * (the home page's behavior). Set false to present just the
@@ -271,11 +272,10 @@ const { showTabs = true, spacing = 'lg' } = defineProps<{
  *  sync with `.rooms-track` gap below */
 const ROOM_SLIDE_GAP_PX = 16;
 
-const rooms = useRoomsCatalog();
-
 const activeRoomId = ref(rooms[0]?.id ?? "");
 const activeImageIndexes = reactive<Record<string, number>>({});
 const isDetailsOpen = ref(false);
+const detailsRoom = ref<Room>();
 const sectionRef = ref<HTMLElement | null>(null);
 const stackRef = ref<HTMLElement | null>(null);
 const trackRef = ref<HTMLElement | null>(null);
@@ -286,6 +286,7 @@ const nuxtApp = useNuxtApp();
 const ScrollTrigger = nuxtApp.$ScrollTrigger as
   | typeof ScrollTriggerType
   | undefined;
+const lenis = nuxtApp.$lenis as Lenis | undefined;
 
 let roomStackTrigger: ScrollTriggerType | undefined;
 let imageSliderInterval: ReturnType<typeof setInterval> | undefined;
@@ -299,6 +300,11 @@ function selectedImage(room: Room) {
     room.images[selectedImageIndex(room.id)] ??
     (room.images[0] as Room["images"][number])
   );
+}
+
+function openDetails(room: Room) {
+  detailsRoom.value = room;
+  isDetailsOpen.value = true;
 }
 
 function selectRoom(roomId: string) {
@@ -360,9 +366,20 @@ function scrollToRoom(roomId: string) {
   }
 
   const progress = rooms.length > 1 ? roomIndex / (rooms.length - 1) : 0;
-  const targetY =
+  // The last room sits on the pin's end: stop a pixel short so it stays pinned
+  const targetY = Math.min(
     roomStackTrigger.start +
-    (roomStackTrigger.end - roomStackTrigger.start) * progress;
+      (roomStackTrigger.end - roomStackTrigger.start) * progress,
+    roomStackTrigger.end - 1,
+  );
+
+  // Lenis owns smooth scrolling: a native scrollTo would be overridden by any
+  // wheel momentum still in flight and leave the page somewhere else
+  if (lenis) {
+    lenis.scrollTo(targetY);
+    return;
+  }
+
   window.scrollTo({
     top: targetY,
     behavior: "smooth",

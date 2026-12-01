@@ -144,7 +144,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Room } from "~/types/room";
+import type { Room } from "#shared/types/room";
 
 const props = defineProps<{
   room: Room;
@@ -172,6 +172,6 @@ const stayDetails = computed(() => [
     label: "Reservation",
     value: `${props.roomsCount} ${props.roomsCount === 1 ? "Room" : "Rooms"}, ${props.guestsCount} ${props.guestsCount === 1 ? "Guest" : "Guests"}`,
   },
-  { label: "Bed Type", value: props.room.bedType },
+  { label: "Bed Type", value: props.room.bedType ?? "—" },
 ]);
 </script>

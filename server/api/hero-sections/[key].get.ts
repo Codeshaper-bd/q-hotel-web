@@ -2,15 +2,14 @@ import type { HeroImage, HeroSectionContent, HeroSectionResponse } from '#shared
 
 const HERO_KEY_PATTERN = /^[a-z0-9-]+$/
 
-function toText(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value.trim() : null
-}
-
 function toHeroImage(value: unknown): HeroImage | null {
-  if (!isRecord(value) || typeof value.url !== 'string' || !/^https?:\/\//.test(value.url)) return null
+  if (!isRecord(value)) return null
+
+  const url = toHttpUrl(value.url)
+  if (!url) return null
 
   return {
-    url: value.url,
+    url,
     width: typeof value.width === 'number' ? value.width : null,
     height: typeof value.height === 'number' ? value.height : null
   }
