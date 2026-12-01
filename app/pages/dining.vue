@@ -13,7 +13,7 @@
     >
     </PageBanner>
     <DiningVenues :restaurants="restaurants" />
-    <FaqSection page="dining" />
+    <FaqSection :faqs="faqs" />
   </div>
 </template>
 
@@ -24,5 +24,8 @@ useSeoMetaData({
   path: '/dining',
 })
 
-const restaurants = await useRestaurants()
+const [restaurants, faqs] = await Promise.all([
+  useRestaurants(),
+  useFaqGroup('dining')
+])
 </script>

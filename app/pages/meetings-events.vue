@@ -13,7 +13,7 @@
     >
     </PageBanner>
     <VenueShowcaseSection :halls="halls" />
-    <FaqSection page="meetings" is-tight-top />
+    <FaqSection :faqs="faqs" is-tight-top />
     <div class="hidden desktop:block desktop:h-[50px]" aria-hidden="true" />
   </div>
 </template>
@@ -32,5 +32,8 @@ useSeoMetaData({
   path: '/meetings-events',
 })
 
-const halls = await useEventHalls()
+const [halls, faqs] = await Promise.all([
+  useEventHalls(),
+  useFaqGroup('meetings-events')
+])
 </script>

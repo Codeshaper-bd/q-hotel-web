@@ -32,7 +32,7 @@
       </BaseArrowCta>
     </FadeReveal>
 
-    <FaqSection />
+    <FaqSection :faqs="faqs" is-home />
     <div class="hidden desktop:block desktop:h-[110px]" aria-hidden="true"></div>
   </div>
 </template>
@@ -46,10 +46,11 @@ useSeoMetaData({
 
 useHotelSchema()
 
-const [heroContent, rooms, halls, restaurants] = await Promise.all([
+const [heroContent, rooms, halls, restaurants, faqs] = await Promise.all([
   useHeroSection('home'),
   useRoomTypes(),
   useEventHalls(),
-  useRestaurants()
+  useRestaurants(),
+  useFaqGroup('overview')
 ])
 </script>

@@ -24,7 +24,7 @@
       </template>
     </PageBanner>
     <RoomsListing :rooms="rooms" />
-    <FaqSection page="rooms" :initial-open-index="1" />
+    <FaqSection :faqs="faqs" :initial-open-index="1" />
     <div class="hidden desktop:block desktop:h-[30px]" aria-hidden="true"></div>
   </div>
 </template>
@@ -41,7 +41,10 @@ useSeoMetaData({
 });
 
 const route = useRoute();
-const rooms = await useRoomTypes();
+const [rooms, faqs] = await Promise.all([
+  useRoomTypes(),
+  useFaqGroup("rooms-suites"),
+]);
 
 /** Phones: booking panels open upward but never run under the header */
 const isPhone = ref(false);
