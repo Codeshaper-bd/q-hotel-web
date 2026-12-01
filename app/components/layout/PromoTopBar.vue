@@ -39,9 +39,8 @@
 </template>
 
 <script setup lang="ts">
-const message = "Bookings over 10 nights and more will be applicable for …% discount";
-
 withDefaults(defineProps<{
+  message: string;
   /** True once the header is solid: the bar turns a deeper black than the
    *  header panel, with white copy */
   solid?: boolean;

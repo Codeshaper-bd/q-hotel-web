@@ -1,6 +1,6 @@
 <template>
   <div>
-    <HeroSection />
+    <HeroSection :content="heroContent" />
     <RoomsSection />
     <FacilitiesSection />
     <MeetingsEventsSection />
@@ -27,4 +27,6 @@ useSeoMetaData({
 })
 
 useHotelSchema()
+
+const heroContent = await useHeroSection('home')
 </script>

@@ -13,14 +13,14 @@
              holds the image at up to 1.12x scale, so a smaller/softer source
              would visibly upscale and lose sharpness. -->
         <BaseImage
-          src="/images/hero/q-hotel-hero-v3.jpg"
+          :src="photo.src"
           alt=""
-          :width="3346"
-          :height="1880"
+          :width="photo.width"
+          :height="photo.height"
           :quality="90"
           sizes="xs:220vw sm:220vw md:100vw lg:100vw xl:100vw xxl:100vw"
           priority
-          class="hero-photo h-full w-full md:object-[center_68%] xl:-translate-y-[6%] xl:object-[center_20%]"
+          :class="photo.class"
         />
 
         <!-- Phone / tablet follow the Figma frames (clear sky, then a 0.7 black
@@ -41,16 +41,15 @@
               ref="headlineRef"
               class="font-display text-[clamp(14px,4.4vw,21px)] font-normal uppercase leading-tight md:max-w-[560px] md:text-[28px] md:leading-7 xl:max-w-[620px] xl:text-[32px] xl:leading-8 mx-auto xl:mx-0"
             >
-              A new hospitality destination where glamour meets tranquility
+              {{ title }}
             </h1>
           </div>
           <p
+            v-if="subtitle"
             ref="leadRef"
             class="mt-2 mx-auto [@media(max-height:600px)]:hidden max-w-[398px] text-sm font-light leading-5 md:max-w-[643px] md:text-base md:font-normal md:leading-6 xl:mx-0 xl:max-w-[735px] xl:text-lg xl:leading-[26px]"
           >
-            A refined stay for today’s business traveler, combining effortless
-            convenience, exceptional comfort, and thoughtful services for work
-            and relaxation
+            {{ subtitle }}
           </p>
         </div>
 
@@ -71,8 +70,42 @@
 </template>
 
 <script setup lang="ts">
+import type { HeroSectionContent } from "#shared/types/hero";
 import type { BookingSearchQuery } from "~/types/booking";
 import { toBookingRouteQuery } from "#imports";
+
+const props = defineProps<{
+  /** Admin-managed copy and photograph; null shows the built-in hero */
+  content: HeroSectionContent | null;
+}>();
+
+const FALLBACK_TITLE =
+  "A new hospitality destination where glamour meets tranquility";
+const FALLBACK_SUBTITLE =
+  "A refined stay for today’s business traveler, combining effortless convenience, exceptional comfort, and thoughtful services for work and relaxation";
+/** The crop classes are tuned to where the building sits in this photograph */
+const FALLBACK_PHOTO = {
+  src: "/images/hero/q-hotel-hero-v3.jpg",
+  width: 3346,
+  height: 1880,
+  class:
+    "hero-photo h-full w-full md:object-[center_68%] xl:-translate-y-[6%] xl:object-[center_20%]",
+};
+
+const title = computed(() => props.content?.title ?? FALLBACK_TITLE);
+const subtitle = computed(() =>
+  props.content ? props.content.subtitle : FALLBACK_SUBTITLE,
+);
+const photo = computed(() => {
+  const image = props.content?.image;
+  if (!image) return FALLBACK_PHOTO;
+  return {
+    src: image.url,
+    width: image.width ?? 1920,
+    height: image.height ?? 1080,
+    class: "h-full w-full",
+  };
+});
 
 const sectionRef = ref<HTMLElement | null>(null);
 const bgRef = ref<HTMLElement | null>(null);
@@ -108,7 +141,6 @@ onMounted(() => {
     !sectionRef.value ||
     !bgRef.value ||
     !headlineRef.value ||
-    !leadRef.value ||
     !consoleRef.value ||
     !gsap ||
     prefersReducedMotion.value
@@ -120,14 +152,16 @@ onMounted(() => {
   // lets each word rise through its own mask. Skipped under reduced motion.
   const sectionElement = sectionRef.value;
   const headlineWords = splitIntoWords(headlineRef.value, true);
-  const leadWords = splitIntoWords(leadRef.value, false);
+  const leadWords = leadRef.value
+    ? splitIntoWords(leadRef.value, false)
+    : [];
 
   // Park every layer in its starting pose right away (the preloader still
   // covers the page), so nothing flashes before the entrance plays.
   gsap.set(bgRef.value, { scale: 1.12 });
   gsap.set(consoleRef.value, { autoAlpha: 0, y: 32 });
   gsap.set(headlineWords, { yPercent: 110, autoAlpha: 0 });
-  gsap.set(leadWords, { autoAlpha: 0, y: 14 });
+  if (leadWords.length) gsap.set(leadWords, { autoAlpha: 0, y: 14 });
 
   // A quiet, cinematic arrival — not a scroll journey: the hero is fully
   // usable the instant it paints, and this just softens the first frames.
@@ -168,6 +202,8 @@ onMounted(() => {
       },
       0,
     );
+    // The subtitle is optional, so there may be no lead words
+    if (!leadWords.length) return;
     // Lead words drift up in a quiet ripple
     wordsTimeline.fromTo(
       leadWords,
