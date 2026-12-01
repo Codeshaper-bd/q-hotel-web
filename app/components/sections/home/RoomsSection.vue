@@ -271,6 +271,13 @@ const { rooms, showTabs = true, spacing = 'lg' } = defineProps<{
 /** Space between neighbouring room slides on the pinned desktop track; keep in
  *  sync with `.rooms-track` gap below */
 const ROOM_SLIDE_GAP_PX = 16;
+/** Scroll distance for one slide change, in viewport heights: long enough that
+ *  it takes about two scrolls */
+const ROOM_SCROLL_PER_SLIDE = 1.6;
+/** Seconds the slides take to catch up with the scroll position */
+const ROOM_SCRUB_SECONDS = 2;
+/** Seconds a tab click takes to travel to its room */
+const ROOM_TAB_SCROLL_SECONDS = 2;
 
 const activeRoomId = ref(rooms[0]?.id ?? "");
 const activeImageIndexes = reactive<Record<string, number>>({});
@@ -376,7 +383,7 @@ function scrollToRoom(roomId: string) {
   // Lenis owns smooth scrolling: a native scrollTo would be overridden by any
   // wheel momentum still in flight and leave the page somewhere else
   if (lenis) {
-    lenis.scrollTo(targetY);
+    lenis.scrollTo(targetY, { duration: ROOM_TAB_SCROLL_SECONDS });
     return;
   }
 
@@ -524,15 +531,21 @@ onMounted(async () => {
           trigger: sectionElement,
           start: () =>
             `top ${getComputedStyle(sectionElement).scrollMarginTop}`,
-          end: () => `+=${cards.length * window.innerHeight * 0.72}`,
+          end: () =>
+            `+=${slideCount * window.innerHeight * ROOM_SCROLL_PER_SLIDE}`,
           pin: true,
-          scrub: 1,
+          scrub: ROOM_SCRUB_SECONDS,
           // Always settle on a full card so a slide never rests half-cut,
           // with a slow, symmetric ease so the settle glides instead of
-          // snapping
+          // snapping. The nearest card wins (not the scroll direction or its
+          // speed), so a single short scroll only peeks at the next slide; the
+          // delay leaves time for a second scroll to carry it over
           snap: {
             snapTo: 1 / slideCount,
-            duration: { min: 0.45, max: 0.9 },
+            directional: false,
+            inertia: false,
+            delay: 0.7,
+            duration: { min: 1, max: 1.8 },
             ease: "power1.inOut",
           },
           anticipatePin: 1,

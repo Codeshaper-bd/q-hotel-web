@@ -6,8 +6,9 @@
 
     Two-panel editorial layout: a warm ivory information panel (eyebrow, serif
     heading, phone callout, restaurant photograph) beside the white reservation
-    form. On desktop the panel is capped in height and the form column scrolls
-    internally; on mobile the whole panel scrolls as one column.
+    form. From lg the fields share rows so a booking fits without scrolling;
+    only very short windows scroll the form column. On smaller screens the
+    whole panel scrolls as one column.
   -->
   <BaseModal
     v-model="open"
@@ -17,14 +18,14 @@
   >
     <div
       data-lenis-prevent-wheel
-      class="grid max-h-[92dvh] w-full overflow-y-auto bg-white lg:h-[min(826px,92dvh)] lg:grid-cols-[460px_1fr] lg:overflow-hidden"
+      class="grid max-h-[90dvh] w-full overflow-y-auto bg-white lg:max-h-[94dvh] lg:min-h-[min(640px,94dvh)] lg:grid-cols-[300px_1fr] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden xl:grid-cols-[420px_1fr]"
     >
         <!-- ========================= -->
         <!-- LEFT INFORMATION PANEL -->
         <!-- ========================= -->
         <aside class="relative flex flex-col overflow-hidden bg-[#F7F0E1]">
           <div
-            class="relative z-10 px-6 pb-6 pt-8 sm:px-8 sm:pt-10 lg:px-9 lg:pb-7"
+            class="relative z-10 px-6 pb-6 pt-8 sm:px-8 sm:pt-10 lg:px-7 lg:pb-5 lg:pt-8 xl:px-9"
           >
             <div class="mb-6">
               <p
@@ -50,8 +51,9 @@
             </p>
 
             <a
-              :href="`tel:${phoneNumber}`"
-              class="group mt-6 flex items-center gap-4 border border-[#C9752D] px-4 py-4 transition-colors duration-200 hover:bg-[#C87532]/5"
+              v-if="phoneNumber"
+              :href="`tel:${phoneNumber.replace(/[^+\d]/g, '')}`"
+              class="group mt-6 flex items-center gap-3 border border-[#C9752D] px-3 py-4 xl:gap-4 xl:px-4 transition-colors duration-200 hover:bg-[#C87532]/5"
             >
               <span
                 class="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#C9752D] text-[#8F623A] sm:size-9"
@@ -102,7 +104,7 @@
                   class="mt-1 block text-[13px] text-[#0F0F10] sm:text-base"
                 >
                   Call us at
-                  <strong class="text-[#A75B27]">
+                  <strong class="whitespace-nowrap text-[#A75B27]">
                     {{ phoneNumber }}
                   </strong>
                 </span>
@@ -114,7 +116,7 @@
             class="relative mt-auto hidden h-[320px] overflow-hidden lg:block lg:h-auto lg:flex-1"
           >
             <BaseImage
-              :src="restaurantImage"
+              :src="details?.images[0]?.src ?? ''"
               :alt="`${restaurantName} interior`"
               :width="1200"
               :height="800"
@@ -133,16 +135,16 @@
         <!-- RIGHT RESERVATION FORM -->
         <!-- ========================= -->
         <section
-          class="flex flex-col bg-white px-6 py-8 sm:px-9 sm:py-10 lg:overflow-y-auto lg:px-12 lg:pb-6 lg:pt-12"
+          class="form-column flex flex-col bg-white px-5 py-6 sm:px-7 sm:py-7 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:pb-6 lg:pt-16"
         >
           <form
             ref="formRef"
-            class="flex flex-1 flex-col"
+            class="flex flex-col"
             :aria-busy="submitting"
             @submit.prevent="submitForm"
           >
-            <div class="flex flex-1 flex-col gap-3.5 lg:justify-between">
-              <div class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-3.5">
+              <div class="grid grid-cols-2 gap-3 lg:grid-cols-[1.35fr_1fr_1fr_0.7fr]">
                 <div>
                   <label for="reservation-date" class="form-label">
                     Date
@@ -151,63 +153,71 @@
                   <BaseDatePicker
                     id="reservation-date"
                     v-model="form.date"
+                    :max="latestDate"
                     placeholder="Select date"
+                    class="compact-picker"
                   />
+                  <p v-if="fieldErrors.date" role="alert" class="form-error">{{ fieldErrors.date }}</p>
+                </div>
+
+                <div class="lg:order-1">
+                  <label for="reservation-guests" class="form-label">
+                    Guests
+                  </label>
+
+                  <input
+                    id="reservation-guests"
+                    v-model.number="form.guests"
+                    name="guests"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="100"
+                    step="1"
+                    required
+                    class="form-input"
+                  />
+                  <p v-if="fieldErrors.guests" role="alert" class="form-error">{{ fieldErrors.guests }}</p>
                 </div>
 
                 <div>
-                  <label for="reservation-time" class="form-label">
-                    Time
+                  <label for="reservation-start" class="form-label">
+                    Start Time
                   </label>
 
                   <BaseTimePicker
-                    id="reservation-time"
-                    v-model="form.time"
+                    id="reservation-start"
+                    v-model="form.startTime"
+                    :start="startRange.first"
+                    :end="startRange.last"
                     placeholder="Select time"
+                    class="compact-picker"
                   />
+                  <p v-if="fieldErrors.startTime" role="alert" class="form-error">{{ fieldErrors.startTime }}</p>
+                </div>
+
+                <div>
+                  <label for="reservation-end" class="form-label">
+                    End Time
+                  </label>
+
+                  <BaseTimePicker
+                    id="reservation-end"
+                    v-model="form.endTime"
+                    :start="endRange.first"
+                    :end="endRange.last"
+                    placeholder="Select time"
+                    class="compact-picker"
+                  />
+                  <p v-if="fieldErrors.endTime" role="alert" class="form-error">{{ fieldErrors.endTime }}</p>
                 </div>
               </div>
 
-              <p v-if="validationError" role="alert" class="form-error">
-                {{ validationError }}
+              <p v-if="details?.openingHours" class="text-sm text-[#505155]">
+                Open {{ details.openingHours }}. A table can be held for 30 minutes to 4 hours.
               </p>
 
-              <div>
-                <label for="reservation-guests" class="form-label">
-                  Number of Guests
-                </label>
-
-                <div class="relative">
-                  <select
-                    id="reservation-guests"
-                    v-model="form.guests"
-                    name="guests"
-                    required
-                    class="form-input appearance-none pr-12"
-                  >
-                    <option
-                      v-for="guest in 12"
-                      :key="guest"
-                      :value="String(guest)"
-                    >
-                      {{ guest }} {{ guest === 1 ? "Guest" : "Guests" }}
-                    </option>
-                  </select>
-
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-[#777]"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="m6 8 4 4 4-4" />
-                  </svg>
-                </div>
-              </div>
-
-              <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                   <label for="reservation-name" class="form-label">
                     Name
@@ -219,10 +229,12 @@
                     name="name"
                     type="text"
                     required
+                    maxlength="150"
                     autocomplete="name"
                     placeholder="Your name"
                     class="form-input"
                   />
+                  <p v-if="fieldErrors.name" role="alert" class="form-error">{{ fieldErrors.name }}</p>
                 </div>
 
                 <div>
@@ -236,28 +248,32 @@
                     name="phone"
                     type="tel"
                     required
+                    maxlength="40"
                     autocomplete="tel"
                     placeholder="+880 1XXXXXXXXX"
                     class="form-input"
                   />
+                  <p v-if="fieldErrors.phone" role="alert" class="form-error">{{ fieldErrors.phone }}</p>
                 </div>
-              </div>
 
-              <div>
-                <label for="reservation-email" class="form-label">
-                  Email Address
-                </label>
+                <div class="sm:col-span-2 lg:col-span-1">
+                  <label for="reservation-email" class="form-label">
+                    Email Address
+                  </label>
 
-                <input
-                  id="reservation-email"
-                  v-model.trim="form.email"
-                  name="email"
-                  type="email"
-                  required
-                  autocomplete="email"
-                  placeholder="Someone@gmail.com"
-                  class="form-input"
-                />
+                  <input
+                    id="reservation-email"
+                    v-model.trim="form.email"
+                    name="email"
+                    type="email"
+                    required
+                    maxlength="190"
+                    autocomplete="email"
+                    placeholder="Someone@gmail.com"
+                    class="form-input"
+                  />
+                  <p v-if="fieldErrors.email" role="alert" class="form-error">{{ fieldErrors.email }}</p>
+                </div>
               </div>
 
               <div>
@@ -267,12 +283,14 @@
 
                 <textarea
                   id="reservation-request"
-                  v-model.trim="form.specialRequest"
-                  name="specialRequest"
-                  rows="4"
+                  v-model.trim="form.note"
+                  name="note"
+                  rows="2"
+                  maxlength="1000"
                   placeholder="Add special request"
-                  class="form-input min-h-[88px] resize-none py-3"
+                  class="form-input !h-[72px] resize-none py-2.5"
                 />
+                <p v-if="fieldErrors.note" role="alert" class="form-error">{{ fieldErrors.note }}</p>
               </div>
 
               <div class="flex items-start gap-2">
@@ -304,15 +322,20 @@
                   />
                 </svg>
 
-                <p class="text-base text-[#505155]">
+                <p class="text-sm leading-5 text-[#505155]">
                   <span class="font-medium text-black">Please note:</span>
                   Your reservation is not confirmed until you receive a
-                  confirmation email or phone call from our team.
+                  confirmation email or phone call from our team. Your details
+                  are used only for this request.
                 </p>
               </div>
+
+              <p v-if="validationError || errorMessage" role="alert" class="form-error">
+                {{ validationError || errorMessage }}
+              </p>
             </div>
 
-            <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:mt-0 lg:pt-3">
+            <div class="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
               <BaseArrowCta
                 variant="gold"
                 label-class="flex-1 justify-center"
@@ -340,29 +363,37 @@
 </template>
 
 <script setup lang="ts">
-import type { RestaurantReservationData } from "~/types/dining";
+import type { FieldErrors } from "#shared/types/form";
+import type {
+  Restaurant,
+  RestaurantResponse,
+  TableReservationRequest,
+} from "#shared/types/restaurant";
 
 const props = withDefaults(
   defineProps<{
     /** v-model: `true` opens the modal */
     modelValue: boolean;
-    restaurantName?: string;
-    restaurantImage?: string;
-    phoneNumber?: string;
+    restaurant?: Restaurant;
     /** Parent-driven busy state: disables both actions while a booking is sent */
     submitting?: boolean;
+    errorMessage?: string;
+    fieldErrors?: FieldErrors;
+    /** Changes after each accepted reservation, which clears the form */
+    submissionCount?: number;
   }>(),
   {
-    restaurantName: "Restaurant 2",
-    restaurantImage: "/images/dining/dining-02-main.png",
-    phoneNumber: "+88-01713377700",
+    restaurant: undefined,
     submitting: false,
+    errorMessage: "",
+    fieldErrors: () => ({}),
+    submissionCount: 0,
   },
 );
 
 const emit = defineEmits<{
   "update:modelValue": [value: boolean];
-  submit: [data: RestaurantReservationData];
+  submit: [request: TableReservationRequest];
   close: [];
 }>();
 
@@ -373,15 +404,101 @@ const open = computed({
   set: (value: boolean) => emit("update:modelValue", value),
 });
 
-const form = reactive<RestaurantReservationData>({
-  date: "",
-  time: "",
-  guests: "2",
-  name: "",
-  phone: "",
-  email: "",
-  specialRequest: "",
+/** The restaurant, refreshed on each opening so its hours are current */
+const details = useLatestDetails(
+  () => props.restaurant,
+  () => props.modelValue,
+  async (restaurant) => {
+    const response = await $fetch<RestaurantResponse>(
+      `/api/restaurants/${encodeURIComponent(restaurant.slug)}`,
+    );
+    return response.restaurant;
+  },
+);
+
+const restaurantName = computed(() => details.value?.name ?? "");
+const settings = useSiteSettings();
+const phoneNumber = computed(
+  () => details.value?.phone ?? settings.value?.contact.phonePrimary ?? null,
+);
+
+/** The backend's limits on a reservation */
+const SLOT_MINUTES = 30;
+const MIN_STAY_MINUTES = 30;
+const MAX_STAY_MINUTES = 240;
+const MAX_DAYS_AHEAD = 90;
+/** Offered when no usable hours are set, e.g. closing after midnight */
+const DEFAULT_HOURS = { opens: 6 * 60, closes: 23 * 60 + 30 };
+
+const latestDate = addDaysIso(todayIsoDate(), MAX_DAYS_AHEAD);
+
+function toMinutes(time: string): number {
+  const [hours, minutes] = time.split(":");
+  return Number(hours) * 60 + Number(minutes);
+}
+
+function toTime(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60);
+  return `${String(hours).padStart(2, "0")}:${String(totalMinutes % 60).padStart(2, "0")}`;
+}
+
+const hours = computed(() => {
+  const { openingTime, closingTime } = details.value ?? {};
+  if (!openingTime || !closingTime) return DEFAULT_HOURS;
+
+  // Rounded up to the next slot, so no offered time is before opening
+  const opens = Math.ceil(toMinutes(openingTime) / SLOT_MINUTES) * SLOT_MINUTES;
+  const closes = toMinutes(closingTime);
+  return closes - opens >= MIN_STAY_MINUTES ? { opens, closes } : DEFAULT_HOURS;
 });
+
+const form = reactive(createForm());
+
+function createForm() {
+  return {
+    date: "",
+    startTime: "",
+    endTime: "",
+    guests: 2,
+    name: "",
+    phone: "",
+    email: "",
+    note: "",
+  };
+}
+
+const startRange = computed(() => ({
+  first: toTime(hours.value.opens),
+  last: toTime(hours.value.closes - MIN_STAY_MINUTES),
+}));
+
+const endRange = computed(() => {
+  const start = form.startTime ? toMinutes(form.startTime) : hours.value.opens;
+  return {
+    first: toTime(start + MIN_STAY_MINUTES),
+    last: toTime(
+      form.startTime
+        ? Math.min(hours.value.closes, start + MAX_STAY_MINUTES)
+        : hours.value.closes,
+    ),
+  };
+});
+
+/** Drops chosen times the current hours or start time no longer allow */
+watch([startRange, endRange], () => {
+  const { first, last } = startRange.value;
+  if (form.startTime && (form.startTime < first || form.startTime > last)) {
+    form.startTime = "";
+  }
+  if (form.endTime && (form.endTime < endRange.value.first || form.endTime > endRange.value.last)) {
+    form.endTime = "";
+  }
+});
+
+watch(
+  () => props.submissionCount,
+  () => Object.assign(form, createForm()),
+);
 
 const formRef = ref<HTMLFormElement | null>(null);
 
@@ -389,34 +506,33 @@ const formRef = ref<HTMLFormElement | null>(null);
  *  applies; the missing-field message is surfaced inline instead */
 const validationError = ref("");
 
+watch(open, (isOpen) => {
+  if (isOpen) validationError.value = "";
+});
+
+function findTimeProblem(): string {
+  if (!form.date) return "Please choose a date for your reservation.";
+  if (!form.startTime) return "Please choose a start time.";
+  if (!form.endTime) return "Please choose an end time.";
+  return "";
+}
+
 /** BaseArrowCta renders a plain button, so native validation is triggered
  *  through requestSubmit instead of a type="submit" click */
 function handleBookClick() {
-  if (!form.date || !form.time) {
-    validationError.value = !form.date
-      ? "Please choose a date for your reservation."
-      : "Please choose a time for your reservation.";
-    return;
+  validationError.value = findTimeProblem();
+  if (!validationError.value) {
+    formRef.value?.requestSubmit();
   }
-  validationError.value = "";
-  formRef.value?.requestSubmit();
 }
 
 function submitForm() {
-  emit("submit", { ...form });
+  // Enter in a text field submits without the button's check
+  validationError.value = findTimeProblem();
+  if (props.submitting || validationError.value || !details.value) return;
+
+  emit("submit", { restaurantId: details.value.id, ...form });
 }
 </script>
 
-<style scoped>
-.form-label {
-  @apply mb-2 block text-sm font-normal uppercase tracking-[0.025em] text-[#373737];
-}
-
-.form-error {
-  @apply mt-2 text-sm font-medium text-[#B3261E];
-}
-
-.form-input {
-  @apply h-[52px] w-full border border-[#C9C9C9] bg-white px-3.5 text-base text-[#272727] transition duration-200 placeholder:text-base placeholder:text-[#373737] hover:border-[#A9A9A9] focus:border-[#C87532] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C87532];
-}
-</style>
+<style scoped src="~/assets/css/reservation-form.css"></style>

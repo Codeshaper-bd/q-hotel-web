@@ -4,8 +4,8 @@
     showModal() gives a real focus trap, an inert background, and Esc-to-close
     for free. A photo slider runs on top (arrows, dots, and a crossfade
     between slides), followed by a grid of amenity categories grouped the way
-    the Figma "Room Details Pop-up" groups them. Without a room (the meeting
-    venues have no data yet) it shows placeholder content.
+    the Figma "Room Details Pop-up" groups them. Without a room it shows
+    placeholder content.
   -->
   <dialog
     ref="dialogRef"
@@ -21,7 +21,7 @@
         class="flex items-center justify-between gap-6 px-6 pt-6 sm:px-8 sm:pt-8"
       >
         <p :id="titleId" class="text-2xl leading-9 text-ink">
-          {{ room?.name ?? "2 Double Beds, Guest Room" }}
+          {{ details?.name ?? "2 Double Beds, Guest Room" }}
         </p>
         <button
           ref="closeButtonRef"
@@ -135,7 +135,7 @@
         >
           <div
             :class="
-              row.length === 1 && !room
+              row.length === 1 && !details
                 ? 'grid grid-cols-1'
                 : 'grid grid-cols-1 gap-8 sm:grid-cols-3'
             "
@@ -154,7 +154,7 @@
                 <svg
                   v-else-if="category.icon"
                   class="h-4 w-4 shrink-0 text-ink"
-                  :viewBox="category.icon.viewBox"
+                  :viewBox.attr="category.icon.viewBox"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="1.4"
@@ -232,7 +232,7 @@
 
 <script setup lang="ts">
 import type Lenis from "lenis";
-import type { Room, RoomImage } from "#shared/types/room";
+import type { Room, RoomImage, RoomTypeResponse } from "#shared/types/room";
 
 const props = defineProps<{
   /** Controls the popup (v-model:open) */
@@ -265,7 +265,19 @@ const PLACEHOLDER_SLIDES: RoomImage[] = [
     alt: "Deluxe Double Room with a king bed and cove-lit headboard",
   },
 ];
-const slides = computed(() => props.room?.images ?? PLACEHOLDER_SLIDES);
+/** The given room, refreshed from the API each time the popup opens */
+const details = useLatestDetails(
+  () => props.room,
+  () => props.open,
+  async (room) => {
+    const response = await $fetch<RoomTypeResponse>(
+      `/api/room-types/${encodeURIComponent(room.id)}`,
+    );
+    return response.room;
+  },
+);
+
+const slides = computed(() => details.value?.images ?? PLACEHOLDER_SLIDES);
 const selectedSlideIndex = ref(0);
 const selectedSlide = computed(
   () => slides.value[selectedSlideIndex.value] ?? slides.value[0]!,
@@ -575,7 +587,7 @@ const PLACEHOLDER_ROWS: AmenityCategory[][] = [
 const CATEGORIES_PER_ROW = 3;
 
 const amenityRows = computed<AmenityCategory[][]>(() => {
-  const room = props.room;
+  const room = details.value;
   if (!room) return PLACEHOLDER_ROWS;
 
   const overview: AmenityCategory[] = room.overview

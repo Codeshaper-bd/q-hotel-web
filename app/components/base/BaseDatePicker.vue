@@ -112,10 +112,13 @@ const props = withDefaults(
     placeholder?: string
     /** Minimum selectable date (ISO); defaults to today */
     min?: string
+    /** Maximum selectable date (ISO); unbounded by default */
+    max?: string
   }>(),
   {
     placeholder: "Select date",
     min: "",
+    max: "",
   },
 )
 
@@ -142,7 +145,7 @@ const months = computed(() => {
   const cells: Array<CalendarCell | null> = Array.from({ length: first.getDay() }, () => null)
   for (let day = 1; day <= daysInMonth; day++) {
     const iso = toIsoDate(new Date(first.getFullYear(), first.getMonth(), day))
-    cells.push({ iso, day, disabled: iso < minIso.value })
+    cells.push({ iso, day, disabled: iso < minIso.value || (props.max !== "" && iso > props.max) })
   }
 
   return {

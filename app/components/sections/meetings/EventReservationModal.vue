@@ -6,8 +6,9 @@
 
     Two-panel editorial layout: a warm ivory information panel (eyebrow, serif
     heading, phone callout, venue photograph) beside the white reservation
-    form. On desktop the panel is capped in height and the form column scrolls
-    internally; on mobile the whole panel scrolls as one column.
+    form. From lg the fields share rows so a booking fits without scrolling;
+    only extra dates or very short windows scroll the form column. On smaller
+    screens the whole panel scrolls as one column.
   -->
   <BaseModal
     v-model="open"
@@ -20,7 +21,7 @@
   >
     <div
       data-lenis-prevent-wheel
-      class="grid max-h-[90dvh] w-full overflow-y-auto bg-white lg:h-[min(796px,90dvh)] lg:grid-cols-[460px_1fr] lg:overflow-hidden"
+      class="grid max-h-[90dvh] w-full overflow-y-auto bg-white lg:max-h-[94dvh] lg:min-h-[min(640px,94dvh)] lg:grid-cols-[300px_1fr] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden xl:grid-cols-[420px_1fr]"
     >
       <!-- ========================= -->
       <!-- LEFT INFORMATION PANEL -->
@@ -30,11 +31,11 @@
            and tablets skip the photograph and keep the plain ivory panel. -->
       <aside class="relative flex flex-col overflow-hidden bg-[#F9F0DB]">
         <BaseImage
-          :src="venueImage"
-          :alt="`${venueName} at Q Hotel Dhaka`"
-          :width="1200"
-          :height="800"
-          sizes="lg:460px"
+          :src="selectedHall?.images[0]?.src ?? ''"
+          :alt="`${selectedHall?.name ?? 'Event venue'} at Q Hotel Dhaka`"
+          :width="600"
+          :height="1100"
+          sizes="lg:600px"
           class="absolute inset-0 hidden lg:block"
         />
         <div
@@ -64,8 +65,9 @@
           </p>
 
           <a
-            :href="`tel:${phoneNumber}`"
-            class="group mt-6 flex items-center gap-2.5 border border-[#C9752D] p-[18px] transition-colors duration-200 hover:bg-[#C87532]/5 lg:h-[88px]"
+            v-if="phoneNumber"
+            :href="`tel:${phoneNumber.replace(/[^+\d]/g, '')}`"
+            class="group mt-6 flex items-center gap-2.5 border border-[#C9752D] bg-[#F9F0DB]/95 p-[18px] lg:p-3 xl:p-[18px] transition-colors duration-200 hover:bg-[#C87532]/5 lg:min-h-[88px]"
           >
             <span
               class="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#A75B27]"
@@ -112,7 +114,7 @@
 
               <span class="block text-sm leading-6 text-[#0F0F10] sm:text-base">
                 Call us at
-                <strong class="font-medium text-[#A75B27]">
+                <strong class="whitespace-nowrap font-medium text-[#A75B27]">
                   {{ phoneNumber }}
                 </strong>
               </span>
@@ -125,7 +127,7 @@
       <!-- RIGHT RESERVATION FORM -->
       <!-- ========================= -->
       <section
-        class="form-column flex flex-col bg-white px-5 py-6 sm:px-7 sm:py-7 lg:overflow-y-auto lg:pb-6 lg:pl-[60px] lg:pr-8 lg:pt-[76px]"
+        class="form-column flex flex-col bg-white px-5 py-6 sm:px-7 sm:py-7 lg:min-h-0 lg:justify-start lg:overflow-y-auto lg:px-8 lg:pb-6 lg:pt-16"
       >
         <form
           ref="formRef"
@@ -133,55 +135,23 @@
           :aria-busy="submitting"
           @submit.prevent="submitForm"
         >
-          <div class="space-y-5">
-            <div class="grid gap-5 sm:grid-cols-2 sm:gap-4 sm:gap-y-5">
+          <div class="space-y-3.5">
+            <div class="grid gap-3.5 sm:grid-cols-2">
               <div>
-                <label for="event-date" class="form-label">
-                  Event Date
-                </label>
-
-                <BaseDatePicker
-                  id="event-date"
-                  v-model="form.date"
-                  class="compact-picker"
-                  placeholder="Select date"
-                />
-              </div>
-
-              <div>
-                <label for="event-time" class="form-label">
-                  Event Time
-                </label>
-
-                <BaseTimePicker
-                  id="event-time"
-                  v-model="form.time"
-                  class="compact-picker"
-                  placeholder="Select time"
-                />
-              </div>
-            </div>
-
-            <p v-if="validationError" role="alert" class="form-error">
-              {{ validationError }}
-            </p>
-
-            <div class="grid gap-5 sm:grid-cols-2 sm:gap-4 sm:gap-y-5">
-              <div>
-                <label for="event-guests" class="form-label">
-                  Number of Guests
+                <label for="event-venue" class="form-label">
+                  Venue/Space
                 </label>
 
                 <div class="relative">
                   <select
-                    id="event-guests"
-                    v-model="form.guests"
-                    name="guests"
+                    id="event-venue"
+                    v-model.number="form.hallId"
+                    name="hallId"
                     required
                     class="form-input appearance-none pr-12"
                   >
-                    <option v-for="guest in guestOptions" :key="guest" :value="String(guest)">
-                      {{ guest }} Guests
+                    <option v-for="hall in halls" :key="hall.id" :value="hall.id">
+                      {{ hall.name }}
                     </option>
                   </select>
 
@@ -196,6 +166,7 @@
                     <path d="m6 8 4 4 4-4" />
                   </svg>
                 </div>
+                <p v-if="fieldErrors.hallId" role="alert" class="form-error">{{ fieldErrors.hallId }}</p>
               </div>
 
               <div>
@@ -227,60 +198,116 @@
                     <path d="m6 8 4 4 4-4" />
                   </svg>
                 </div>
+                <p v-if="fieldErrors.eventType" role="alert" class="form-error">{{ fieldErrors.eventType }}</p>
               </div>
             </div>
 
-            <div class="grid gap-5 sm:grid-cols-2 sm:gap-4 sm:gap-y-5">
-              <div>
-                <label for="event-email" class="form-label">
-                  Email Address
-                </label>
+            <!-- One block per date and time; a booking can span several -->
+            <fieldset
+              v-for="(slot, slotIndex) in form.slots"
+              :key="slot.key"
+            >
+              <legend class="sr-only">
+                Date {{ slotIndex + 1 }}
+              </legend>
 
-                <input
-                  id="event-email"
-                  v-model.trim="form.email"
-                  name="email"
-                  type="email"
-                  required
-                  autocomplete="email"
-                  placeholder="Someone@gmail.com"
-                  class="form-input"
-                />
-              </div>
-
-              <div>
-                <label for="event-venue" class="form-label">
-                  Venue/Space
-                </label>
-
-                <div class="relative">
-                  <select
-                    id="event-venue"
-                    v-model="form.venue"
-                    name="venue"
-                    required
-                    class="form-input appearance-none pr-12"
-                  >
-                    <option v-for="venue in venueOptions" :key="venue" :value="venue">
-                      {{ venue }}
-                    </option>
-                  </select>
-
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-[#777]"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="m6 8 4 4 4-4" />
-                  </svg>
+              <div
+                :class="[
+                  'grid grid-cols-2 gap-3',
+                  form.slots.length > 1
+                    ? 'lg:grid-cols-[1.35fr_1fr_1fr_0.7fr_2.75rem]'
+                    : 'lg:grid-cols-[1.35fr_1fr_1fr_0.7fr]',
+                ]"
+              >
+                <div>
+                  <label :for="`event-date-${slot.key}`" class="form-label">
+                    Event Date
+                  </label>
+                  <BaseDatePicker
+                    :id="`event-date-${slot.key}`"
+                    v-model="slot.date"
+                    class="compact-picker"
+                    placeholder="Select date"
+                  />
                 </div>
-              </div>
-            </div>
 
-            <div class="grid gap-5 sm:grid-cols-2 sm:gap-4 sm:gap-y-5">
+                <div class="lg:order-1">
+                  <label :for="`event-guests-${slot.key}`" class="form-label">
+                    Guests
+                  </label>
+                  <input
+                    :id="`event-guests-${slot.key}`"
+                    v-model.number="slot.guests"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="5000"
+                    step="1"
+                    required
+                    class="form-input"
+                  />
+                </div>
+
+                <div>
+                  <label :for="`event-start-${slot.key}`" class="form-label">
+                    Start Time
+                  </label>
+                  <BaseTimePicker
+                    :id="`event-start-${slot.key}`"
+                    v-model="slot.startTime"
+                    class="compact-picker"
+                    placeholder="Select time"
+                    start="08:00"
+                    end="23:00"
+                  />
+                </div>
+
+                <div>
+                  <label :for="`event-end-${slot.key}`" class="form-label">
+                    End Time
+                  </label>
+                  <BaseTimePicker
+                    :id="`event-end-${slot.key}`"
+                    v-model="slot.endTime"
+                    class="compact-picker"
+                    placeholder="Select time"
+                    start="08:30"
+                    end="23:30"
+                  />
+                </div>
+
+                <button
+                  v-if="form.slots.length > 1"
+                  type="button"
+                  class="col-span-2 flex h-11 items-center justify-center gap-2 self-end border border-[#0F0F10]/20 text-sm uppercase text-[#505155] transition-colors duration-200 hover:border-[#A75B27] hover:text-[#A75B27] lg:order-2 lg:col-span-1"
+                  :aria-label="`Remove date ${slotIndex + 1}`"
+                  @click="removeSlot(slotIndex)"
+                >
+                  <span aria-hidden="true" class="lg:hidden">Remove date {{ slotIndex + 1 }}</span>
+                  <span aria-hidden="true" class="hidden text-xl leading-none lg:inline">×</span>
+                </button>
+              </div>
+
+              <p
+                v-for="message in slotErrors(slotIndex)"
+                :key="message"
+                role="alert"
+                class="form-error"
+              >
+                {{ message }}
+              </p>
+            </fieldset>
+
+            <button
+              v-if="form.slots.length < MAX_SLOTS"
+              type="button"
+              class="text-sm font-medium uppercase text-[#A75B27] underline underline-offset-4"
+              @click="addSlot"
+            >
+              + Add another date
+            </button>
+
+            <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <label for="event-name" class="form-label">
                   Name
@@ -292,10 +319,12 @@
                   name="name"
                   type="text"
                   required
+                  maxlength="150"
                   autocomplete="name"
                   placeholder="Your name"
                   class="form-input"
                 />
+                <p v-if="fieldErrors.name" role="alert" class="form-error">{{ fieldErrors.name }}</p>
               </div>
 
               <div>
@@ -309,10 +338,30 @@
                   name="phone"
                   type="tel"
                   required
+                  maxlength="40"
                   autocomplete="tel"
                   placeholder="+880 1XXXXXXXXX"
                   class="form-input"
                 />
+                <p v-if="fieldErrors.phone" role="alert" class="form-error">{{ fieldErrors.phone }}</p>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-1">
+                <label for="event-email" class="form-label">
+                  Email Address
+                </label>
+
+                <input
+                  id="event-email"
+                  v-model.trim="form.email"
+                  name="email"
+                  type="email"
+                  required
+                  maxlength="190"
+                  autocomplete="email"
+                  placeholder="Someone@gmail.com"
+                  class="form-input"
+                />
+                <p v-if="fieldErrors.email" role="alert" class="form-error">{{ fieldErrors.email }}</p>
               </div>
             </div>
 
@@ -323,17 +372,22 @@
 
               <textarea
                 id="event-request"
-                v-model.trim="form.specialRequest"
-                name="specialRequest"
-                rows="4"
+                v-model.trim="form.note"
+                name="note"
+                rows="2"
+                maxlength="1000"
                 placeholder="Add special request"
-                class="form-input !h-[120px] resize-none py-3.5"
+                class="form-input !h-[72px] resize-none py-2.5"
               />
+              <p v-if="fieldErrors.note" role="alert" class="form-error">{{ fieldErrors.note }}</p>
             </div>
 
+            <p v-if="validationError || errorMessage" role="alert" class="form-error">
+              {{ validationError || errorMessage }}
+            </p>
           </div>
 
-          <div class="mt-6 flex items-center gap-1.5">
+          <div class="mt-4 flex items-center gap-1.5">
             <svg
                 class="shrink-0"
                 width="20"
@@ -362,15 +416,15 @@
                 />
               </svg>
 
-            <p class="text-base font-medium leading-6 text-[#0F0F10]">
-              Your information is secure and will be kept confidential.
+            <p class="text-sm font-medium leading-5 text-[#0F0F10]">
+              Your details are used only to respond to this request and are kept confidential.
             </p>
           </div>
 
-          <div class="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4">
+          <div class="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
             <BaseArrowCta
               variant="gold"
-              label-class="flex-1 justify-center !min-h-12 !text-sm !font-medium"
+              label-class="flex-1 justify-center !min-h-11 !text-sm !font-medium"
               background-class="!bg-[#E9C588] group-hover:!bg-gold"
               class="w-full !gap-1"
               :disabled="submitting"
@@ -381,7 +435,7 @@
 
             <BaseArrowCta
               variant="gold-outline"
-              label-class="flex-1 justify-center !min-h-12 !text-sm !font-medium"
+              label-class="flex-1 justify-center !min-h-11 !text-sm !font-medium"
               border-class="!border-[#D78C38]"
               class="w-full !gap-1"
               :disabled="submitting"
@@ -397,31 +451,49 @@
 </template>
 
 <script setup lang="ts">
-import type { EventReservationData } from "~/types/meetings";
+import type {
+  EventBookingRequest,
+  EventBookingSlot,
+  EventHall,
+} from "#shared/types/eventHall";
+import type { FieldErrors } from "#shared/types/form";
 
 const props = withDefaults(
   defineProps<{
     /** v-model: `true` opens the modal */
     modelValue: boolean;
-    venueName?: string;
-    venueImage?: string;
-    phoneNumber?: string;
+    halls: EventHall[];
+    /** The hall pre-selected each time the modal opens */
+    hallId: number;
     /** Parent-driven busy state: disables both actions while a booking is sent */
     submitting?: boolean;
+    errorMessage?: string;
+    fieldErrors?: FieldErrors;
+    /** Changes after each accepted booking, which clears the form */
+    submissionCount?: number;
   }>(),
   {
-    venueName: "Business Class Lounge",
-    venueImage: "/images/meetings/venue-1.png",
-    phoneNumber: "+88-01713377700",
     submitting: false,
+    errorMessage: "",
+    fieldErrors: () => ({}),
+    submissionCount: 0,
   },
 );
 
 const emit = defineEmits<{
   "update:modelValue": [value: boolean];
-  submit: [data: EventReservationData];
+  submit: [request: EventBookingRequest];
   close: [];
 }>();
+
+/** Shown only while the settings cannot be loaded */
+const FALLBACK_PHONE_NUMBER = "+88-01713377700";
+
+const settings = useSiteSettings();
+/** The admin's primary phone; null hides the call prompt when none is set */
+const phoneNumber = computed(() =>
+  settings.value ? settings.value.contact.phonePrimary : FALLBACK_PHONE_NUMBER,
+);
 
 /** Pass-through v-model so closing (Go Back / BaseModal close paths) syncs
  *  with the parent's bound state */
@@ -430,7 +502,8 @@ const open = computed({
   set: (value: boolean) => emit("update:modelValue", value),
 });
 
-const guestOptions = [10, 20, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500];
+const MAX_SLOTS = 20;
+const DEFAULT_GUESTS = 10;
 
 const eventTypeOptions = [
   "Meeting",
@@ -444,32 +517,59 @@ const eventTypeOptions = [
   "Other",
 ];
 
-const venueOptions = [
-  "Business Class Lounge",
-  "Utshab Banquet Hall",
-  "Royal Lounge",
-];
+type FormSlot = EventBookingSlot & { key: number };
 
-const form = reactive<EventReservationData>({
-  date: "",
-  time: "",
-  guests: "50",
-  eventType: "Meeting",
-  email: "",
-  venue: props.venueName,
-  name: "",
-  phone: "",
-  specialRequest: "",
-});
+let nextSlotKey = 0;
 
-/** This modal instance is shared across every venue's "Book Space" button,
- *  so the pre-selected venue needs to follow whichever one was clicked each
- *  time it opens — the `reactive()` default above only runs once. */
+function createSlot(): FormSlot {
+  return { key: nextSlotKey++, date: "", startTime: "", endTime: "", guests: DEFAULT_GUESTS };
+}
+
+function createForm() {
+  return {
+    hallId: props.hallId,
+    slots: [createSlot()],
+    eventType: "Meeting",
+    name: "",
+    phone: "",
+    email: "",
+    note: "",
+  };
+}
+
+const form = reactive(createForm());
+
+const selectedHall = computed(
+  () => props.halls.find((hall) => hall.id === form.hallId) ?? props.halls[0],
+);
+
+/** This modal instance is shared across every hall's "Book Space" button, so
+ *  the selection follows whichever one was clicked each time it opens */
 watch(open, (isOpen) => {
   if (isOpen) {
-    form.venue = props.venueName;
+    form.hallId = props.hallId;
+    validationError.value = "";
   }
 });
+
+watch(
+  () => props.submissionCount,
+  () => Object.assign(form, createForm()),
+);
+
+function addSlot() {
+  form.slots.push(createSlot());
+}
+
+function removeSlot(index: number) {
+  form.slots.splice(index, 1);
+}
+
+function slotErrors(index: number): string[] {
+  return Object.entries(props.fieldErrors)
+    .filter(([field]) => field === `slots.${index}` || field.startsWith(`slots.${index}.`))
+    .map(([, message]) => message);
+}
 
 const formRef = ref<HTMLFormElement | null>(null);
 
@@ -477,59 +577,41 @@ const formRef = ref<HTMLFormElement | null>(null);
  *  applies; the missing-field message is surfaced inline instead */
 const validationError = ref("");
 
+function findSlotProblem(): string {
+  for (const [index, slot] of form.slots.entries()) {
+    const label = form.slots.length > 1 ? ` for date ${index + 1}` : "";
+    if (!slot.date) return `Please choose a date${label}.`;
+    if (!slot.startTime) return `Please choose a start time${label}.`;
+    if (!slot.endTime) return `Please choose an end time${label}.`;
+    if (slot.endTime <= slot.startTime) return `The end time must be after the start time${label}.`;
+  }
+  return "";
+}
+
 /** BaseArrowCta renders a plain button, so native validation is triggered
  *  through requestSubmit instead of a type="submit" click */
 function handleBookClick() {
-  if (!form.date || !form.time) {
-    validationError.value = !form.date
-      ? "Please choose a date for your event."
-      : "Please choose a time for your event.";
-    return;
+  validationError.value = findSlotProblem();
+  if (!validationError.value) {
+    formRef.value?.requestSubmit();
   }
-  validationError.value = "";
-  formRef.value?.requestSubmit();
 }
 
 function submitForm() {
-  emit("submit", { ...form });
+  // Enter in a text field submits without the button's check
+  validationError.value = findSlotProblem();
+  if (props.submitting || validationError.value) return;
+
+  emit("submit", {
+    ...form,
+    slots: form.slots.map(({ date, startTime, endTime, guests }) => ({
+      date,
+      startTime,
+      endTime,
+      guests,
+    })),
+  });
 }
 </script>
 
-<style scoped>
-.form-label {
-  @apply mb-2.5 block text-sm font-normal uppercase leading-[22px] text-[#373737];
-}
-
-.form-error {
-  @apply mt-2 text-sm font-medium text-[#B3261E];
-}
-
-/* Figma: 52px fields, 1px #0F0F10 border at 40%, 16px text at 50% for hints */
-.form-input {
-  @apply block h-[52px] w-full border border-[#0F0F10]/40 bg-white px-4 text-base text-[#272727] transition duration-200 placeholder:text-base placeholder:text-[#373737]/50 hover:border-[#0F0F10]/60 focus:border-[#C87532] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C87532];
-}
-
-/* Block-level fields: inline selects/textareas add a few pixels of baseline
-   gap per row, which pushed the 796px design a hair past its frame and
-   summoned a scrollbar. */
-
-/* The form column still scrolls on short viewports, but never shows a bar */
-@media (min-width: 1024px) {
-  .form-column {
-    scrollbar-width: none;
-  }
-
-  .form-column::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* Date/time pickers have a shared 52px trigger. This modal-specific wrapper
-   keeps the compact treatment local without changing other booking forms. */
-.compact-picker :deep(.picker-trigger) {
-  height: 52px;
-  padding-inline: 1rem;
-  font-size: 1rem;
-  border-color: rgb(15 15 16 / 0.4);
-}
-</style>
+<style scoped src="~/assets/css/reservation-form.css"></style>

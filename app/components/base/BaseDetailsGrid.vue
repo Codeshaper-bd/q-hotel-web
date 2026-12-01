@@ -12,8 +12,18 @@
         class="flex flex-col"
       >
         <div class="mb-3 flex items-center gap-2">
+          <img
+            v-if="item.iconSrc"
+            :src="item.iconSrc"
+            alt=""
+            width="20"
+            height="20"
+            loading="lazy"
+            class="h-5 w-5 object-contain"
+          >
           <component
             :is="item.icon"
+            v-else-if="item.icon"
             v-bind="item.iconProps"
             class="h-5 w-5 text-ink/60"
           />
@@ -40,7 +50,9 @@ import type { Component } from 'vue'
 type DetailItem = {
   label: string
   values: string[]
-  icon: Component
+  icon?: Component
+  /** Uploaded icon, used in place of a component */
+  iconSrc?: string | null
   iconProps?: Record<string, unknown>
 }
 

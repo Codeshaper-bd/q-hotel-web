@@ -12,7 +12,7 @@
       description-class="max-w-[830px]"
     >
     </PageBanner>
-    <DiningVenues />
+    <DiningVenues :restaurants="restaurants" />
     <FaqSection page="dining" />
   </div>
 </template>
@@ -23,4 +23,6 @@ useSeoMetaData({
   description: 'From international favorites to local delicacies, Q Hotel Dhaka restaurants and lounges offer exceptional dining experiences in elegant settings.',
   path: '/dining',
 })
+
+const restaurants = await useRestaurants()
 </script>

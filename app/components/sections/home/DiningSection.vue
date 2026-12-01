@@ -23,7 +23,7 @@
 
     <div ref="stageRef" class="dining-stage relative">
       <article
-        v-for="(venue, venueIndex) in venues"
+        v-for="(venue, venueIndex) in restaurants"
         :key="venue.id"
         class="dining-slide relative min-h-[100svh] motion-safe:lg:absolute motion-safe:lg:inset-0 motion-safe:lg:min-h-0"
         :class="{ 'pointer-events-none': isSlideInert(venueIndex) }"
@@ -34,8 +34,8 @@
           class="absolute inset-0 overflow-hidden bg-night"
         >
           <BaseImage
-            :src="venue.poster.src"
-            :alt="venue.poster.alt"
+            :src="backgroundImage(venue).src"
+            :alt="backgroundImage(venue).alt"
             :width="2560"
             :height="1440"
             :quality="95"
@@ -65,14 +65,14 @@
                 >
                   {{ venue.name }}
                 </h3>
-                <p data-dining-piece class="mt-8 text-sm leading-5 text-[#373737]">
+                <p data-dining-piece class="mt-8 line-clamp-6 text-sm leading-5 text-[#373737]">
                   {{ venue.description }}
                 </p>
                 <!-- Each CTA lands on its own outlet's card on the dining page,
-                     keyed to the same `id` used by DiningVenues -->
+                     keyed to the same slug used by DiningCard -->
                 <NuxtLink
                   data-dining-piece
-                  :to="`/dining#${venue.id}`"
+                  :to="`/dining#${venue.slug}`"
                   :tabindex="isSlideInert(venueIndex) ? -1 : 0"
                   class="group mt-8 inline-flex items-center gap-1 border-b border-[#6C3E22] pb-0.5 text-sm font-medium uppercase text-[#6C3E22] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6C3E22]"
                 >
@@ -105,7 +105,7 @@
         class="pointer-events-none absolute inset-x-0 bottom-6 z-20 hidden justify-center motion-safe:lg:flex"
       >
         <button
-          v-for="(venue, venueIndex) in venues"
+          v-for="(venue, venueIndex) in restaurants"
           :key="venue.id"
           type="button"
           class="pointer-events-auto flex size-6 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFA558]"
@@ -127,55 +127,19 @@
 
 <script setup lang="ts">
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
-import type { DiningVenue } from "~/types/dining";
+import type Lenis from "lenis";
+import type { Restaurant } from "#shared/types/restaurant";
 
-/**
- * Static showcase content (CMS-ready shape).
- *
- * PLACEHOLDER MEDIA: every slide currently reuses the same photograph because
- * no per-outlet dining photography exists yet. Drop the real files into
- * /public/images/dining/ and change each `poster` here — nothing else needs
- * to move.
- *
- * PLACEHOLDER COPY: only BBQ Restaurant is real. The other two outlets are
- * drafted so the interaction can be built and reviewed; replace with the
- * hotel's actual venue names and descriptions.
- */
-const venues: DiningVenue[] = [
-  {
-    id: "AllDayDining",
-    tagLine: "All-Day Dining",
-    name: "All-Day Dining",
-    description:
-      "Q Hotel Dhaka's all-day dining restaurant offers a delightful selection of international and local cuisines in a warm, contemporary setting. Enjoy a lavish breakfast buffet, delicious lunch and dinner options, live cooking stations, and à la carte selections. Perfect for family gatherings, business lunches, or casual dining with friends.",
-    poster: {
-      src: "/images/dining/all-day-dining.jpg",
-      alt: "Q Hotel Dhaka's all-day dining restaurant with warm and contemporary ambiance",
-    },
-  },
-  {
-    id: "cafeDeli",
-    tagLine: "Cafe & Deli",
-    name: "Cafe Deli",
-    description:
-      "Nestled within Q Hotel Dhaka, this charming café deli offers expertly crafted coffees, fine teas, and freshly baked treats. From artisanal pastries and gourmet sandwiches to indulgent desserts, every selection is thoughtfully prepared. With its stylish yet cozy ambiance, it's the perfect spot for casual catch-ups, business discussions, or a relaxing break throughout the day.",
-    poster: {
-      src: "/images/dining/cafe-deli.jpg",
-      alt: "Cafe Deli interior with brass accents and city views",
-    },
-  },
-  {
-    id: "panAsian",
-    tagLine: "",
-    name: "BBQ / Pan Asian",
-    description:
-      "Perched on the 19th floor of Q Hotel Dhaka, this elegant Pan Asian and BBQ restaurant offers authentic flavors and breathtaking panoramic city views. Guests can enjoy intimate candlelight dinners on the stunning sky bridge or explore the 20th floor for mesmerizing views of the city lights, creating an unforgettable fine dining experience.",
-    poster: {
-      src: "/images/dining/bbq-restaurant-hd.jpg",
-      alt: "Q Hotel BBQ Restaurant dining room with ring chandeliers, stone feature wall, and city-view windows",
-    },
-  },
-];
+const props = defineProps<{
+  /** At least one restaurant; the page hides the section otherwise */
+  restaurants: Restaurant[];
+}>();
+
+/** The third photo is the admin's wide one; the first (a near-square collage
+ *  shot) stands in when there is no third */
+function backgroundImage(restaurant: Restaurant) {
+  return restaurant.images[2] ?? restaurant.images[0]!;
+}
 
 const sectionRef = ref<HTMLElement | null>(null);
 const stageRef = ref<HTMLElement | null>(null);
@@ -247,6 +211,7 @@ const isStageStacked = ref(false);
 const { gsap, createContext, prefersReducedMotion } = useGsap();
 const { addCleanup } = useAnimationCleanup();
 const nuxtApp = useNuxtApp();
+const lenis = nuxtApp.$lenis as Lenis | undefined;
 const ScrollTrigger = nuxtApp.$ScrollTrigger as
   | typeof ScrollTriggerType
   | undefined;
@@ -256,13 +221,20 @@ let pinTrigger: ScrollTriggerType | null = null;
 
 /** Scrolls the pinned stage to the outlet's step (snap then settles it) */
 function goToVenue(index: number) {
-  if (!pinTrigger || venues.length < 2) {
+  if (!pinTrigger || props.restaurants.length < 2) {
     return;
   }
 
-  const progress = index / (venues.length - 1);
+  const progress = index / (props.restaurants.length - 1);
   const targetScroll =
     pinTrigger.start + (pinTrigger.end - pinTrigger.start) * progress;
+
+  // Lenis owns smooth scrolling: a native scrollTo would be overridden by any
+  // wheel momentum still in flight
+  if (lenis) {
+    lenis.scrollTo(targetScroll);
+    return;
+  }
 
   window.scrollTo({
     top: targetScroll,
@@ -342,7 +314,7 @@ onMounted(async () => {
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             activeIndex.value = Math.min(
-              venues.length - 1,
+              props.restaurants.length - 1,
               Math.max(0, Math.round(self.progress * stepCount)),
             );
           },

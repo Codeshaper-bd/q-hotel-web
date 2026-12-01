@@ -5,9 +5,14 @@ export interface SiteBranding {
   logoDark: string | null
 }
 
+export interface SiteContact {
+  phonePrimary: string | null
+}
+
 export interface SiteSettings {
   siteName: string | null
   branding: SiteBranding
+  contact: SiteContact
 }
 
 export interface SiteSettingsResponse {

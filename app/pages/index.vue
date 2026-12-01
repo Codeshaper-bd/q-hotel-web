@@ -3,8 +3,8 @@
     <HeroSection :content="heroContent" />
     <RoomsSection v-if="rooms.length" :rooms="rooms" />
     <FacilitiesSection />
-    <MeetingsEventsSection />
-    <DiningSection />
+    <MeetingsEventsSection v-if="halls.length" :halls="halls" />
+    <DiningSection v-if="restaurants.length" :restaurants="restaurants" />
     <LocationSection />
 
     <!-- The attractions page holds the full neighbourhood guide -->
@@ -28,8 +28,10 @@ useSeoMetaData({
 
 useHotelSchema()
 
-const [heroContent, rooms] = await Promise.all([
+const [heroContent, rooms, halls, restaurants] = await Promise.all([
   useHeroSection('home'),
-  useRoomTypes()
+  useRoomTypes(),
+  useEventHalls(),
+  useRestaurants()
 ])
 </script>

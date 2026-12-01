@@ -1,0 +1,37 @@
+/* Fields of the event and table booking modals. Loaded as a scoped block by
+   each of them, so the rules stay local to those forms. */
+
+.form-label {
+  @apply mb-1.5 block text-sm font-normal uppercase leading-5 text-[#373737];
+}
+
+.form-error {
+  @apply mt-2 text-sm font-medium text-[#B3261E];
+}
+
+/* Compact 44px fields, so the form fits the window; 1px #0F0F10 border at 40%, 16px text at 50% for hints */
+.form-input {
+  @apply block h-11 w-full border border-[#0F0F10]/40 bg-white px-4 text-base text-[#272727] transition duration-200 placeholder:text-base placeholder:text-[#373737]/50 hover:border-[#0F0F10]/60 focus:border-[#C87532] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C87532];
+}
+
+/* The form column still scrolls on short viewports, but never shows a bar */
+@media (min-width: 1024px) {
+  .form-column {
+    scrollbar-width: none;
+  }
+
+  .form-column::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Date/time pickers have a shared 52px trigger. This modal-specific wrapper
+   keeps the compact treatment local without changing other booking forms. */
+.compact-picker :deep(.picker-trigger) {
+  height: 2.75rem;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  border-color: rgb(15 15 16 / 0.4);
+}

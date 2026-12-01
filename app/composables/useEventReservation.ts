@@ -1,67 +1,76 @@
-import type { EventReservationData, EventReservationDetails } from "~/types/meetings";
-
-/** Minimal venue shape the reservation modal needs: a name and a photo */
-export interface ReservationVenue {
-  name: string;
-  image: string;
-}
-
-/** "2025-05-24" -> "May 24, 2025" */
-function formatDate(value: string) {
-  if (!value) {
-    return "";
-  }
-  const [year, month, day] = value.split("-");
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" })
-    .format(new Date(Number(year), Number(month) - 1, Number(day)));
-}
-
-/** "19:00" -> "7:00 PM" */
-function formatTime(value: string) {
-  if (!value) {
-    return "";
-  }
-  const [hours, minutes] = value.split(":");
-  const period = Number(hours) >= 12 ? "PM" : "AM";
-  const hour = Number(hours) % 12 || 12;
-  return `${hour}:${String(minutes).padStart(2, "0")} ${period}`;
-}
+import type { EventBookingRequest, EventBookingResponse, EventHall } from '#shared/types/eventHall'
+import type { FieldErrors } from '#shared/types/form'
+import type { EventReservationDetails } from '~/types/meetings'
 
 /**
  * Shared EventReservationModal / EventReservationSubmittedModal wiring: every
- * venue-showcase section (home, meetings & events page) opens the same pair
- * of modals, pre-filled with whichever venue's "Book Space" was clicked.
+ * venue-showcase section (home, meetings & events page) opens the same pair of
+ * modals, pre-selecting whichever hall's "Book Space" was clicked.
  */
-export function useEventReservation(defaultVenue: ReservationVenue) {
-  const isReservationOpen = ref(false);
-  const isSubmittedOpen = ref(false);
-  const submittedDetails = ref<EventReservationDetails | undefined>(undefined);
-  const selectedVenue = ref<ReservationVenue>(defaultVenue);
+export function useEventReservation(halls: () => EventHall[]) {
+  const isReservationOpen = ref(false)
+  const isSubmittedOpen = ref(false)
+  const isSubmitting = ref(false)
+  const submittedDetails = ref<EventReservationDetails>()
+  const selectedHallId = ref(halls()[0]?.id ?? 0)
+  const errorMessage = ref('')
+  const fieldErrors = ref<FieldErrors>({})
+  /** Counts accepted bookings, so the form knows when to clear itself */
+  const submissionCount = ref(0)
 
-  function openReservation(venue: ReservationVenue) {
-    selectedVenue.value = venue;
-    isReservationOpen.value = true;
+  function clearErrors() {
+    errorMessage.value = ''
+    fieldErrors.value = {}
   }
 
-  function handleReservationSubmit(data: EventReservationData) {
-    submittedDetails.value = {
-      date: formatDate(data.date),
-      time: formatTime(data.time),
-      guests: `${data.guests} Guests`,
-      venue: data.venue,
-      eventType: data.eventType,
-      referenceId: `QHD-${data.date.replaceAll("-", "").slice(2)}-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`,
-    };
-    isReservationOpen.value = false;
-    isSubmittedOpen.value = true;
+  function openReservation(hall: EventHall) {
+    selectedHallId.value = hall.id
+    clearErrors()
+    isReservationOpen.value = true
+  }
+
+  async function submitReservation(request: EventBookingRequest) {
+    if (isSubmitting.value) return
+
+    isSubmitting.value = true
+    clearErrors()
+
+    try {
+      const { bookingCode } = await $fetch<EventBookingResponse>('/api/event-hall-bookings', {
+        method: 'POST',
+        body: request
+      })
+
+      submittedDetails.value = {
+        date: request.slots.map(slot => formatReservationDate(slot.date)).join('\n'),
+        time: request.slots.map(slot => `${formatReservationTime(slot.startTime)} – ${formatReservationTime(slot.endTime)}`).join('\n'),
+        guests: request.slots.map(slot => `${slot.guests} Guests`).join('\n'),
+        venue: halls().find(hall => hall.id === request.hallId)?.name ?? '',
+        eventType: request.eventType,
+        referenceId: bookingCode
+      }
+      submissionCount.value += 1
+      isReservationOpen.value = false
+      isSubmittedOpen.value = true
+    } catch (error) {
+      const failure = toSubmissionFailure(error)
+      errorMessage.value = failure.message
+      fieldErrors.value = failure.fields
+    } finally {
+      isSubmitting.value = false
+    }
   }
 
   return {
     isReservationOpen,
     isSubmittedOpen,
+    isSubmitting,
     submittedDetails,
-    selectedVenue,
+    selectedHallId,
+    errorMessage,
+    fieldErrors,
+    submissionCount,
     openReservation,
-    handleReservationSubmit,
-  };
+    submitReservation
+  }
 }

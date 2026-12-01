@@ -12,7 +12,7 @@
       ]"
     >
     </PageBanner>
-    <VenueShowcaseSection />
+    <VenueShowcaseSection :halls="halls" />
     <FaqSection page="meetings" is-tight-top />
     <div class="hidden desktop:block desktop:h-[50px]" aria-hidden="true" />
   </div>
@@ -31,4 +31,6 @@ useSeoMetaData({
   description: 'Meetings and events at Q Hotel Dhaka — versatile venues, dedicated planning, and catering for conferences, weddings, and private celebrations.',
   path: '/meetings-events',
 })
+
+const halls = await useEventHalls()
 </script>

@@ -170,6 +170,6 @@ const open = computed({
 }
 
 .detail-row span:last-child {
-  @apply text-right font-medium text-[#27231F];
+  @apply whitespace-pre-line text-right font-medium text-[#27231F];
 }
 </style>

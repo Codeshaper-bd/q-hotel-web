@@ -5,11 +5,14 @@
     Lenis is stopped while it is open and the page behind is frozen. A close
     button is pinned to the shell's top-right corner — it sits on the wrapper,
     which never scrolls, so it stays put while the panel scrolls internally.
+    With `isWindowScroll` the dialog scrolls instead: its scrollbar sits at the
+    window's edge and the whole panel, close button included, moves with it.
     Content goes in the default slot.
   -->
   <dialog
     ref="dialogRef"
-    class="base-modal"
+    :class="['base-modal', { 'base-modal-window-scroll': isWindowScroll }]"
+    :data-lenis-prevent="isWindowScroll ? '' : undefined"
     :aria-labelledby="labelledBy"
     @click="handleBackdropClick"
     @close="handleClose"
@@ -56,6 +59,9 @@ const props = withDefaults(
     closeButtonClass?: string;
     /** Tailwind classes for the close button's X icon */
     closeIconClass?: string;
+    /** Scroll the whole panel by the window-edge scrollbar, for content that
+     *  grows to its full height */
+    isWindowScroll?: boolean;
   }>(),
   {
     labelledBy: undefined,
@@ -90,7 +96,10 @@ function handleClose() {
 
 /** A click that lands on the dialog itself is a click on the backdrop */
 function handleBackdropClick(event: MouseEvent) {
-  if (event.target === dialogRef.value) {
+  const dialog = dialogRef.value;
+  // The dialog may also be the scroll container, so ignore hits on its
+  // scrollbar
+  if (dialog && event.target === dialog && event.offsetX < dialog.clientWidth) {
     close();
   }
 }
@@ -123,6 +132,7 @@ watch(
       }
 
       await nextTick();
+      dialog.scrollTop = 0;
       closeButtonRef.value?.focus();
       return;
     }
@@ -161,6 +171,24 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Block-axis auto margins centre a short panel and let a tall one start at the
+   top, where centring would cut it off */
+.base-modal-window-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 4dvh;
+  max-width: 100%;
+  width: 100%;
+}
+
+.base-modal-window-scroll[open] {
+  align-items: flex-start;
+}
+
+.base-modal-window-scroll > div {
+  margin-block: auto;
 }
 
 .base-modal::backdrop {

@@ -1,127 +1,47 @@
 <script setup lang="ts">
-import type { Component } from "vue";
 import RoundTableIcon from "~/components/icons/RoundTableIcon.vue";
+import type { EventHall } from "#shared/types/eventHall";
 
-interface CapacityItem {
-  label: string;
-  guests: string;
-  icon: Component;
-}
+const props = defineProps<{
+  halls: EventHall[];
+}>();
 
-interface VenueShowcase {
-  id: string;
-  name: string;
-  description: string;
-  area: string;
-  capacities: CapacityItem[];
-  images: {
-    feature: { src: string; alt: string };
-    lounge: { src: string; alt: string };
-    architectural: { src: string; alt: string };
-  };
-}
+/** Each hall with the three photo slots of its card filled */
+const venues = computed(() =>
+  props.halls.map((hall) => {
+    const feature = hall.images[0]!;
 
-const idealForItems = [
-  "Corporate Meetings",
-  "Business Conferences",
-  "Executive Seminars",
-  "Professional Workshops",
-  "Receptions",
-];
-
-const phoneNumber = "+88-01713377700";
-
-const venues: VenueShowcase[] = [
-  {
-    id: "banquet-hall",
-    name: "Banquet hall ",
-    description:
-      "Located on the ground floor, this expansive and versatile venue is designed to host large gatherings with ease, accommodating up to 90 guests. Ideal for conferences, seminars, corporate events, and social celebrations alike, the space offers the flexibility to be configured according to your specific event requirements, including the setup of a stage and speaker podium for presentations, keynote addresses, or ceremonial functions. Guests can stay seamlessly connected throughout their event with complimentary high-speed Wi-Fi, ensuring smooth communication and connectivity ",
-    area: "268 sqm.",
-    capacities: [
-      { label: "Roundtable", guests: "90 Guests", icon: RoundTableIcon },
-    ],
-    images: {
-      feature: {
-        src: "/images/meetings/banquet-hall-1.png",
-        alt: "Business Class Lounge at Q Hotel Dhaka",
+    return {
+      hall,
+      images: {
+        feature,
+        lounge: hall.images[1] ?? feature,
+        architectural: hall.images[2] ?? feature,
       },
-      lounge: {
-        src: "/images/meetings/banquet-hall-1.png",
-        alt: "Lounge seating area at Q Hotel Dhaka",
-      },
-      architectural: {
-        src: "/images/meetings/banquet-hall-1.png",
-        alt: "Elegant lobby interior at Q Hotel Dhaka",
-      },
-    },
-  },
-  {
-    id: "Banquet Hall 02",
-    name: "Conference hall 1",
-    description:
-      "Located on the second floor, this elegantly appointed boardroom offers a private and professional setting for small, focused meetings. Comfortably accommodating up to 12 guests, the space is ideal for board meetings, executive discussions, interviews, and strategic planning sessions where privacy and productivity are essential. The refined ambiance and thoughtful layout make it well-suited for high-level business engagements requiring an intimate, distraction-free environment  ",
-    area: "56 sq. ft.",
-    capacities: [
-      { label: "Boardroom", guests: "12 Guests", icon: RoundTableIcon },
-    ],
-    images: {
-      feature: {
-        src: "/images/meetings/banquet-hall-1.png",
-        alt: "Business Class Lounge at Q Hotel Dhaka",
-      },
-      lounge: {
-        src: "/images/meetings/banquet-hall-1.png",
-        alt: "Lounge seating area at Q Hotel Dhaka",
-      },
-      architectural: {
-        src: "/images/meetings/banquet-hall-1.png",
-        alt: "Elegant lobby interior at Q Hotel Dhaka",
-      },
-    },
-  },
-  {
-    id: "banquet-hall-03",
-    name: "Conference/Banquet hall 2",
-    description:
-      "Located on the fourth floor, this versatile conference and banqueting facility is designed to adapt seamlessly to a wide range of event requirements. The space can be arranged as an elegant round-table banquet setup, ideal for weddings, gala dinners, and social celebrations, or divided using movable partitions into three individual meeting facilities, perfect for hosting simultaneous conferences, workshops, or corporate discussions. This flexibility allows the venue to cater to the specific nature and scale of any event, whether it calls for one grand gathering or multiple private business sessions",
-    area: "166 sqm.",
-    capacities: [
-      { label: "Roundtable", guests: "72 Guests", icon: RoundTableIcon },
-    ],
-    images: {
-      feature: {
-        src: "/images/meetings/banquet-hall-1.png",
-        alt: "Business Class Lounge at Q Hotel Dhaka",
-      },
-      lounge: {
-        src: "/images/meetings/banquet-hall-1.png",
-        alt: "Lounge seating area at Q Hotel Dhaka",
-      },
-      architectural: {
-        src: "/images/meetings/banquet-hall-1.png",
-        alt: "Elegant lobby interior at Q Hotel Dhaka",
-      },
-    },
-  },
-];
+      capacities:
+        hall.seatingStyle && hall.capacity
+          ? [{ label: hall.seatingStyle, guests: `${hall.capacity} Guests`, icon: RoundTableIcon }]
+          : [],
+    };
+  }),
+);
 
 const {
   isReservationOpen,
   isSubmittedOpen,
+  isSubmitting,
   submittedDetails,
-  selectedVenue,
+  selectedHallId,
+  errorMessage,
+  fieldErrors,
+  submissionCount,
   openReservation,
-  handleReservationSubmit,
-} = useEventReservation({
-  name: venues[0]!.name,
-  image: venues[0]!.images.feature.src,
-});
+  submitReservation,
+} = useEventReservation(() => props.halls);
 </script>
 
 <!--
-  Event venue showcase: one shared heading, then every venue (Business Class
-  Lounge, Utshab Banquet Hall, Royal Lounge) repeats the same asymmetric
+  Event venue showcase: one shared heading, then every event hall repeats the same asymmetric
   3-column editorial card — large feature image (50%), middle column with a
   lounge image over an "Ideal For" panel, right column with a content panel
   over a second image — followed by its own Capacity Overview + Equipment &
@@ -152,7 +72,7 @@ const {
 
     <!-- Each venue's card is followed by its own Capacity Overview + Equipment
          & Services block, so the two stay a single repeating unit per venue -->
-    <template v-for="(venue, venueIndex) in venues" :key="venue.id">
+    <template v-for="(venue, venueIndex) in venues" :key="venue.hall.id">
       <BaseContainer size="xl" :class="venueIndex > 0 ? 'pt-14' : ''">
         <div
           class="grid gap-2.5 md:grid-cols-2 lg:grid-cols-[5fr_2.4fr_2.6fr] lg:grid-rows-2"
@@ -187,13 +107,13 @@ const {
           >
             <div class="flex h-full flex-col justify-between bg-[#FAF8F3] p-5">
               <h3
-                :id="`venue-${venue.id}-title`"
+                :id="`venue-${venue.hall.slug}-title`"
                 class="font-display text-[22px] text-[#171717] desktop:text-4xl font-semibold border-b border-[#50515526] pb-2.5"
               >
-                {{ venue.name }}
+                {{ venue.hall.name }}
               </h3>
-              <p class="text-sm text-[#505155]">
-                {{ venue.description }}
+              <p class="whitespace-pre-line text-sm text-[#505155]">
+                {{ venue.hall.description }}
               </p>
             </div>
           </FadeReveal>
@@ -230,13 +150,14 @@ const {
               class="flex h-full flex-col justify-between gap-8 bg-[#FAF8F3] p-5"
             >
               <p
+                v-if="venue.hall.idealFor.length"
                 class="text-[0.65rem] font-semibold uppercase tracking-[0.24em] text-[#A75B27]"
               >
                 Ideal For
               </p>
               <ul class="space-y-3.5">
                 <li
-                  v-for="item in idealForItems"
+                  v-for="item in venue.hall.idealFor"
                   :key="item"
                   class="flex items-center gap-3"
                 >
@@ -270,12 +191,7 @@ const {
               <BaseArrowCta
                 variant="gold"
                 class="self-start"
-                @click="
-                  openReservation({
-                    name: venue.name,
-                    image: venue.images.feature.src,
-                  })
-                "
+                @click="openReservation(venue.hall)"
               >
                 Book Space
               </BaseArrowCta>
@@ -305,15 +221,30 @@ const {
         </div>
       </BaseContainer>
 
-      <CapacityOverviewSection :capacities="venue.capacities" :area="venue.area" />
+      <CapacityOverviewSection
+        :capacities="venue.capacities"
+        :area="venue.hall.size"
+        :equipment="venue.hall.equipment"
+        :setups="venue.hall.setups"
+      />
     </template>
 
+    <p v-if="!halls.length" class="px-5 pb-20 text-center text-base">
+      Our venues cannot be shown right now. Please
+      <NuxtLink to="/contact" class="text-copper underline">contact us</NuxtLink>
+      to plan your event.
+    </p>
+
     <EventReservationModal
+      v-if="halls.length"
       v-model="isReservationOpen"
-      :venue-name="selectedVenue.name"
-      :venue-image="selectedVenue.image"
-      :phone-number="phoneNumber"
-      @submit="handleReservationSubmit"
+      :halls="halls"
+      :hall-id="selectedHallId"
+      :submitting="isSubmitting"
+      :error-message="errorMessage"
+      :field-errors="fieldErrors"
+      :submission-count="submissionCount"
+      @submit="submitReservation"
     />
 
     <EventReservationSubmittedModal

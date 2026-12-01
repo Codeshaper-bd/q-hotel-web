@@ -32,3 +32,18 @@ export function toText(value: unknown): string | null {
 export function toHttpUrl(value: unknown): string | null {
   return typeof value === 'string' && /^https?:\/\//.test(value) ? value : null
 }
+
+/** POST to the backend API on a visitor's behalf. */
+export function postToBackend(event: H3Event, path: string, body: Record<string, unknown>): Promise<unknown> {
+  const { apiBaseUrl } = useRuntimeConfig(event)
+  const visitorIp = getRequestIP(event, { xForwardedFor: true })
+
+  return $fetch<unknown>(path, {
+    baseURL: apiBaseUrl,
+    method: 'POST',
+    body,
+    // Lets the backend rate-limit per visitor once it trusts this proxy
+    headers: { Accept: 'application/json', ...(visitorIp ? { 'X-Forwarded-For': visitorIp } : {}) },
+    timeout: UPSTREAM_TIMEOUT_MS
+  })
+}
