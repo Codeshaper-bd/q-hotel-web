@@ -21,6 +21,8 @@ const props = withDefaults(defineProps<{
   height: number
   sizes?: string
   priority?: boolean
+  /** Overrides the default (eager when priority, otherwise lazy). */
+  loadingMode?: 'eager' | 'lazy'
   fit?: 'cover' | 'contain'
   /** Compression quality (0–100). Leave unset for the provider default. */
   quality?: number
@@ -30,7 +32,7 @@ const props = withDefaults(defineProps<{
   fit: 'cover'
 })
 
-const loading = computed(() => props.priority ? 'eager' : 'lazy')
+const loading = computed(() => props.loadingMode ?? (props.priority ? 'eager' : 'lazy'))
 const imageClass = computed(() => [
   'h-full w-full',
   props.fit === 'cover' ? 'object-cover' : 'object-contain'

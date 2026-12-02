@@ -58,8 +58,8 @@
     </div>
 
     <div class="mt-6 flex items-start gap-3">
-      <input id="contact-terms" v-model="form.acceptedTerms" type="checkbox" required class="mt-1 h-5 w-5 shrink-0 border-ink/40 text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
-      <label for="contact-terms" class="text-sm text-ink">
+      <input id="contact-terms" v-model="form.acceptedTerms" type="checkbox" required class="m-0 h-5 w-5 shrink-0 border-ink/40 text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+      <label for="contact-terms" class="pt-[3px] text-sm leading-5 text-ink">
         I have read and accept the
         <NuxtLink to="/terms" class="underline underline-offset-2 hover:text-copper">Terms and Conditions</NuxtLink>
         and
@@ -71,16 +71,25 @@
       Your details are used only to respond to this enquiry and are never shared with third parties.
     </p>
 
-    <p v-if="status === 'error'" role="alert" :class="errorClass">
-      {{ errorMessage }}
-    </p>
-    <!-- Always present, so screen readers announce the text when it arrives -->
-    <p role="status" class="text-sm font-medium text-moss" :class="{ 'mt-4': status === 'success' }">
-      {{ status === 'success' ? 'Thank you. Your message has been received and our team will contact you.' : '' }}
-    </p>
+    <!-- Fixed-height slot: messages appearing or clearing never move the button -->
+    <div class="mt-4 min-h-[3.75rem]">
+      <p v-if="status === 'error'" role="alert" class="text-sm font-medium text-[#B3261E]">
+        {{ errorMessage }}
+      </p>
+      <!-- Always present, so screen readers announce the text when it arrives -->
+      <p role="status" class="text-sm font-medium text-moss">
+        {{ status === 'success' ? 'Thank you. Your message has been received and our team will contact you.' : '' }}
+      </p>
+    </div>
 
-    <BaseArrowCta variant="gold" class="mt-4" :disabled="status === 'submitting'" @click="handleSubmitClick">
+    <BaseArrowCta variant="gold" :disabled="status === 'submitting'" @click="handleSubmitClick">
       {{ status === 'submitting' ? 'Sending…' : 'Submit Message' }}
+      <template v-if="status === 'submitting'" #icon>
+        <svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" class="opacity-25" />
+          <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </template>
     </BaseArrowCta>
   </form>
 </template>

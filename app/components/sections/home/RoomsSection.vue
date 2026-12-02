@@ -76,6 +76,7 @@
                     :width="2400"
                     :height="1500"
                     :quality="95"
+                    loading-mode="eager"
                     sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:1920px xxl:1920px"
                     class="absolute inset-0 h-full w-full object-cover"
                   />
