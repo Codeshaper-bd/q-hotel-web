@@ -92,8 +92,8 @@
               class="h-full w-32 appearance-none truncate bg-transparent py-0 pl-4 pr-7 text-base text-ink focus-visible:outline-none sm:w-auto"
             >
               <option
-                v-for="code in phoneCountryCodes"
-                :key="code.dial"
+                v-for="code in phoneCodes"
+                :key="code.key"
                 :value="code.dial"
               >
                 ({{ code.dial }}) {{ code.name }}
@@ -149,8 +149,8 @@
           :class="inputClass"
           required
         >
-          <option v-for="country in countries" :key="country" :value="country">
-            {{ country }}
+          <option v-for="country in countries" :key="country.id" :value="String(country.id)">
+            {{ country.name }}
           </option>
         </select>
         <p v-if="guestErrors.country" id="guest-country-error" class="mt-2 text-sm text-red-600">{{ guestErrors.country }}</p>
@@ -391,8 +391,7 @@
               @input="clearFlightError('arrivalDate')"
               @invalid.prevent="validateFlightField('arrivalDate')"
               :class="[flightInputClass, 'pr-10']"
-              type="text"
-              placeholder="July 12, 2026"
+              type="date"
             />
             <svg
               class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted"
@@ -433,8 +432,7 @@
             @input="clearFlightError('arrivalTime')"
             @invalid.prevent="validateFlightField('arrivalTime')"
             :class="flightInputClass"
-            type="text"
-            placeholder="10:30 AM"
+            type="time"
           />
           <p
             v-if="flightErrors.arrivalTime"
@@ -463,7 +461,29 @@
 </template>
 
 <script setup lang="ts">
-import { countries, phoneCountryCodes } from "~/utils/contactOptions";
+import type { CountriesResponse } from "#shared/types/contact";
+import { phoneCountryCodes } from "~/utils/contactOptions";
+
+// The same list the contact form uses: ids are what the booking API takes
+const { data: countriesData } = useFetch<CountriesResponse>("/api/countries", {
+  key: "countries",
+});
+const countries = computed(() => countriesData.value?.countries ?? []);
+
+// The calling-code dropdown comes from the same list; the built-in codes
+// keep it usable if the countries cannot load
+const phoneCodes = computed(() =>
+  countries.value.length
+    ? countries.value.map((country) => ({
+        key: String(country.id),
+        dial: country.callingCode,
+        name: country.name,
+      }))
+    : phoneCountryCodes.map((code) => ({ key: code.name, dial: code.dial, name: code.name })),
+);
+
+/** The backend's per-field messages from a rejected booking */
+const props = defineProps<{ serverErrors?: Record<string, string> }>();
 
 const labelClass =
   "mb-2.5 block text-sm font-normal uppercase tracking-[0.06em] text-[#373737]";
@@ -490,13 +510,34 @@ const form = reactive({
   email: "",
   phoneCountryCode: "+880",
   phone: "",
-  country: "Bangladesh",
+  country: "",
   airline: "",
   flightNumber: "",
   arrivalDate: "",
   arrivalTime: "",
   note: "",
 });
+
+// Bangladesh unless the guest picks another country
+watch(
+  countries,
+  (list) => {
+    if (!form.country) {
+      const fallback = list.find((country) => country.name === "Bangladesh") ?? list[0];
+      if (fallback) form.country = String(fallback.id);
+    }
+  },
+  { immediate: true },
+);
+
+// The calling code follows the country picked (it can still be changed after)
+watch(
+  () => form.country,
+  (id) => {
+    const dial = countries.value.find((country) => String(country.id) === id)?.callingCode;
+    if (dial) form.phoneCountryCode = dial;
+  },
+);
 
 const guestErrors = reactive<Record<GuestFieldName, string>>({
   firstName: "",
@@ -538,6 +579,30 @@ const flightErrors = reactive<Record<FlightFieldName, string>>({
   arrivalDate: "",
   arrivalTime: "",
 });
+
+// Show the backend's message under each field it names
+const serverFieldMap: Record<string, GuestFieldName | FlightFieldName> = {
+  first_name: "firstName",
+  last_name: "lastName",
+  email: "email",
+  phone: "phone",
+  country_id: "country",
+  flight_airline: "airline",
+  flight_number: "flightNumber",
+  flight_arrival_date: "arrivalDate",
+  flight_arrival_time: "arrivalTime",
+};
+watch(
+  () => props.serverErrors,
+  (errors) => {
+    for (const [field, message] of Object.entries(errors ?? {})) {
+      const name = serverFieldMap[field];
+      if (!name) continue;
+      if (name in guestErrors) guestErrors[name as GuestFieldName] = message;
+      else flightErrors[name as FlightFieldName] = message;
+    }
+  },
+);
 
 const flightFieldLabels: Record<FlightFieldName, string> = {
   airline: "Airline",

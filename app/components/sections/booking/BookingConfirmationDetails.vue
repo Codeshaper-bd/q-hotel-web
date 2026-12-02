@@ -26,6 +26,7 @@
       <BookingGuestInfoRecap :guest="guest" />
     </div>
 
+    <template v-if="flight">
     <h2
       class="-mx-7 mt-10 border-t border-[#505155]/15 px-7 pt-8 font-display text-2xl text-ink sm:-mx-10 sm:px-10 sm:pt-10 sm:text-[1.75rem]"
     >
@@ -116,8 +117,9 @@
       </svg>
     </div>
     <div class="mt-6 ">
-      <BookingFlightInformation />
+      <BookingFlightInformation :flight="flight" />
     </div>
+    </template>
 
     <h2
       class="-mx-7 mt-10 border-t border-[#505155]/15 px-7 pt-8 font-display text-2xl text-ink sm:-mx-10 sm:px-10 sm:pt-10 sm:text-[1.75rem]"
@@ -442,9 +444,9 @@
       </svg>
 
       <p class="text-sm text-ink/70">
-        A confirmation email has been sent to
+        The hotel will contact you soon at
         <span class="text-ink">{{ guest.email }}</span
-        >. <br />Please check your inbox and spam folder.
+        > to confirm your booking.
       </p>
     </div>
   </div>
@@ -452,6 +454,8 @@
 
 <script setup lang="ts">
 import type {
+  BookingCharge,
+  BookingFlight,
   BookingConfirmation,
   BookingRoomRequests,
   GuestDetails,
@@ -469,13 +473,17 @@ const props = defineProps<{
   totalPrice: number;
   paymentMethod: BookingConfirmation["paymentMethod"];
   roomRequests: BookingRoomRequests;
+  /** The server's tax and fee lines */
+  charges?: BookingCharge[];
+  /** Present only when an airport pickup was asked for */
+  flight?: BookingFlight;
 }>();
 
 const isPaid = computed(() => props.paymentMethod === "pay_now");
 const paymentStatus = computed(() => (isPaid.value ? "Paid" : "Due at property"));
 const priceLines = computed(() => [
   { label: "Room Total", amount: props.roomSubtotal },
-  ...getBookingCharges(props.roomSubtotal).map((charge) => ({
+  ...(props.charges ?? getBookingCharges(props.roomSubtotal)).map((charge) => ({
     label: `${charge.label} (${charge.ratePercent}%)`,
     amount: charge.amount,
   })),

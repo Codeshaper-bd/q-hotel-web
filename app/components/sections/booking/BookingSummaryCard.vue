@@ -56,7 +56,7 @@
     </div>
 
     <div class="border-b border-line py-[18px]">
-      <p class="flex items-center gap-2 text-base font-medium text-[#008000]">
+      <p v-if="discounts.length" class="flex items-center gap-2 text-base font-medium text-[#008000]">
         <svg
           class="h-4 w-4 shrink-0"
           viewBox="0 0 16 16"
@@ -69,7 +69,7 @@
         </svg>
         Well done! You're getting a great price.
       </p>
-      <div class="flex items-center justify-between gap-4 text-sm mt-4">
+      <div class="flex items-center justify-between gap-4 text-sm" :class="discounts.length ? 'mt-4' : ''">
         <span class="font-medium uppercase text-[#0F0F10]">Dates</span>
         <span class="text-right">
           <span class="block text-base text-[#373737]">
@@ -105,18 +105,29 @@
       </div>
     </div>
 
-    <div v-if="requestedExtras.length" class="border-b border-line py-[18px]">
+    <div v-if="discounts.length" class="border-b border-line py-[18px]">
+      <div
+        v-for="discount in discounts"
+        :key="discount.name"
+        class="flex items-center justify-between gap-4 text-sm"
+      >
+        <span class="font-medium uppercase text-[#008000]">{{ discount.name }}</span>
+        <span class="text-base text-[#008000]">−{{ formatUsd(discount.amount.amount) }}</span>
+      </div>
+    </div>
+
+    <div v-if="extraLines.length" class="border-b border-line py-[18px]">
       <p class="text-sm font-medium uppercase text-[#0F0F10]">
         Room Request &amp; Accessible
       </p>
       <ul class="mt-3 flex flex-col gap-3">
         <li
-          v-for="extra in requestedExtras"
-          :key="extra"
+          v-for="extra in extraLines"
+          :key="extra.label"
           class="flex items-start justify-between gap-4 text-sm"
         >
-          <span class="text-base text-[#0F0F10]">{{ ROOM_REQUEST_LABELS[extra] ?? extra }}</span>
-          <span class="text-base text-[#373737]">On request</span>
+          <span class="text-base text-[#0F0F10]">{{ extra.label }}</span>
+          <span class="text-base text-[#373737]">{{ extra.note }}</span>
         </li>
       </ul>
     </div>
@@ -140,11 +151,15 @@
       <span class="text-[28px] font-semibold text-[#000000]">Total Amount</span>
       <span class="text-xl font-medium text-[#000000]">{{ formatUsd(totalPrice) }}</span>
     </div>
+    <p v-if="bill?.fees_may_apply" class="mt-3 text-sm text-[#505155]">
+      Some extras have a fee the hotel will confirm.
+    </p>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { Room } from "#shared/types/room";
+import type { RoomBookingBill } from "#shared/types/roomBooking";
 
 const props = defineProps<{
   room: Room;
@@ -157,9 +172,34 @@ const props = defineProps<{
   totalPrice: number;
   /** Ids of the ticked room requests */
   requestedExtras: string[];
+  /** The server's bill; the figures above stand in until it arrives */
+  bill?: RoomBookingBill | null;
 }>();
 
-const charges = computed(() => getBookingCharges(props.roomSubtotal));
+const charges = computed(() =>
+  props.bill
+    ? props.bill.taxes.map((tax) => ({
+        label: tax.name,
+        ratePercent: tax.rate,
+        amount: tax.amount.amount,
+      }))
+    : getBookingCharges(props.roomSubtotal),
+);
+const discounts = computed(() => props.bill?.discounts ?? []);
+/** One line per extra name (a two-room booking lists it once) */
+const extraLines = computed(() => {
+  if (props.bill) {
+    const lines = new Map<string, string>();
+    for (const extra of props.bill.extras) {
+      lines.set(extra.name, extra.pricing === "free" ? "Free" : "Fees may apply");
+    }
+    return [...lines].map(([label, note]) => ({ label, note }));
+  }
+  return props.requestedExtras.map((extra) => ({
+    label: ROOM_REQUEST_LABELS[extra] ?? extra,
+    note: "On request",
+  }));
+});
 const nightsLabel = computed(
   () => `${props.nights} ${props.nights === 1 ? "Night" : "Nights"}`,
 );

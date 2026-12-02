@@ -50,7 +50,10 @@
         <RoomListCard v-for="room in rooms" :key="room.id" :room="room" />
         <BaseEmptyState
           v-if="!rooms.length"
-          description="Our rooms and suites will appear here soon. Contact us for rates and availability."
+          :title="hasQuery ? 'No rooms available for your dates' : 'No rooms to show yet'"
+          :description="hasQuery
+            ? 'Sorry, we have no rooms available for the dates and guests you selected. Please try different dates or fewer guests, or contact us and we will help you find a room.'
+            : 'Our rooms and suites will appear here soon. Contact us for rates and availability.'"
         >
           <BaseArrowCta to="/contact" variant="gold">
             Contact Us

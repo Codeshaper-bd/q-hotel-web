@@ -19,12 +19,12 @@
           </div>
         </div>
 
-        <p class="flex items-center gap-2 text-sm font-medium text-copper">
+        <p v-if="isHeld" class="flex items-center gap-2 text-sm font-medium text-copper">
           <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
             <circle cx="9" cy="9" r="7" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5.5V9l2.5 1.5" />
           </svg>
-          Room(s) held for {{ countdownLabel }}
+          We're holding your rooms: {{ countdownLabel }}
         </p>
       </div>
     </BaseContainer>
@@ -36,6 +36,10 @@ const props = defineProps<{
   checkIn: string
   checkOut: string
   totalPrice: number
+  /** Seconds left on the hold, counted down by the page from the server's figure */
+  secondsLeft: number
+  /** False until the rooms are held */
+  isHeld: boolean
 }>()
 
 const dateRangeLabel = computed(() => {
@@ -43,25 +47,9 @@ const dateRangeLabel = computed(() => {
   return `${formatBookingDay(props.checkIn)} – ${formatBookingDay(props.checkOut)}, ${year}`
 })
 
-// A real countdown, not just copy: 15 minutes, same hold window most PMS
-// integrations use, ticking down for as long as this checkout stays open.
-const HOLD_SECONDS = 15 * 60
-const secondsLeft = ref(HOLD_SECONDS)
-let intervalId: ReturnType<typeof setInterval> | undefined
-
 const countdownLabel = computed(() => {
-  const minutes = Math.floor(secondsLeft.value / 60)
-  const seconds = secondsLeft.value % 60
+  const minutes = Math.floor(props.secondsLeft / 60)
+  const seconds = props.secondsLeft % 60
   return `${minutes}:${String(seconds).padStart(2, '0')}`
-})
-
-onMounted(() => {
-  intervalId = setInterval(() => {
-    secondsLeft.value = Math.max(0, secondsLeft.value - 1)
-  }, 1000)
-})
-
-onBeforeUnmount(() => {
-  clearInterval(intervalId)
 })
 </script>

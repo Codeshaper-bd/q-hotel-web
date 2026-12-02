@@ -50,6 +50,7 @@
 
 <script setup lang="ts">
 import type { Room } from '#shared/types/room'
+import type { BookingCharge } from '~/types/booking'
 
 const props = withDefaults(defineProps<{
   room: Room
@@ -60,6 +61,8 @@ const props = withDefaults(defineProps<{
   roomsCount: number
   guestsCount: number
   roomSubtotal: number
+  /** The server's tax and fee lines */
+  charges?: BookingCharge[]
   totalPrice: number
   requestedExtras?: string[]
   /** "Total Paid" on the confirmation page; a failed attempt never charged
@@ -90,7 +93,7 @@ const rows2 = computed(() => [
     value: 'On request',
   })),
 ])
-const rows3 = computed(() => getBookingCharges(props.roomSubtotal).map(charge => ({
+const rows3 = computed(() => (props.charges ?? getBookingCharges(props.roomSubtotal)).map(charge => ({
   label: `${charge.label} (${charge.ratePercent}%)`,
   value: formatUsd(charge.amount),
 })))

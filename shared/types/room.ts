@@ -12,10 +12,21 @@ export interface RoomFeatureGroup {
   items: string[]
 }
 
+/** What a dated search found for this room type */
+export interface RoomAvailability {
+  nights: number
+  /** Rooms of this type free for the whole stay */
+  freeRooms: number
+  /** Total for the stay and the rooms asked for, in USD */
+  stayTotalUsd: number | null
+}
+
 /** Room/suite domain model, normalized from the room types API. */
 export interface Room {
   /** The room type's slug, as used in booking links */
   id: string
+  /** The backend's numeric id, which holds and bookings are made with */
+  typeId: number
   /** Short label for filters/tabs */
   tabLabel: string
   name: string
@@ -29,6 +40,8 @@ export interface Room {
   /** Never empty: a placeholder stands in when none is uploaded */
   images: RoomImage[]
   featureGroups: RoomFeatureGroup[]
+  /** Present only for a dated search */
+  availability: RoomAvailability | null
 }
 
 export interface RoomTypesResponse {

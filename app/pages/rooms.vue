@@ -41,8 +41,14 @@ useSeoMetaData({
 });
 
 const route = useRoute();
+
+// The URL is the source of truth for the search: the list below follows it
+const initialQuery = computed(
+  () => parseBookingRouteQuery(route.query) ?? undefined,
+);
+
 const [rooms, faqs] = await Promise.all([
-  useRoomTypes(),
+  useRoomTypes(initialQuery),
   useFaqGroup("rooms-suites"),
 ]);
 
@@ -61,16 +67,7 @@ onBeforeUnmount(() => {
   wideQuery?.removeEventListener("change", syncPhone);
 });
 
-// The URL is the source of truth for what this console displays: a plain
-// nav link to /rooms carries no query, so it correctly shows no stale
-// selection even if a search was made earlier in the session.
-const initialQuery = computed(
-  () => parseBookingRouteQuery(route.query) ?? undefined,
-);
-
 function handleSearch(query: BookingSearchQuery) {
-  // OPERA PMS availability/rate integration lands here; until then the
-  // listing below stays the same static catalog regardless of the query.
   useState<BookingSearchQuery | null>(
     "booking-search-draft",
     () => null,

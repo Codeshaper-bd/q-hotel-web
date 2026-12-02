@@ -1,4 +1,4 @@
-import type { Room, RoomFeatureGroup, RoomImage } from '#shared/types/room'
+import type { Room, RoomAvailability, RoomFeatureGroup, RoomImage } from '#shared/types/room'
 
 /** Rates are requested in USD, the currency the site prices and totals stays in */
 export const ROOM_TYPES_CURRENCY_QUERY = 'currency=USD'
@@ -29,6 +29,16 @@ function toFeatureGroup(value: unknown): RoomFeatureGroup | null {
   }
 }
 
+function toAvailability(value: unknown): RoomAvailability | null {
+  if (!isRecord(value) || typeof value.nights !== 'number' || typeof value.free_rooms !== 'number') return null
+
+  const total = isRecord(value.stay_total) && value.stay_total.currency === 'USD' && typeof value.stay_total.amount === 'number'
+    ? value.stay_total.amount
+    : null
+
+  return { nights: value.nights, freeRooms: value.free_rooms, stayTotalUsd: total }
+}
+
 /** Returns null for a room that lacks what a card and checkout need. */
 export function toRoom(value: unknown): Room | null {
   if (!isRecord(value) || !isRecord(value.nightly_rate)) return null
@@ -36,7 +46,7 @@ export function toRoom(value: unknown): Room | null {
   const slug = toText(value.slug)
   const name = toText(value.name)
   const { amount, currency } = value.nightly_rate
-  if (!slug || !name || typeof amount !== 'number' || currency !== 'USD') return null
+  if (typeof value.id !== 'number' || !slug || !name || typeof amount !== 'number' || currency !== 'USD') return null
 
   const images = toList(value.images)
     .map(image => toRoomImage(image, name))
@@ -44,6 +54,7 @@ export function toRoom(value: unknown): Room | null {
 
   return {
     id: slug,
+    typeId: value.id,
     tabLabel: name,
     name,
     description: toText(value.short_description) ?? '',
@@ -55,6 +66,7 @@ export function toRoom(value: unknown): Room | null {
     images: images.length ? images : [{ src: PLACEHOLDER_IMAGE_SRC, alt: name }],
     featureGroups: toList(value.feature_groups)
       .map(toFeatureGroup)
-      .filter(group => group !== null)
+      .filter(group => group !== null),
+    availability: toAvailability(value.availability)
   }
 }

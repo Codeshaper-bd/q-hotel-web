@@ -19,6 +19,8 @@
           :total-price="totalPrice"
           :payment-method="paymentMethod"
           :room-requests="roomRequests"
+          :charges="charges"
+          :flight="flight"
         />
 
         <div class="mt-8 lg:mt-0">
@@ -32,6 +34,7 @@
             :guests-count="guestsCount"
             :room-subtotal="roomSubtotal"
             :total-price="totalPrice"
+            :charges="charges"
             :requested-extras="roomRequests.additionalRequests"
             :total-label="paymentMethod === 'pay_now' ? 'Total Paid' : 'Total Due'"
           />
@@ -140,6 +143,8 @@ const roomSubtotal = computed(
 const totalPrice = computed(
   () => confirmation.value?.totalPrice ?? fallbackPrice.value.totalPrice,
 );
+const charges = computed(() => confirmation.value?.charges);
+const flight = computed(() => confirmation.value?.flight);
 const paymentMethod = computed(
   () => confirmation.value?.paymentMethod ?? "pay_now",
 );

@@ -41,16 +41,16 @@ const props = defineProps<{
 
 const steps = computed(() => [
   {
-    title: 'Reservation Confirmed',
-    description: 'Your booking has been confirmed.',
+    title: 'Booking Request Received',
+    description: 'Your request has been sent to the hotel.',
     date: props.confirmedAtLabel,
     done: true,
   },
   {
-    title: 'Confirmation Email Sent',
-    description: "We've emailed your confirmation.",
-    date: props.confirmedAtLabel,
-    done: true,
+    title: 'Hotel Confirmation',
+    description: 'The hotel will contact you soon to confirm your booking.',
+    date: 'Pending',
+    done: false,
   },
   {
     title: 'Check-in',

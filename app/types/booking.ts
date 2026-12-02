@@ -58,7 +58,20 @@ export interface BookingConfirmation {
   roomSubtotal: number
   taxes: number
   totalPrice: number
+  /** The server's tax and fee lines; absent only for older, local-only data */
+  charges?: BookingCharge[]
+  /** Set when the guest asked for an airport pickup */
+  flight?: BookingFlight
   confirmedAt: string
+}
+
+export interface BookingFlight {
+  airline: string
+  flightNumber: string
+  /** ISO date */
+  arrivalDate: string
+  /** HH:MM */
+  arrivalTime: string
 }
 
 /**

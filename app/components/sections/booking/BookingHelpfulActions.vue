@@ -45,28 +45,6 @@
           />
         </svg>
       </button>
-      <!-- Resend requires an email service; lands with the PMS/notifications
-           integration, not something the browser can do on its own -->
-      <button
-        type="button"
-        class="flex items-center justify-between border border-line px-6 py-3.5 text-sm font-medium uppercase tracking-[0.04em] text-ink transition-colors duration-fast hover:border-ink/40"
-      >
-        Email Confirmation Again
-        <svg
-          class="h-4 w-4"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M2.25 6.75A2.25 2.25 0 014.5 4.5h15a2.25 2.25 0 012.25 2.25m-19.5 0v10.5A2.25 2.25 0 004.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75m-19.5 0l9.75 6.75 9.75-6.75"
-          />
-        </svg>
-      </button>
       <button
         type="button"
         class="flex items-center justify-between border border-line px-6 py-3.5 text-sm font-medium uppercase tracking-[0.04em] text-ink transition-colors duration-fast hover:border-ink/40"

@@ -37,12 +37,12 @@
           id="confirmed-title"
           class="hero-title font-display text-paper font-semibold"
         >
-          Booking Confirmed
+          Booking Request Received
         </h1>
 
         <p class="max-w-xl text-sm font-medium text-white md:text-base">
-          Thank you, {{ guestFirstName }}! Your reservation has been
-          successfully confirmed. We've sent the confirmation details to
+          Thank you, {{ guestFirstName }}! The hotel will contact you soon to
+          confirm your booking, using
           <span class="text-[#E9C588]">{{ guestEmail }}</span
           >.
         </p>
@@ -50,7 +50,7 @@
         <p
           class="border border-paper/25 px-6 py-2.5 text-base font-normal uppercase  text-white "
         >
-          Reservation # {{ reservationNumber }}
+          Booking Code # {{ reservationNumber }}
         </p>
 
         <div class="mt-7 flex flex-wrap items-center justify-center gap-4">
