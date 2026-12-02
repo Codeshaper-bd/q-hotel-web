@@ -37,12 +37,11 @@
           id="confirmed-title"
           class="hero-title font-display text-paper font-semibold"
         >
-          Booking Request Received
+          {{ heading }}
         </h1>
 
         <p class="max-w-xl text-sm font-medium text-white md:text-base">
-          Thank you, {{ guestFirstName }}! The hotel will contact you soon to
-          confirm your booking, using
+          {{ message }}
           <span class="text-[#E9C588]">{{ guestEmail }}</span
           >.
         </p>
@@ -60,12 +59,14 @@
           <button
             type="button"
             class="group inline-flex items-stretch border border-[#EED4A3] text-[#EED4A3] transition-colors duration-fast hover:border-paper/60"
-            @click="downloadInvoice"
+            :disabled="downloadingInvoice"
+            :aria-busy="downloadingInvoice"
+            @click="emit('download-invoice')"
           >
             <span
               class="flex items-center px-6 py-2.5 text-[15px] font-medium uppercase"
             >
-              Download Invoice
+              {{ downloadingInvoice ? 'Downloading…' : 'Download Invoice' }}
             </span>
             <span
               class="flex items-center border border-[#EED4A3] px-3.5"
@@ -88,21 +89,30 @@
             </span>
           </button>
         </div>
+        <p v-if="invoiceError" role="alert" class="max-w-xl text-sm text-white">{{ invoiceError }}</p>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   guestFirstName: string;
   guestEmail: string;
   reservationNumber: string;
+  status: string;
+  downloadingInvoice?: boolean;
+  invoiceError?: string;
 }>();
+const emit = defineEmits<{ 'download-invoice': [] }>();
 
-// No PDF invoice service exists yet; the browser's print-to-PDF is a
-// reasonable stand-in until real invoice generation lands with the PMS work
-function downloadInvoice() {
-  window.print();
-}
+const heading = computed(() => props.status === 'pending'
+  ? 'Booking Request Received'
+  : `Booking ${bookingStatusLabel(props.status)}`);
+const message = computed(() => {
+  if (props.status === 'pending') return `Thank you, ${props.guestFirstName}! The hotel will contact you soon to confirm your booking, using `;
+  if (props.status === 'confirmed') return `Thank you, ${props.guestFirstName}! Your booking is confirmed. Your contact email is `;
+  return `${props.guestFirstName}, your booking status is ${bookingStatusLabel(props.status).toLowerCase()}. Your contact email is `;
+});
+
 </script>

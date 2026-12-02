@@ -31,6 +31,13 @@ export interface RoomHold {
   hold_minutes: number
 }
 
+export interface RoomBookingExtra {
+  name: string
+  pricing: 'free' | 'on_request'
+  fee_pending: boolean
+  amount: BackendPrice
+}
+
 export interface RoomBookingBill {
   nights: number
   rooms_count: number
@@ -38,8 +45,9 @@ export interface RoomBookingBill {
   room_total: BackendPrice
   discounts: { name: string, type: string, value: number, amount: BackendPrice }[]
   discount_total: BackendPrice
-  extras: { room: number, name: string, pricing: 'free' | 'on_request', amount: BackendPrice }[]
+  extras: (RoomBookingExtra & { room: number })[]
   fees_may_apply: boolean
+  extras_total: BackendPrice
   subtotal: BackendPrice
   taxes: { name: string, rate: number, amount: BackendPrice }[]
   tax_total: BackendPrice
@@ -52,14 +60,57 @@ export interface RoomBookingQuote {
   bill: RoomBookingBill
 }
 
+export interface RoomBookingLookup {
+  booking_code: string
+  email: string
+  currency?: string
+}
+
 export interface RoomBookingCreated {
   booking_code: string
   status: string
+  confirmed_at: string | null
+  cancelled_at: string | null
+  status_history: { status: string, at: string | null }[]
+  room_type: { id: number, slug: string, name: string, image_url: string | null }
   check_in: string
   check_out: string
+  nights: number
+  rooms_count: number
   adults: number
   children: number
-  guest: { first_name: string, last_name: string, email: string, phone: string }
+  guest: {
+    first_name: string
+    last_name: string
+    email: string
+    phone: string
+    country: { id: number, name: string }
+  }
+  requests: {
+    smoking_preference: 'non_smoking' | 'smoking'
+    needs_accessible_room: boolean
+    early_check_in_time: string | null
+    note: string | null
+  }
+  airport_pickup: {
+    airline: string | null
+    flight_number: string | null
+    arrival_date: string | null
+    arrival_time: string | null
+  } | null
+  rooms: { position: number, room_number: string | null, extras: RoomBookingExtra[] }[]
   bill: RoomBookingBill
+  payment: {
+    status: string
+    paid: BackendPrice
+    due: BackendPrice
+    payments: {
+      type: string
+      method: string
+      method_label: string
+      amount: BackendPrice
+      paid_at: string
+    }[]
+  }
   created_at: string
 }

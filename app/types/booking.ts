@@ -44,31 +44,8 @@ export interface BookingPrice {
   totalPrice: number
 }
 
-/**
- * A completed checkout, handed from /booking to /booking-confirmed.
- * Static/local only — no PMS or payment gateway sits behind it yet.
- */
-export interface BookingConfirmation {
-  reservationNumber: string
-  roomId: string
-  guest: GuestDetails
-  paymentMethod: 'pay_now' | 'pay_at_property'
-  roomRequests: BookingRoomRequests
-  checkIn: string
-  checkOut: string
-  roomsCount: number
-  guestsCount: number
-  roomSubtotal: number
-  taxes: number
-  totalPrice: number
-  /** Code of the currency every amount here is in, e.g. "BDT" */
-  currency?: string
-  /** The server's tax and fee lines; absent only for older, local-only data */
-  charges?: BookingCharge[]
-  /** Set when the guest asked for an airport pickup */
-  flight?: BookingFlight
-  confirmedAt: string
-}
+/** The complete response from the successful booking request. */
+export type BookingConfirmation = import('#shared/types/roomBooking').RoomBookingCreated
 
 export interface BookingFlight {
   airline: string
@@ -81,8 +58,8 @@ export interface BookingFlight {
 
 /**
  * A declined/cancelled checkout attempt, handed from /booking to
- * /payment-failed. Same shape as BookingConfirmation plus the failure
- * context; a real gateway integration will populate `failureReason`.
+ * /payment-failed. Keeps the attempted stay and failure context;
+ * a real gateway integration will populate `failureReason`.
  */
 export interface PaymentFailure {
   attemptReference: string

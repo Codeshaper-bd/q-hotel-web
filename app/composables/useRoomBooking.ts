@@ -90,8 +90,12 @@ export function useRoomBooking(room: Ref<Room | null>, stay: Ref<BookingStay>) {
   }
 
   function remember(token: string | null) {
-    if (token) sessionStorage.setItem(HOLD_TOKEN_KEY, JSON.stringify({ token, stay: currentStay() } satisfies SavedHold))
-    else sessionStorage.removeItem(HOLD_TOKEN_KEY)
+    try {
+      if (token) sessionStorage.setItem(HOLD_TOKEN_KEY, JSON.stringify({ token, stay: currentStay() } satisfies SavedHold))
+      else sessionStorage.removeItem(HOLD_TOKEN_KEY)
+    } catch {
+      // Storage may be blocked; the active hold and submission still work.
+    }
   }
 
   function holdFailed(error: unknown) {

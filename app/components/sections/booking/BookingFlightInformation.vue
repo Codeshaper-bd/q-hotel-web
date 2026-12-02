@@ -36,14 +36,14 @@ function formatTime(value: string) {
 const details = computed(() =>
   props.flight
     ? {
-        airline: props.flight.airline,
-        flightNumber: props.flight.flightNumber,
-        arrivalDate: new Date(`${props.flight.arrivalDate}T00:00:00`).toLocaleDateString("en-US", {
+        airline: props.flight.airline || '—',
+        flightNumber: props.flight.flightNumber || '—',
+        arrivalDate: props.flight.arrivalDate ? new Date(`${props.flight.arrivalDate}T00:00:00`).toLocaleDateString("en-US", {
           month: "short",
           day: "numeric",
           year: "numeric",
-        }),
-        arrivalTime: formatTime(props.flight.arrivalTime),
+        }) : '—',
+        arrivalTime: props.flight.arrivalTime ? formatTime(props.flight.arrivalTime) : '—',
       }
     : {
         airline: "Emirates",

@@ -24,7 +24,7 @@
       </svg>
     </button>
 
-    <!-- Carries the value into the form and lets `required` show the browser's own message -->
+    <!-- Carries the value and required constraint into the booking form's validation. -->
     <input
       type="text"
       :name="name"

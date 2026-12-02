@@ -24,6 +24,7 @@
       </div>
 
       <form
+        novalidate
         :inert="isStayLost"
         :class="{ 'opacity-50': isStayLost }"
         class="mt-10 lg:grid lg:grid-cols-[1fr_36rem] lg:items-start lg:gap-8"
@@ -75,9 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import type { BookingConfirmation, BookingRoomRequests, BookingSearchQuery } from "~/types/booking";
-import type { CountriesResponse } from "#shared/types/contact";
-import type { BookingExtrasResponse } from "#shared/types/roomBooking";
+import type { BookingSearchQuery } from "~/types/booking";
 import { parseBookingRouteQuery } from "#imports";
 
 // Checkout: never worth indexing, and query-param room variants would
@@ -147,13 +146,6 @@ const totalPrice = computed(
   () => booking.quote.value?.bill.total.amount ?? price.value.totalPrice,
 );
 
-const { data: extrasData } = useFetch<BookingExtrasResponse>("/api/booking-extras", {
-  key: "booking-extras",
-});
-const { data: countriesData } = useFetch<CountriesResponse>("/api/countries", {
-  key: "countries",
-});
-
 const isStayLost = computed(() =>
   ["unavailable", "expired", "error"].includes(booking.holdStatus.value),
 );
@@ -176,21 +168,37 @@ const submitMessage = computed(() => {
   const other = Object.entries(booking.submitErrors.value)
     .filter(([field]) => !FIELD_MESSAGE_KEYS.includes(field))
     .map(([, message]) => message);
-  return [booking.submitMessage.value, ...other].filter(Boolean).join(" ");
+  return [validationMessage.value, booking.submitMessage.value, ...other].filter(Boolean).join(" ");
 });
-
-const confirmation = useState<BookingConfirmation | null>(
-  "booking-confirmation",
-  () => null,
-);
 
 // Payment is at the property: staff confirm the request and contact the guest
 const paymentMethod = ref<'pay_now' | 'pay_at_property'>('pay_at_property');
+const validationMessage = ref('');
 
 async function handleSubmit(event: Event) {
   if (!room.value || isSubmitDisabled.value) return;
 
-  const formData = new FormData(event.target as HTMLFormElement);
+  const form = event.currentTarget as HTMLFormElement;
+  validationMessage.value = '';
+  // Custom date/time controls cancel native invalid popups. Validate here so
+  // those controls cannot silently prevent the submit handler from running.
+  if (!form.checkValidity()) {
+    const invalidFields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:invalid, select:invalid'));
+    const names: Record<string, string> = {
+      firstName: 'First name', lastName: 'Last name', email: 'Email address',
+      phone: 'Phone number', country: 'Country / Region', airline: 'Airline',
+      flightNumber: 'Flight number', arrivalDate: 'Arrival date',
+      arrivalTime: 'Arrival time', earlyCheckInTime: 'Preferred check-in time',
+    };
+    validationMessage.value = `Please complete or correct: ${invalidFields.map(field => names[field.name] ?? field.name).join(', ')}.`;
+    const first = invalidFields[0];
+    const control = first?.getAttribute('aria-hidden') === 'true'
+      ? first.parentElement?.querySelector<HTMLButtonElement>('button')
+      : first;
+    control?.focus();
+    return;
+  }
+  const formData = new FormData(form);
   const readField = (name: string) => String(formData.get(name) ?? "").trim();
 
   // Early check-in and accessible room are booking-level; extras are per room
@@ -220,63 +228,14 @@ async function handleSubmit(event: Event) {
   });
   if (!created) return;
 
-  const extraNames = new Map(
-    (extrasData.value?.extras ?? []).map((extra) => [String(extra.id), extra.name]),
-  );
-  const countryName =
-    countriesData.value?.countries.find(
-      (country) => String(country.id) === readField("country"),
-    )?.name ?? "";
-
-  confirmation.value = {
-    reservationNumber: created.booking_code,
-    roomId: room.value.id,
-    guest: {
-      firstName: created.guest.first_name,
-      lastName: created.guest.last_name,
+  await navigateTo({
+    path: "/booking-confirmed",
+    query: {
+      booking_code: created.booking_code,
       email: created.guest.email,
-      phoneCountryCode: readField("phoneCountryCode"),
-      phone: readField("phone"),
-      country: countryName,
-      note: readField("note"),
+      currency: created.bill.total.currency,
     },
-    paymentMethod: "pay_at_property",
-    roomRequests: {
-      smokingPreference: readField("smokingPreference") as BookingRoomRequests["smokingPreference"],
-      additionalRequests: [...picked],
-      roomExtras: Array.from({ length: roomsCount.value }, (_, index) =>
-        (booking.extrasByRoom.value[index] ?? []).map(
-          (id) => extraNames.get(String(id)) ?? String(id),
-        ),
-      ),
-      earlyCheckInTime: readField("earlyCheckInTime"),
-      specialRequest: readField("specialRequest"),
-    },
-    checkIn: created.check_in,
-    checkOut: created.check_out,
-    roomsCount: roomsCount.value,
-    guestsCount: guestsCount.value,
-    roomSubtotal: created.bill.room_total.amount,
-    taxes: created.bill.tax_total.amount,
-    totalPrice: created.bill.total.amount,
-    currency: created.bill.total.currency,
-    charges: created.bill.taxes.map((tax) => ({
-      label: tax.name,
-      ratePercent: tax.rate,
-      amount: tax.amount.amount,
-    })),
-    flight: wantsPickup
-      ? {
-          airline: readField("airline"),
-          flightNumber: readField("flightNumber"),
-          arrivalDate: readField("arrivalDate"),
-          arrivalTime: readField("arrivalTime"),
-        }
-      : undefined,
-    confirmedAt: created.created_at,
-  };
-
-  await navigateTo("/booking-confirmed");
+  });
 }
 </script>
 

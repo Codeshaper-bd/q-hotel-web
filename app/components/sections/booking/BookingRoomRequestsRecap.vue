@@ -122,7 +122,7 @@
     <p class="text-sm uppercase mt-8 font-medium text-[#505155]">
       Special Request
     </p>
-    <p class="mt-2.5 text-sm text-[#0F0F10]">{{ requests.specialRequest || "None" }}</p>
+    <p class="mt-2.5 whitespace-pre-line text-sm text-[#0F0F10]">{{ requests.specialRequest || "None" }}</p>
   </div>
 </template>
 

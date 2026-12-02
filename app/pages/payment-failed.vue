@@ -63,8 +63,7 @@ useSeoMetaData({
 const rooms = await useRoomTypes()
 const failure = useState<PaymentFailure | null>('payment-failure', () => null)
 
-// Same fallback philosophy as /booking-confirmed: a direct visit (a shared
-// link, a bookmark) still renders a coherent page
+// Legacy local payment-failure preview values for a direct visit.
 const FALLBACK_GUEST: GuestDetails = {
   firstName: 'Guest',
   lastName: '',

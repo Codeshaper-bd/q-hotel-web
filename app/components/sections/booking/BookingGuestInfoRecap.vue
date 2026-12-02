@@ -24,7 +24,7 @@
     </div>
     <div>
       <p class="text-xs font-medium uppercase tracking-[0.06em] text-ink/50">Special Request</p>
-      <p class="mt-1 text-sm text-ink">{{ guest.note || 'None' }}</p>
+      <p class="mt-1 whitespace-pre-line text-sm text-ink">{{ guest.note || 'None' }}</p>
     </div>
   </div>
 </template>

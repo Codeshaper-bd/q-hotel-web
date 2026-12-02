@@ -168,7 +168,7 @@
         Guests
       </p>
       <p class="mt-2 text-sm text-ink">
-        {{ guestsCount }} {{ guestsCount === 1 ? "Adult" : "Adults" }}
+        {{ guestsLabel || `${guestsCount} ${guestsCount === 1 ? 'Guest' : 'Guests'}` }}
       </p>
     </div>
     <div>
@@ -220,6 +220,7 @@ withDefaults(
     checkOut: string;
     nights: number;
     guestsCount: number;
+    guestsLabel?: string;
     roomName: string;
     checkInTime?: string;
     checkOutTime?: string;

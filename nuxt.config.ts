@@ -50,7 +50,10 @@ export default defineNuxtConfig({
   routeRules: {
     // Cached and re-rendered in the background, so admin edits to the hero
     // appear within about a minute without a rebuild
-    '/': { swr: 60 }
+    '/': { swr: 60 },
+    '/booking-confirmed': { headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } },
+    '/api/room-bookings/lookup': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/api/room-bookings/invoice': { headers: { 'Cache-Control': 'private, no-store' } }
   },
   vite: {
     // MapLibre spawns its web worker relative to its own module URL; Vite's

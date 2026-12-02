@@ -6,9 +6,11 @@
       <button
         type="button"
         class="flex items-center justify-between border border-line px-6 py-3.5 text-sm font-medium uppercase tracking-[0.04em] text-ink transition-colors duration-fast hover:border-ink/40"
-        @click="print"
+        :disabled="downloadingInvoice"
+        :aria-busy="downloadingInvoice"
+        @click="emit('download-invoice')"
       >
-        Download Invoice
+        {{ downloadingInvoice ? 'Downloading…' : 'Download Invoice' }}
         <svg
           class="h-4 w-4"
           viewBox="0 0 24 24"
@@ -68,6 +70,8 @@
       </button>
     </div>
 
+    <p v-if="invoiceError" role="alert" class="mt-4 text-sm text-copper">{{ invoiceError }}</p>
+
     <h3 class="mt-10 font-display text-2xl text-ink sm:text-3xl">
       Explore More
     </h3>
@@ -116,7 +120,10 @@ const props = defineProps<{
   roomName: string;
   checkIn: string;
   checkOut: string;
+  downloadingInvoice?: boolean;
+  invoiceError?: string;
 }>();
+const emit = defineEmits<{ 'download-invoice': [] }>();
 
 const exploreLinks = [
   {
@@ -136,8 +143,7 @@ const exploreLinks = [
   },
 ];
 
-// No PDF invoice service exists yet; the browser's print-to-PDF stands in
-// until real invoice generation lands with the PMS work
+// Printing the page remains a separate action from downloading the API invoice.
 function print() {
   window.print();
 }
