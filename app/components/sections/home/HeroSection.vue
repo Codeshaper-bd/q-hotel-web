@@ -3,7 +3,7 @@
     id="hero"
     ref="sectionRef"
     aria-labelledby="home-title"
-    class="relative flex h-[100svh] flex-col justify-end bg-night text-paper max-md:has-[[role=dialog]]:z-[39]"
+    class="relative z-30 flex h-[100svh] flex-col justify-end bg-night text-paper max-md:has-[[role=dialog]]:z-[39]"
   >
     <!-- The clip lives here, not on the section, so booking panels are never
          cut off -->
