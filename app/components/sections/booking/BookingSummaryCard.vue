@@ -50,7 +50,7 @@
         <span class="font-medium uppercase tracking-[0.06em] text-ink"
           >Total Price</span
         >
-        <span class="text-base text-[#373737]">{{ formatUsd(totalPrice) }}</span
+        <span class="text-base text-[#373737]">{{ formatMoney(totalPrice) }}</span
         >
       </div>
     </div>
@@ -98,10 +98,10 @@
         <span>
           <span class="font-medium uppercase text-[#0F0F10]">{{ nightsLabel }} Stay</span>
           <span class="mt-1.5 block text-sm text-ink/55">
-            {{ formatUsd(room.nightlyRateUsd) }} × {{ nightsLabel }}<template v-if="roomsCount > 1"> × {{ roomsCount }} Rooms</template>
+            {{ formatMoney(room.nightlyRate) }} × {{ nightsLabel }}<template v-if="roomsCount > 1"> × {{ roomsCount }} Rooms</template>
           </span>
         </span>
-        <span class="mt-auto block text-base text-[#0F0F10]">{{ formatUsd(roomSubtotal) }}</span>
+        <span class="mt-auto block text-base text-[#0F0F10]">{{ formatMoney(roomSubtotal) }}</span>
       </div>
     </div>
 
@@ -112,7 +112,7 @@
         class="flex items-center justify-between gap-4 text-sm"
       >
         <span class="font-medium uppercase text-[#008000]">{{ discount.name }}</span>
-        <span class="text-base text-[#008000]">−{{ formatUsd(discount.amount.amount) }}</span>
+        <span class="text-base text-[#008000]">−{{ formatMoney(discount.amount.amount) }}</span>
       </div>
     </div>
 
@@ -142,14 +142,14 @@
           <span class="font-medium uppercase text-[#0F0F10]"
             >{{ charge.label }} ({{ charge.ratePercent }}%)</span
           >
-          <span class="text-base text-[#373737]">{{ formatUsd(charge.amount) }}</span>
+          <span class="text-base text-[#373737]">{{ formatMoney(charge.amount) }}</span>
         </div>
       </div>
     </div>
 
     <div class="flex items-center justify-between gap-4 py-[18px] pb-0">
       <span class="text-[28px] font-semibold text-[#000000]">Total Amount</span>
-      <span class="text-xl font-medium text-[#000000]">{{ formatUsd(totalPrice) }}</span>
+      <span class="text-xl font-medium text-[#000000]">{{ formatMoney(totalPrice) }}</span>
     </div>
     <p v-if="bill?.fees_may_apply" class="mt-3 text-sm text-[#505155]">
       Some extras have a fee the hotel will confirm.

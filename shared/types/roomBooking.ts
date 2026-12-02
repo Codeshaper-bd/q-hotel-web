@@ -9,7 +9,7 @@ export interface BookingExtrasResponse {
   extras: BookingExtra[]
 }
 
-/** Amount in the requested currency (the site asks for USD) */
+/** Amount in the requested currency (USD unless the visitor picked another) */
 export interface BackendPrice {
   amount: number
   currency: string

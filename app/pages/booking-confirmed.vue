@@ -135,7 +135,7 @@ const nights = computed(() =>
 const roomsCount = computed(() => confirmation.value?.roomsCount ?? 1);
 const guestsCount = computed(() => confirmation.value?.guestsCount ?? 2);
 const fallbackPrice = computed(() =>
-  calculateBookingPrice(room.value?.nightlyRateUsd ?? 0, nights.value, roomsCount.value),
+  calculateBookingPrice(room.value?.nightlyRate ?? 0, nights.value, roomsCount.value),
 );
 const roomSubtotal = computed(
   () => confirmation.value?.roomSubtotal ?? fallbackPrice.value.roomSubtotal,
@@ -143,6 +143,16 @@ const roomSubtotal = computed(
 const totalPrice = computed(
   () => confirmation.value?.totalPrice ?? fallbackPrice.value.totalPrice,
 );
+// The amounts are in the currency the booking was made in, whatever the
+// switcher says afterwards
+const pinnedCurrency = useState<string | null>("currency-pinned", () => null);
+watchEffect(() => {
+  pinnedCurrency.value = confirmation.value?.currency ?? null;
+});
+onBeforeUnmount(() => {
+  pinnedCurrency.value = null;
+});
+
 const charges = computed(() => confirmation.value?.charges);
 const flight = computed(() => confirmation.value?.flight);
 const paymentMethod = computed(

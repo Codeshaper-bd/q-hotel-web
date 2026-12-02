@@ -108,7 +108,7 @@
             <span
               class="self-start border border-paper/70 px-3 pb-1 pt-2 text-sm font-semibold uppercase text-paper"
             >
-              ${{ room.nightlyRateUsd }} ++ / Night
+              {{ formatMoney(room.nightlyRate, { whole: true }) }} ++ / Night
             </span>
 
             <h3

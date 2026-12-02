@@ -123,7 +123,7 @@
                 <span
                   class="self-start border border-sand px-[13px] pb-[5px] pt-[9px] text-base leading-6"
                 >
-                  ${{ room.nightlyRateUsd }} ++ / Night
+                  {{ formatMoney(room.nightlyRate, { whole: true }) }} ++ / Night
                 </span>
 
                 <h3

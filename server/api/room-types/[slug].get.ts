@@ -9,7 +9,14 @@ export default defineEventHandler(async (event): Promise<RoomTypeResponse> => {
   }
 
   try {
-    const payload = await fetchFromBackend(event, `/room-types/${slug}?${ROOM_TYPES_CURRENCY_QUERY}`)
+    const requested = toCurrencyCode(getQuery(event).currency)
+    // An unknown currency (422) is priced in USD instead
+    const payload = await fetchFromBackend(event, `/room-types/${slug}?currency=${requested}`).catch((error) => {
+      if (requested !== 'USD' && isRecord(error) && error.statusCode === 422) {
+        return fetchFromBackend(event, `/room-types/${slug}?currency=USD`)
+      }
+      throw error
+    })
     const room = isRecord(payload) ? toRoom(payload.data) : null
     if (!room) {
       throw new Error('Unexpected response shape')

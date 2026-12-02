@@ -7,17 +7,19 @@ import type { BookingSearchQuery } from '~/types/booking'
  * enough rooms free for the dates are listed, and refetches when it changes.
  */
 export async function useRoomTypes(search?: MaybeRefOrGetter<BookingSearchQuery | undefined>) {
+  const { code: currency } = useCurrency()
   const query = computed(() => {
     const stay = toValue(search)
     return stay
       ? {
+          currency: currency.value,
           checkIn: stay.checkIn,
           checkOut: stay.checkOut,
           rooms: stay.rooms,
           adults: stay.adults,
           children: stay.children
         }
-      : {}
+      : { currency: currency.value }
   })
 
   const { data } = await useFetch<RoomTypesResponse>('/api/room-types', {

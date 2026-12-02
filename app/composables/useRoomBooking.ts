@@ -35,6 +35,7 @@ function messageOf(error: unknown, fallback: string): string {
  * server whenever the extras change, and the booking is sent with the hold.
  */
 export function useRoomBooking(room: Ref<Room | null>, stay: Ref<BookingStay>) {
+  const { code: currency } = useCurrency()
   const hold = ref<RoomHold | null>(null)
   const holdStatus = ref<HoldStatus>('idle')
   const holdMessage = ref('')
@@ -178,7 +179,7 @@ export function useRoomBooking(room: Ref<Room | null>, stay: Ref<BookingStay>) {
           children: stay.value.children,
           rooms: roomsPayload(),
           hold_token: hold.value?.hold_token,
-          currency: 'USD'
+          currency: currency.value
         }
       })
       if (run !== quoteRun) return
@@ -189,6 +190,11 @@ export function useRoomBooking(room: Ref<Room | null>, stay: Ref<BookingStay>) {
       quoteMessage.value = messageOf(error, 'We could not work out the price. Please try again.')
     }
   }
+
+  // A new currency means a new bill
+  watch(currency, () => {
+    if (holdStatus.value === 'held') void refreshQuote()
+  })
 
   // Re-quoted shortly after the last tick, so a few quick changes cost one call
   let quoteTimer: ReturnType<typeof setTimeout> | undefined
@@ -234,7 +240,7 @@ export function useRoomBooking(room: Ref<Room | null>, stay: Ref<BookingStay>) {
           children: stay.value.children,
           rooms: roomsPayload(),
           hold_token: hold.value.hold_token,
-          currency: 'USD',
+          currency: currency.value,
           ...details
         }
       })

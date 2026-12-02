@@ -17,8 +17,8 @@ export interface RoomAvailability {
   nights: number
   /** Rooms of this type free for the whole stay */
   freeRooms: number
-  /** Total for the stay and the rooms asked for, in USD */
-  stayTotalUsd: number | null
+  /** Total for the stay and the rooms asked for, in the requested currency */
+  stayTotal: number | null
 }
 
 /** Room/suite domain model, normalized from the room types API. */
@@ -32,8 +32,10 @@ export interface Room {
   name: string
   description: string
   overview: string | null
-  /** Display-only nightly rate; live availability arrives with the PMS integration */
-  nightlyRateUsd: number
+  /** Nightly rate in `currency` */
+  nightlyRate: number
+  /** Code of the currency the amounts are in, e.g. "USD" */
+  currency: string
   areaSqFt: number | null
   maxOccupancy: number
   bedType: string | null

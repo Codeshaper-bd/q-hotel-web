@@ -26,21 +26,34 @@ function toSearchParams(query: Record<string, unknown>): string {
 
 export default defineEventHandler(async (event): Promise<RoomTypesResponse> => {
   const search = toSearchParams(getQuery(event))
+  const requested = toCurrencyCode(getQuery(event).currency)
 
-  try {
+  async function load(currency: string) {
     const payload = await fetchFromBackend(
       event,
-      `/room-types?${ROOM_TYPES_CURRENCY_QUERY}${search ? `&${search}` : ''}`
+      `/room-types?currency=${currency}${search ? `&${search}` : ''}`
     )
     if (!isRecord(payload) || !Array.isArray(payload.data)) {
       throw new Error('Unexpected response shape')
     }
 
     return { rooms: payload.data.map(toRoom).filter(room => room !== null) }
+  }
+
+  try {
+    return await load(requested)
   } catch (error) {
     // The backend rejects impossible searches (past dates, stays over 30
-    // nights) with 422: nothing can match, which is not an outage
+    // nights) and unknown currencies with 422
     const status = isRecord(error) ? (error.statusCode ?? error.status) : undefined
+    if (status === 422 && requested !== 'USD') {
+      try {
+        return await load('USD')
+      } catch (retryError) {
+        if (search && isRecord(retryError) && (retryError.statusCode ?? retryError.status) === 422) return { rooms: [] }
+        throw toUnavailableError('Room types', retryError)
+      }
+    }
     if (search && status === 422) return { rooms: [] }
 
     throw toUnavailableError('Room types', error)

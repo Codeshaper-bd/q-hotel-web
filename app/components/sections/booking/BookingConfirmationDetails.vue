@@ -148,7 +148,7 @@
         class="flex items-center justify-between gap-4"
       >
         <span class="text-sm uppercase text-[#505155]">{{ line.label }}</span>
-        <span class="text-sm text-[#0F0F10]">{{ formatUsd(line.amount) }}</span>
+        <span class="text-sm text-[#0F0F10]">{{ formatMoney(line.amount) }}</span>
       </div>
     </div>
     <div
@@ -157,7 +157,7 @@
       <span class="font-display text-[28px] font-semibold text-[#000000]"
         >{{ isPaid ? 'Total Paid' : 'Total Due' }}</span
       >
-      <span class="text-xl text-[#0F0F10]">{{ formatUsd(totalPrice) }}</span>
+      <span class="text-xl text-[#0F0F10]">{{ formatMoney(totalPrice) }}</span>
     </div>
 
     <div class="mt-6 flex flex-wrap gap-x-12 gap-y-4">

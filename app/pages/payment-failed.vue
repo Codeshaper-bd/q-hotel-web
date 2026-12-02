@@ -93,7 +93,7 @@ const checkOut = computed(() => failure.value?.checkOut ?? addDaysIso(fallbackCh
 const nights = computed(() => Math.max(1, nightsBetween(checkIn.value, checkOut.value)))
 const roomsCount = computed(() => failure.value?.roomsCount ?? 1)
 const guestsCount = computed(() => failure.value?.guestsCount ?? 2)
-const fallbackPrice = computed(() => calculateBookingPrice(room.value?.nightlyRateUsd ?? 0, nights.value, roomsCount.value))
+const fallbackPrice = computed(() => calculateBookingPrice(room.value?.nightlyRate ?? 0, nights.value, roomsCount.value))
 const roomSubtotal = computed(() => failure.value?.roomSubtotal ?? fallbackPrice.value.roomSubtotal)
 const totalPrice = computed(() => failure.value?.totalPrice ?? fallbackPrice.value.totalPrice)
 const roomRequests = computed(() => failure.value?.roomRequests ?? DEFAULT_ROOM_REQUESTS)

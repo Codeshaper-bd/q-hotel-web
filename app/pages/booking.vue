@@ -125,7 +125,7 @@ const nights = computed(() =>
 );
 // Until the server's bill arrives, the room's own rate stands in
 const price = computed(() =>
-  calculateBookingPrice(room.value?.nightlyRateUsd ?? 0, nights.value, roomsCount.value),
+  calculateBookingPrice(room.value?.nightlyRate ?? 0, nights.value, roomsCount.value),
 );
 const requestedExtras = ref<string[]>([]);
 
@@ -262,6 +262,7 @@ async function handleSubmit(event: Event) {
     roomSubtotal: created.bill.room_total.amount,
     taxes: created.bill.tax_total.amount,
     totalPrice: created.bill.total.amount,
+    currency: created.bill.total.currency,
     charges: created.bill.taxes.map((tax) => ({
       label: tax.name,
       ratePercent: tax.rate,

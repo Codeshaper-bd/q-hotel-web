@@ -58,6 +58,8 @@ export interface BookingConfirmation {
   roomSubtotal: number
   taxes: number
   totalPrice: number
+  /** Code of the currency every amount here is in, e.g. "BDT" */
+  currency?: string
   /** The server's tax and fee lines; absent only for older, local-only data */
   charges?: BookingCharge[]
   /** Set when the guest asked for an airport pickup */

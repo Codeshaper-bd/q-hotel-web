@@ -43,7 +43,7 @@
     <div class="border-b border-line my-6"></div>
     <div class="flex justify-between items-center">
       <span class="text-[28px] font-semibold text-[#000000]">{{ totalLabel }}</span>
-      <span class="text-xl font-medium text-[#0F0F10]">{{ formatUsd(totalPrice) }}</span>
+      <span class="text-xl font-medium text-[#0F0F10]">{{ formatMoney(totalPrice) }}</span>
     </div>
   </div>
 </template>
@@ -86,7 +86,7 @@ const rows = computed(() => [
 const rows2 = computed(() => [
   {
     label: `Room total (${props.nights} ${props.nights === 1 ? 'night' : 'nights'})`,
-    value: formatUsd(props.roomSubtotal),
+    value: formatMoney(props.roomSubtotal),
   },
   ...props.requestedExtras.map(extra => ({
     label: ROOM_REQUEST_LABELS[extra] ?? extra,
@@ -95,6 +95,6 @@ const rows2 = computed(() => [
 ])
 const rows3 = computed(() => (props.charges ?? getBookingCharges(props.roomSubtotal)).map(charge => ({
   label: `${charge.label} (${charge.ratePercent}%)`,
-  value: formatUsd(charge.amount),
+  value: formatMoney(charge.amount),
 })))
 </script>
