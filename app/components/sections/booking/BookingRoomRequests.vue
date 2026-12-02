@@ -222,7 +222,9 @@
           </div>
         </div>
 
-        <div class="mt-4 grid gap-x-8 sm:grid-cols-2">
+        <!-- Full-width rule above the two fixed options (early check in, accessible room),
+             apart from the hotel's extras above -->
+        <div class="-mt-px grid gap-x-8 border-t border-line sm:grid-cols-2">
           <label
             class="flex cursor-pointer items-start gap-3 border-b border-line py-5 sm:pr-4"
           >
@@ -321,26 +323,14 @@
             Please enter your preferred check in time
             <span class="text-[#FF0000]">*</span>
           </label>
-          <div class="relative w-full sm:w-[240px]">
-            <input
+          <div class="w-full sm:w-[300px]">
+            <BaseTimeField
               id="early-check-in-time"
-              v-model.trim="form.earlyCheckInTime"
+              v-model="form.earlyCheckInTime"
               name="earlyCheckInTime"
-              type="time"
+              label="Preferred check in time"
               required
-              :class="[timeInputClass, 'pr-10']"
             />
-            <svg
-              class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
           </div>
         </div>
       </div>

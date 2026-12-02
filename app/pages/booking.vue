@@ -3,7 +3,7 @@
     <BookingTopBar
       :check-in="checkIn"
       :check-out="checkOut"
-      :total-price="totalPrice"
+      :nights="nights"
       :seconds-left="booking.secondsLeft.value"
       :is-held="booking.holdStatus.value === 'held'"
     />
@@ -243,15 +243,12 @@ async function handleSubmit(event: Event) {
     paymentMethod: "pay_at_property",
     roomRequests: {
       smokingPreference: readField("smokingPreference") as BookingRoomRequests["smokingPreference"],
-      additionalRequests: [
-        ...picked,
-        ...new Set(
-          booking.extrasByRoom.value
-            .slice(0, roomsCount.value)
-            .flat()
-            .map((id) => extraNames.get(String(id)) ?? String(id)),
+      additionalRequests: [...picked],
+      roomExtras: Array.from({ length: roomsCount.value }, (_, index) =>
+        (booking.extrasByRoom.value[index] ?? []).map(
+          (id) => extraNames.get(String(id)) ?? String(id),
         ),
-      ],
+      ),
       earlyCheckInTime: readField("earlyCheckInTime"),
       specialRequest: readField("specialRequest"),
     },

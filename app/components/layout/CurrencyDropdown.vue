@@ -19,16 +19,31 @@
       @keydown.enter.prevent="toggle"
       @keydown.space.prevent="toggle"
     >
-      <span v-if="selected.flagSrc" class="h-3 w-[18px] shrink-0 overflow-hidden md:h-3.5 md:w-5" aria-hidden="true">
+      <span class="h-3 w-[18px] shrink-0 overflow-hidden md:h-3.5 md:w-5" aria-hidden="true">
         <BaseImage
+          v-if="selected.flagSrc"
           :src="selected.flagSrc"
           alt=""
           :width="20"
           :height="14"
           sizes="20px"
         />
+        <!-- No flag uploaded for this currency -->
+        <span v-else class="flex h-full w-full items-center justify-center bg-ink/15 text-ink/50">
+          <svg viewBox="0 0 24 24" class="size-2.5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+        </span>
       </span>
-      <span class="tracking-wide">{{ selected.code }}</span>
+      <!-- Every code is stacked invisibly so the trigger keeps the widest
+           code's width: switching currencies never resizes the button -->
+      <span class="grid flex-1 tracking-wide">
+        <span
+          v-for="currency in currencies"
+          :key="`sizer-${currency.code}`"
+          class="invisible col-start-1 row-start-1"
+          aria-hidden="true"
+        >{{ currency.code }}</span>
+        <span class="col-start-1 row-start-1">{{ selected.code }}</span>
+      </span>
       <svg
         :class="[
           'h-3 w-3 shrink-0 transition-transform duration-fast md:h-4 md:w-4',
@@ -87,17 +102,21 @@
             @mousemove="activeIndex = index"
           >
             <span
-              v-if="currency.flagSrc"
               class="h-3.5 w-5 shrink-0 overflow-hidden rounded-[1px] ring-1 ring-ink/15"
               aria-hidden="true"
             >
               <BaseImage
+                v-if="currency.flagSrc"
                 :src="currency.flagSrc"
                 alt=""
                 :width="20"
                 :height="14"
                 sizes="20px"
               />
+              <!-- No flag uploaded for this currency -->
+              <span v-else class="flex h-full w-full items-center justify-center bg-ink/10 text-ink/50">
+                <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+              </span>
             </span>
             <span class="font-semibold tracking-wide">{{ currency.code }}</span>
           </li>

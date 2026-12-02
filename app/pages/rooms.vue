@@ -13,7 +13,7 @@
             :key="route.fullPath"
             compact
             tone="light"
-            empty-state
+            :default-adults="1"
             :popover-direction="isPhone ? 'up' : undefined"
             :keep-below-header="isPhone"
             :submit-label="initialQuery ? 'Modify Search' : 'Search'"

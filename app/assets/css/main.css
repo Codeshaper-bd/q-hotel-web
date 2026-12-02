@@ -96,6 +96,8 @@
 html {
   color-scheme: light;
   scroll-behavior: smooth;
+  /* Keep the page width unchanged when a picker or modal locks scrolling. */
+  scrollbar-gutter: stable;
 }
 
 /* The page never scrolls sideways: a pinned section measured while a popup has

@@ -56,12 +56,12 @@
       <p class="text-xs font-medium uppercase tracking-[0.06em] text-ink/50">
         Additional Room Request
       </p>
-      <ul v-if="requests.additionalRequests.length" class="mt-4 grid gap-x-8 gap-y-3.5">
-        <li
-          v-for="extra in requests.additionalRequests"
-          :key="extra"
-          class="flex items-start gap-2.5 text-sm text-ink"
-        >
+      <template v-if="roomExtras.length">
+        <!-- One block per room, so each room's extras are clear -->
+        <div v-for="(extras, index) in roomExtras" :key="index" class="mt-4 first:mt-3">
+          <p class="text-sm font-semibold text-ink">Room {{ index + 1 }}</p>
+          <ul v-if="extras.length" class="mt-2 grid gap-y-2.5">
+            <li v-for="extra in extras" :key="extra" class="flex items-start gap-2.5 text-sm text-ink">
           <svg
             class="mt-0.5 shrink-0"
             aria-hidden="true"
@@ -80,18 +80,43 @@
               fill="#008000"
             />
           </svg>
+              <span>{{ extra }}</span>
+            </li>
+          </ul>
+          <p v-else class="mt-1.5 text-sm text-ink/60">None</p>
+        </div>
+      </template>
 
-          <span>
-            {{ ROOM_REQUEST_LABELS[extra] ?? extra }}
-            <span
-              v-if="extra === 'early_check_in' && requests.earlyCheckInTime"
-              class="mt-0.5 block text-xs text-ink/55"
-              >Requested Time: {{ requests.earlyCheckInTime }}</span
-            >
-          </span>
-        </li>
-      </ul>
-      <p v-else class="mt-2.5 text-sm text-ink">None</p>
+      <div v-if="requests.additionalRequests.length" :class="roomExtras.length ? 'mt-5' : 'mt-4'">
+        <p v-if="roomExtras.length" class="text-sm font-semibold text-ink">All rooms</p>
+        <ul class="mt-2 grid gap-x-8 gap-y-3.5">
+          <li v-for="extra in requests.additionalRequests" :key="extra" class="flex items-start gap-2.5 text-sm text-ink">
+          <svg
+            class="mt-0.5 shrink-0"
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M10.0802 5.41349C10.1574 5.33055 10.1995 5.22086 10.1975 5.10752C10.1955 4.99417 10.1496 4.88603 10.0694 4.80588C9.98928 4.72572 9.88113 4.6798 9.76779 4.6778C9.65445 4.6758 9.54476 4.71788 9.46182 4.79516L5.97932 8.27765L4.53849 6.83682C4.45555 6.75954 4.34586 6.71747 4.23252 6.71947C4.11917 6.72147 4.01103 6.76738 3.93088 6.84754C3.85072 6.9277 3.8048 7.03584 3.8028 7.14918C3.8008 7.26253 3.84287 7.37222 3.92015 7.45515L5.67015 9.20515C5.75219 9.28708 5.86338 9.3331 5.97932 9.3331C6.09526 9.3331 6.20646 9.28708 6.28849 9.20515L10.0802 5.41349Z"
+              fill="#008000"
+            />
+            <path
+              d="M2.18734 1.16602H11.8123C12.3758 1.16602 12.8332 1.62335 12.8332 2.18685V11.8118C12.8332 12.0826 12.7256 12.3422 12.5342 12.5337C12.3427 12.7251 12.0831 12.8327 11.8123 12.8327H2.18734C1.9166 12.8327 1.65694 12.7251 1.4655 12.5337C1.27406 12.3422 1.1665 12.0826 1.1665 11.8118V2.18685C1.1665 1.62335 1.62384 1.16602 2.18734 1.16602ZM2.0415 2.18685V11.8118C2.0415 11.8923 2.10684 11.9577 2.18734 11.9577H11.8123C11.851 11.9577 11.8881 11.9423 11.9155 11.915C11.9428 11.8876 11.9582 11.8505 11.9582 11.8118V2.18685C11.9582 2.14817 11.9428 2.11108 11.9155 2.08373C11.8881 2.05638 11.851 2.04102 11.8123 2.04102H2.18734C2.14866 2.04102 2.11157 2.05638 2.08422 2.08373C2.05687 2.11108 2.0415 2.14817 2.0415 2.18685Z"
+              fill="#008000"
+            />
+          </svg>
+            <span>
+              {{ ROOM_REQUEST_LABELS[extra] ?? extra }}
+              <span v-if="extra === 'early_check_in' && requests.earlyCheckInTime" class="mt-0.5 block text-xs text-ink/55">Requested Time: {{ requests.earlyCheckInTime }}</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+      <p v-if="!requests.additionalRequests.length && !hasRoomExtras" class="mt-2.5 text-sm text-ink">None</p>
     </div>
 
     <p class="text-sm uppercase mt-8 font-medium text-[#505155]">
@@ -107,6 +132,10 @@ import type { BookingRoomRequests } from "~/types/booking";
 const props = defineProps<{
   requests: BookingRoomRequests;
 }>();
+
+/** Per-room blocks only when a room actually has an extra picked */
+const hasRoomExtras = computed(() => (props.requests.roomExtras ?? []).some((extras) => extras.length))
+const roomExtras = computed(() => (hasRoomExtras.value ? props.requests.roomExtras ?? [] : []))
 
 const isSmoking = computed(() => props.requests.smokingPreference === "smoking");
 </script>

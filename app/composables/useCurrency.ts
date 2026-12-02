@@ -2,16 +2,6 @@ import type { CurrenciesResponse, Currency } from '#shared/types/currency'
 
 const BASE_CODE = 'USD'
 
-/** Flags shipped with the site, used when the API has none for a currency */
-const LOCAL_FLAGS: Record<string, string> = {
-  USD: '/images/all/american-flag.png',
-  BDT: '/images/all/bangladeshi-flag.png',
-  EUR: '/images/all/euro-flag.png',
-  GBP: '/images/all/british-flag.png',
-  AED: '/images/all/aed-flag.jpeg',
-  SGD: '/images/all/sgd-flag.png'
-}
-
 /**
  * The website currency switcher: the currencies from the API, the visitor's
  * choice (remembered in a cookie) and a formatter for amounts the API sends
@@ -49,8 +39,9 @@ export function useCurrencyState() {
     saved.value = newCode
   }
 
+  /** The flag uploaded for the currency in the admin; null shows a placeholder */
   function flagFor(currency: Currency): string | null {
-    return currency.flagUrl ?? LOCAL_FLAGS[currency.code] ?? null
+    return currency.flagUrl
   }
 
   /** "$96.75"; `whole` drops ".00" for rates such as "$75" */

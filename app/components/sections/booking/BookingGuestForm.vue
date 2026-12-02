@@ -379,33 +379,19 @@
               >*</span
             ></label
           >
-          <div class="relative">
-            <input
-              id="flight-arrival-date"
-              v-model.trim="form.arrivalDate"
-              name="arrivalDate"
-              :required="airportPickupRequired"
-              :aria-invalid="Boolean(flightErrors.arrivalDate)"
-              aria-describedby="flight-arrivalDate-error"
-              @blur="validateFlightField('arrivalDate')"
-              @input="clearFlightError('arrivalDate')"
-              @invalid.prevent="validateFlightField('arrivalDate')"
-              :class="[flightInputClass, 'pr-10']"
-              type="date"
-            />
-            <svg
-              class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <path
-                d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
-              />
-            </svg>
-          </div>
+          <BaseDatePicker
+            id="flight-arrival-date"
+            v-model="form.arrivalDate"
+            name="arrivalDate"
+            label="Arrival date"
+            placeholder="Select arrival date"
+            :required="airportPickupRequired"
+            :invalid="Boolean(flightErrors.arrivalDate)"
+            :described-by="flightErrors.arrivalDate ? 'flight-arrivalDate-error' : undefined"
+            @blur="validateFlightField('arrivalDate')"
+            @update:model-value="clearFlightError('arrivalDate')"
+            @invalid="validateFlightField('arrivalDate')"
+          />
           <p
             v-if="flightErrors.arrivalDate"
             id="flight-arrivalDate-error"
@@ -421,18 +407,15 @@
               >*</span
             ></label
           >
-          <input
+          <BaseTimeField
             id="flight-arrival-time"
-            v-model.trim="form.arrivalTime"
+            v-model="form.arrivalTime"
             name="arrivalTime"
+            label="Arrival time"
             :required="airportPickupRequired"
-            :aria-invalid="Boolean(flightErrors.arrivalTime)"
-            aria-describedby="flight-arrivalTime-error"
             @blur="validateFlightField('arrivalTime')"
-            @input="clearFlightError('arrivalTime')"
-            @invalid.prevent="validateFlightField('arrivalTime')"
-            :class="flightInputClass"
-            type="time"
+            @update:model-value="clearFlightError('arrivalTime')"
+            @invalid="validateFlightField('arrivalTime')"
           />
           <p
             v-if="flightErrors.arrivalTime"

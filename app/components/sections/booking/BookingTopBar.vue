@@ -15,7 +15,7 @@
           <div class="hidden h-9 w-px bg-line sm:block" aria-hidden="true" />
           <div>
             <p class="text-xs font-medium uppercase tracking-[0.08em] text-ink/50">Total Stay</p>
-            <p class="mt-1 text-base text-ink">{{ formatMoney(totalPrice) }}</p>
+            <p class="mt-1 text-base text-ink">{{ nightsLabel }}</p>
           </div>
         </div>
 
@@ -35,7 +35,7 @@
 const props = defineProps<{
   checkIn: string
   checkOut: string
-  totalPrice: number
+  nights: number
   /** Seconds left on the hold, counted down by the page from the server's figure */
   secondsLeft: number
   /** False until the rooms are held */
@@ -46,6 +46,8 @@ const dateRangeLabel = computed(() => {
   const year = isoToDate(props.checkOut).getFullYear()
   return `${formatBookingDay(props.checkIn)} – ${formatBookingDay(props.checkOut)}, ${year}`
 })
+
+const nightsLabel = computed(() => `${props.nights} ${props.nights === 1 ? 'Night' : 'Nights'}`)
 
 const countdownLabel = computed(() => {
   const minutes = Math.floor(props.secondsLeft / 60)

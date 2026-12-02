@@ -22,7 +22,10 @@ export interface GuestDetails {
 
 export interface BookingRoomRequests {
   smokingPreference: 'non_smoking' | 'smoking'
+  /** Requests that apply to the whole booking (early check in, accessible room) plus, for older data, every extra */
   additionalRequests: string[]
+  /** Extra names picked for each room, in room order (Room 1 first) */
+  roomExtras?: string[][]
   earlyCheckInTime: string
   specialRequest: string
 }
