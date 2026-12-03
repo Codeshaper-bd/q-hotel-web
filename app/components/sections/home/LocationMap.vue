@@ -425,7 +425,7 @@ function addMarkers() {
       createCardContent(
         attraction.name,
         attraction.description,
-        `${attraction.distanceMiles} mi / ${attraction.distanceKm} km from the hotel`,
+        attraction.distanceText,
       ))
     markers.push(
       new maplibre.Marker({ element: pin, anchor: 'bottom' })
@@ -573,7 +573,7 @@ function focusAttraction(id: string) {
   showCard(attraction.coordinates, createCardContent(
     attraction.name,
     attraction.description,
-    `${attraction.distanceMiles} mi / ${attraction.distanceKm} km from the hotel`,
+    attraction.distanceText,
   ))
 }
 

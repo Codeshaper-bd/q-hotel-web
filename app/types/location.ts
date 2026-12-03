@@ -6,10 +6,8 @@ export interface NearbyAttraction {
   id: string
   name: string
   description: string
-  /** Straight-line distance from the hotel, in miles */
-  distanceMiles: number
-  /** The same distance in kilometres — both are shown, as in the design */
-  distanceKm: number
+  /** e.g. "5 mi / 8 km from the hotel" */
+  distanceText: string
   /** Pin position on the location map */
   coordinates: LatLngTuple
   /** Landscape card image for the landmark */
