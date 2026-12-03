@@ -4,7 +4,7 @@
     class="relative isolate bg-ink text-paper"
   >
     <div
-      class="relative flex h-[480px] items-center justify-center overflow-hidden mt-[--header-height] sm:h-[640px] lg:h-[800px]"
+      class="relative flex min-h-[480px] items-center justify-center overflow-hidden mt-[--header-height] sm:h-[640px] lg:h-[800px]"
     >
       <BaseImage
         src="/images/rooms/executive-1.jpg"
@@ -18,7 +18,7 @@
       <div class="absolute inset-0 bg-ink/70" aria-hidden="true" />
 
       <div
-        class="relative z-10 flex flex-col items-center gap-5 px-5 text-center mt-12"
+        class="relative z-10 flex flex-col items-center gap-5 px-5 text-center mt-12 pb-10 sm:pb-0"
       >
         <svg
           width="88"
@@ -52,24 +52,24 @@
           Booking Code # {{ reservationNumber }}
         </p>
 
-        <div class="mt-7 flex flex-wrap items-center justify-center gap-4">
-          <BaseArrowCta to="#reservation-summary" variant="gold">
+        <div class="mt-7 flex w-full max-w-[17rem] flex-col items-stretch gap-4 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
+          <BaseArrowCta to="#reservation-summary" variant="gold" label-class="flex-1 justify-center sm:flex-none">
             View Reservation
           </BaseArrowCta>
           <button
             type="button"
-            class="group inline-flex items-stretch border border-[#EED4A3] text-[#EED4A3] transition-colors duration-fast hover:border-paper/60"
+            class="group inline-flex min-h-11 items-stretch border border-[#EED4A3] text-[#EED4A3] transition-colors duration-fast hover:border-paper/60"
             :disabled="downloadingInvoice"
             :aria-busy="downloadingInvoice"
             @click="emit('download-invoice')"
           >
             <span
-              class="flex items-center px-6 py-2.5 text-[15px] font-medium uppercase"
+              class="flex flex-1 items-center justify-center px-6 py-2.5 text-[15px] font-medium uppercase sm:flex-none"
             >
               {{ downloadingInvoice ? 'Downloading…' : 'Download Invoice' }}
             </span>
             <span
-              class="flex items-center border border-[#EED4A3] px-3.5"
+              class="flex w-12 shrink-0 items-center justify-center border border-[#EED4A3]"
               aria-hidden="true"
             >
               <svg

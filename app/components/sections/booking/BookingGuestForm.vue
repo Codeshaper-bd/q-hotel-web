@@ -84,36 +84,14 @@
           class="flex h-[52px] w-full border border-ink/40 bg-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-ocean"
         >
           <!-- Country code selector -->
-          <div class="relative flex shrink-0 items-center">
-            <select
-              v-model="form.phoneCountryCode"
-              name="phoneCountryCode"
-              aria-label="Phone country code"
-              class="h-full w-32 appearance-none truncate bg-transparent py-0 pl-4 pr-7 text-base text-ink focus-visible:outline-none sm:w-auto"
-            >
-              <option
-                v-for="code in phoneCodes"
-                :key="code.key"
-                :value="code.dial"
-              >
-                ({{ code.dial }}) {{ code.name }}
-              </option>
-            </select>
-            <svg
-              class="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 text-ink"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </div>
+          <BaseSelect
+            v-model="phoneCodeKey"
+            variant="inline"
+            :options="phoneCodeOptions"
+            label="Phone country code"
+            search-label="Search country or code"
+          />
+          <input type="hidden" name="phoneCountryCode" :value="phoneDial" />
           <!-- Phone number input -->
           <input
             id="guest-phone"
@@ -137,22 +115,20 @@
         <label :class="labelClass" for="guest-country"
           >Country / Region <span class="text-[#FF0000]">*</span></label
         >
-        <select
+        <BaseSelect
           id="guest-country"
           v-model="form.country"
           name="country"
-          :aria-invalid="Boolean(guestErrors.country)"
-          aria-describedby="guest-country-error"
-          @blur="validateGuestField('country')"
-          @input="clearGuestError('country')"
-          @invalid.prevent="validateGuestField('country')"
-          :class="inputClass"
+          :options="countryOptions"
+          placeholder="Select country"
+          search-label="Search country"
           required
-        >
-          <option v-for="country in countries" :key="country.id" :value="String(country.id)">
-            {{ country.name }}
-          </option>
-        </select>
+          :invalid="Boolean(guestErrors.country)"
+          :described-by="guestErrors.country ? 'guest-country-error' : undefined"
+          @blur="validateGuestField('country')"
+          @update:model-value="clearGuestError('country')"
+          @invalid="validateGuestField('country')"
+        />
         <p v-if="guestErrors.country" id="guest-country-error" class="mt-2 text-sm text-red-600">{{ guestErrors.country }}</p>
       </div>
     </div>
@@ -452,6 +428,9 @@ const { data: countriesData } = useFetch<CountriesResponse>("/api/countries", {
   key: "countries",
 });
 const countries = computed(() => countriesData.value?.countries ?? []);
+const countryOptions = computed(() =>
+  countries.value.map((country) => ({ value: String(country.id), label: country.name })),
+);
 
 // The calling-code dropdown comes from the same list; the built-in codes
 // keep it usable if the countries cannot load
@@ -463,6 +442,14 @@ const phoneCodes = computed(() =>
         name: country.name,
       }))
     : phoneCountryCodes.map((code) => ({ key: code.name, dial: code.dial, name: code.name })),
+);
+
+const phoneCodeOptions = computed(() =>
+  phoneCodes.value.map((code) => ({
+    value: code.key,
+    label: `${code.name} (${code.dial})`,
+    display: code.dial,
+  })),
 );
 
 /** The backend's per-field messages from a rejected booking */
@@ -491,7 +478,8 @@ const form = reactive({
   firstName: "",
   lastName: "",
   email: "",
-  phoneCountryCode: "+880",
+  // Which entry is picked, not the dial code: several countries share one
+  phoneCodeKey: "",
   phone: "",
   country: "",
   airline: "",
@@ -517,9 +505,19 @@ watch(
 watch(
   () => form.country,
   (id) => {
-    const dial = countries.value.find((country) => String(country.id) === id)?.callingCode;
-    if (dial) form.phoneCountryCode = dial;
+    if (id) form.phoneCodeKey = id;
   },
+  { immediate: true },
+);
+
+const phoneCodeKey = computed({
+  get: () => form.phoneCodeKey || (phoneCodes.value[0]?.key ?? ""),
+  set: (key: string) => {
+    form.phoneCodeKey = key;
+  },
+});
+const phoneDial = computed(
+  () => phoneCodes.value.find((code) => code.key === phoneCodeKey.value)?.dial ?? "+880",
 );
 
 const guestErrors = reactive<Record<GuestFieldName, string>>({

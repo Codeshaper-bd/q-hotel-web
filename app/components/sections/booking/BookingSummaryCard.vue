@@ -6,7 +6,7 @@
         :alt="room.images[0]?.alt ?? room.name"
         :width="576"
         :height="345"
-        sizes="xs:100vw lg:26rem"
+        sizes="xs:100vw lg:100vw xl:576px"
         class="absolute inset-0"
       />
     </div>
@@ -42,16 +42,6 @@
         <p class="mt-1 text-base text-[#373737]">
           Plot C-11, Block A, Sector 1, Purbachal Road, Dhaka 1229
         </p>
-      </div>
-    </div>
-
-    <div class="border-b border-line py-[18px]">
-      <div class="flex items-center justify-between text-sm">
-        <span class="font-medium uppercase tracking-[0.06em] text-ink"
-          >Total Price</span
-        >
-        <span class="text-base text-[#373737]">{{ formatMoney(totalPrice) }}</span
-        >
       </div>
     </div>
 

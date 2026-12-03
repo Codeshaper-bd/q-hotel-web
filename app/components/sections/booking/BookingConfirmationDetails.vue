@@ -165,7 +165,7 @@
     >
       Important Information
     </h2>
-    <div class="mt-7 grid gap-x-8 gap-y-6 sm:grid-cols-4">
+    <div class="mt-7 grid gap-x-8 gap-y-6 sm:grid-cols-2 min-[1440px]:grid-cols-4">
       <div class="flex items-start gap-3">
         <span
           class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-champagne/25 text-ink"

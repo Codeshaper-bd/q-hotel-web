@@ -24,7 +24,7 @@
           disabled
           :checked="false"
         />
-        <span class="relative flex w-full items-center gap-4 p-5 pr-14 sm:p-6 sm:pr-16">
+        <span class="relative flex w-full flex-col items-start justify-center gap-4 p-5 text-left sm:flex-row sm:items-center sm:justify-start sm:p-6 sm:pr-16">
           <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-champagne/25">
             <svg
               class="size-5 text-flame"
@@ -38,7 +38,7 @@
               <path d="M2 10h20" />
             </svg>
           </span>
-          <span class="min-w-0 flex-1">
+          <span class="min-w-0 sm:flex-1">
             <span class="block font-display text-xl font-semibold text-ink">Pay Now</span>
             <span class="mt-1 block text-sm leading-6 text-muted">
               Securely pay now and confirm your booking instantly.
@@ -65,7 +65,7 @@
           :checked="paymentMethod === 'pay_at_property'"
           @change="selectPaymentMethod('pay_at_property')"
         />
-        <span class="relative flex w-full items-center gap-4 p-5 pr-14 sm:p-6 sm:pr-16">
+        <span class="relative flex w-full flex-col items-start justify-center gap-4 p-5 text-left sm:flex-row sm:items-center sm:justify-start sm:p-6 sm:pr-16">
           <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-champagne/25">
             <svg
               class="size-5 text-flame"
@@ -84,7 +84,7 @@
               <path d="M10 18h4" />
             </svg>
           </span>
-          <span class="min-w-0 flex-1">
+          <span class="min-w-0 sm:flex-1">
             <span class="block font-display text-xl font-semibold text-ink">Pay At Property</span>
             <span class="mt-1 block text-sm leading-6 text-muted">
               Pay when you arrive at the hotel.

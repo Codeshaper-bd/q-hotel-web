@@ -142,30 +142,15 @@
                   Venue/Space
                 </label>
 
-                <div class="relative">
-                  <select
-                    id="event-venue"
-                    v-model.number="form.hallId"
-                    name="hallId"
-                    required
-                    class="form-input appearance-none pr-12"
-                  >
-                    <option v-for="hall in halls" :key="hall.id" :value="hall.id">
-                      {{ hall.name }}
-                    </option>
-                  </select>
-
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-[#777]"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="m6 8 4 4 4-4" />
-                  </svg>
-                </div>
+                <BaseSelect
+                  id="event-venue"
+                  v-model="hallValue"
+                  name="hallId"
+                  :options="hallOptions"
+                  search-label="Search venue"
+                  required
+                  compact
+                />
                 <p v-if="fieldErrors.hallId" role="alert" class="form-error">{{ fieldErrors.hallId }}</p>
               </div>
 
@@ -174,30 +159,15 @@
                   Event Type
                 </label>
 
-                <div class="relative">
-                  <select
-                    id="event-type"
-                    v-model="form.eventType"
-                    name="eventType"
-                    required
-                    class="form-input appearance-none pr-12"
-                  >
-                    <option v-for="type in eventTypeOptions" :key="type" :value="type">
-                      {{ type }}
-                    </option>
-                  </select>
-
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-[#777]"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="m6 8 4 4 4-4" />
-                  </svg>
-                </div>
+                <BaseSelect
+                  id="event-type"
+                  v-model="form.eventType"
+                  name="eventType"
+                  :options="eventTypeChoices"
+                  search-label="Search event type"
+                  required
+                  compact
+                />
                 <p v-if="fieldErrors.eventType" role="alert" class="form-error">{{ fieldErrors.eventType }}</p>
               </div>
             </div>
@@ -542,6 +512,18 @@ const form = reactive(createForm());
 const selectedHall = computed(
   () => props.halls.find((hall) => hall.id === form.hallId) ?? props.halls[0],
 );
+
+// BaseSelect works with strings; the booking API takes a numeric hall id
+const hallValue = computed({
+  get: () => String(form.hallId),
+  set: (value: string) => {
+    form.hallId = Number(value);
+  },
+});
+const hallOptions = computed(() =>
+  props.halls.map((hall) => ({ value: String(hall.id), label: hall.name })),
+);
+const eventTypeChoices = eventTypeOptions.map((type) => ({ value: type, label: type }));
 
 /** This modal instance is shared across every hall's "Book Space" button, so
  *  the selection follows whichever one was clicked each time it opens */

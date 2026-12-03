@@ -27,7 +27,7 @@
         novalidate
         :inert="isStayLost"
         :class="{ 'opacity-50': isStayLost }"
-        class="mt-10 lg:grid lg:grid-cols-[1fr_36rem] lg:items-start lg:gap-8"
+        class="mt-10 xl:grid xl:grid-cols-[1fr_36rem] xl:items-start xl:gap-8"
         @submit.prevent="handleSubmit"
       >
         <div class="flex flex-col gap-8">
@@ -48,10 +48,10 @@
           />
         </div>
 
-        <!-- Sticky from lg, with its own scroll: wheeling over the summary reads
+        <!-- Sticky from xl, with its own scroll: wheeling over the summary reads
              the summary and leaves the form where it is -->
         <div
-          class="booking-sidebar mt-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper lg:sticky lg:top-28 lg:mt-0 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain"
+          class="booking-sidebar mt-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper xl:sticky xl:top-28 xl:mt-0 xl:max-h-[calc(100dvh-8rem)] xl:overflow-y-auto xl:overscroll-contain"
           role="region"
           aria-label="Booking summary"
           tabindex="0"

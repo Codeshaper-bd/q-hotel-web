@@ -21,20 +21,15 @@
       </div>
       <div>
         <label :class="labelClass" for="contact-country">Country / Region</label>
-        <select id="contact-country" v-model="countryId" name="countryId" :class="inputClass">
-          <option :value="null">Not specified</option>
-          <option v-for="country in countries" :key="country.id" :value="country.id">{{ country.name }}</option>
-        </select>
+        <BaseSelect id="contact-country" v-model="countryValue" name="countryId" :options="countryOptions" search-label="Search country" />
         <p v-if="fieldErrors.countryId" role="alert" :class="errorClass">{{ fieldErrors.countryId }}</p>
       </div>
       <div>
         <label :class="labelClass" for="contact-phone">Phone Number</label>
         <div class="flex">
-          <select v-model="phoneCountry" name="phoneCountry" class="w-[7.5rem] shrink-0 border border-r-0 border-ink/40 bg-transparent px-2 text-sm text-ink focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean" aria-label="Phone country code">
-            <option v-for="code in phoneCodes" :key="code.name" :value="code.name">
-              {{ code.callingCode }} {{ code.name }}
-            </option>
-          </select>
+          <div class="flex shrink-0 border border-r-0 border-ink/40 bg-white">
+            <BaseSelect v-model="phoneCountry" variant="inline" name="phoneCountry" :options="phoneCodeOptions" label="Phone country code" search-label="Search country or code" />
+          </div>
           <input id="contact-phone" v-model.trim="form.phone" name="phone" class="h-[52px] w-full min-w-0 border border-ink/40 bg-transparent px-4 text-base text-ink focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean" type="tel" maxlength="30" autocomplete="tel" placeholder="1712345678" required>
         </div>
         <p v-if="fieldErrors.phone" role="alert" :class="errorClass">{{ fieldErrors.phone }}</p>
@@ -110,6 +105,23 @@ const {
   fieldErrors,
   submit
 } = useContactForm()
+
+// BaseSelect works with strings; empty means "not specified"
+const countryValue = computed({
+  get: () => String(countryId.value ?? ''),
+  set: (value: string) => {
+    countryId.value = value ? Number(value) : null
+  }
+})
+const countryOptions = computed(() => [
+  { value: '', label: 'Not specified' },
+  ...countries.value.map(country => ({ value: String(country.id), label: country.name }))
+])
+const phoneCodeOptions = computed(() => phoneCodes.value.map(code => ({
+  value: code.name,
+  label: `${code.name} (${code.callingCode})`,
+  display: code.callingCode
+})))
 
 const formRef = ref<HTMLFormElement | null>(null)
 

@@ -9,7 +9,7 @@
       :invoice-error="invoiceError"
       @download-invoice="downloadInvoice"
     />
-    <BaseSection container-size="xl" tone="paper" spacing="md">
+    <BaseSection container-size="xl" tone="paper" spacing="md" class="max-sm:!pb-6">
       <div class="lg:grid lg:grid-cols-[1fr_26rem] lg:items-start lg:gap-8">
         <BookingConfirmationDetails
           :booking="confirmation"
@@ -38,7 +38,7 @@
         </div>
       </div>
     </BaseSection>
-    <BaseSection container-size="xl" tone="paper" spacing="md" class="!pt-[60px] sm:!pt-8">
+    <BaseSection container-size="xl" tone="paper" spacing="md" class="!pt-6 sm:!pt-8">
       <BookingWhatsNext v-if="confirmation.status !== 'cancelled'" />
       <div class="mt-4 grid gap-4 lg:grid-cols-2 lg:items-start">
         <BookingTimeline
@@ -49,15 +49,7 @@
           check-in-time="2:00 PM"
           check-out-time="12:00 PM"
         />
-        <BookingHelpfulActions
-          :reservation-number="confirmation.booking_code"
-          :room-name="confirmation.room_type.name"
-          :check-in="confirmation.check_in"
-          :check-out="confirmation.check_out"
-          :downloading-invoice="downloadingInvoice"
-          :invoice-error="invoiceError"
-          @download-invoice="downloadInvoice"
-        />
+        <BookingExploreMore />
       </div>
     </BaseSection>
   </div>
