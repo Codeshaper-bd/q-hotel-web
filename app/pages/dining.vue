@@ -12,8 +12,8 @@
       description-class="max-w-[830px]"
     >
     </PageBanner>
-    <DiningVenues />
-    <FaqSection page="dining" />
+    <DiningVenues :restaurants="restaurants" />
+    <FaqSection :faqs="faqs" />
   </div>
 </template>
 
@@ -23,4 +23,9 @@ useSeoMetaData({
   description: 'From international favorites to local delicacies, Q Hotel Dhaka restaurants and lounges offer exceptional dining experiences in elegant settings.',
   path: '/dining',
 })
+
+const [restaurants, faqs] = await Promise.all([
+  useRestaurants(),
+  useFaqGroup('dining')
+])
 </script>

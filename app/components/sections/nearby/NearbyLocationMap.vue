@@ -185,7 +185,7 @@ function addAttractionMarkers() {
 
     marker.bindPopup(
       `<p class="map-card-name">${attraction.name}</p>
-       <p class="map-card-meta">${attraction.distanceMiles} mi / ${attraction.distanceKm} km from the hotel</p>`,
+       <p class="map-card-meta">${attraction.distanceText}</p>`,
       { className: 'nearby-map-card', closeButton: false, offset: [0, -4] },
     )
 

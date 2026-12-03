@@ -76,6 +76,7 @@
                     :width="2400"
                     :height="1500"
                     :quality="95"
+                    loading-mode="eager"
                     sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:1920px xxl:1920px"
                     class="absolute inset-0 h-full w-full object-cover"
                   />
@@ -122,7 +123,7 @@
                 <span
                   class="self-start border border-sand px-[13px] pb-[5px] pt-[9px] text-base leading-6"
                 >
-                  ${{ room.nightlyRateUsd }} ++ / Night
+                  {{ formatMoney(room.nightlyRate, { whole: true }) }} ++ / Night
                 </span>
 
                 <h3
@@ -138,7 +139,7 @@
                 <ul
                   class="mt-[54px] space-y-3 text-base leading-6 max-md:mt-4 max-md:space-y-2"
                 >
-                  <li class="flex items-center gap-2">
+                  <li v-if="room.areaSqFt" class="flex items-center gap-2">
                     <svg
                       class="size-[18px] shrink-0"
                       viewBox="0 0 20 20"
@@ -179,7 +180,7 @@
                     {{ room.maxOccupancy }}
                     {{ room.maxOccupancy === 1 ? "Person" : "Persons" }}
                   </li>
-                  <li class="flex items-center gap-2">
+                  <li v-if="room.bedType" class="flex items-center gap-2">
                     <svg
                       class="size-[18px] shrink-0"
                       viewBox="0 0 20 20"
@@ -219,7 +220,7 @@
                     type="button"
                     class="flex min-h-11 items-center gap-2 text-sm font-medium uppercase leading-5 text-white transition-colors duration-fast hover:text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne"
                     :tabindex="activeRoomId === room.id ? 0 : -1"
-                    @click="isDetailsOpen = true"
+                    @click="openDetails(room)"
                   >
                     More Details
                     <svg
@@ -244,15 +245,16 @@
 
   <!-- Dialog lives outside the pinned stack: a transformed ancestor would
        otherwise become the containing block for the fixed overlay -->
-  <RoomDetailsDialog v-model:open="isDetailsOpen" />
+  <RoomDetailsDialog v-model:open="isDetailsOpen" :room="detailsRoom" />
 </template>
 
 <script setup lang="ts">
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
-import type { Room } from "~/types/room";
-import { useRoomsCatalog } from "#imports";
+import type Lenis from "lenis";
+import type { Room } from "#shared/types/room";
 
-const { showTabs = true, spacing = 'lg' } = defineProps<{
+const { rooms, showTabs = true, spacing = 'lg' } = defineProps<{
+  rooms: Room[];
   /**
    * Show the room-type tab switcher above the stack. Defaults to true
    * (the home page's behavior). Set false to present just the
@@ -270,12 +272,18 @@ const { showTabs = true, spacing = 'lg' } = defineProps<{
 /** Space between neighbouring room slides on the pinned desktop track; keep in
  *  sync with `.rooms-track` gap below */
 const ROOM_SLIDE_GAP_PX = 16;
-
-const rooms = useRoomsCatalog();
+/** Scroll distance for one slide change, in viewport heights: long enough that
+ *  it takes about two scrolls */
+const ROOM_SCROLL_PER_SLIDE = 1.6;
+/** Seconds the slides take to catch up with the scroll position */
+const ROOM_SCRUB_SECONDS = 2;
+/** Seconds a tab click takes to travel to its room */
+const ROOM_TAB_SCROLL_SECONDS = 2;
 
 const activeRoomId = ref(rooms[0]?.id ?? "");
 const activeImageIndexes = reactive<Record<string, number>>({});
 const isDetailsOpen = ref(false);
+const detailsRoom = ref<Room>();
 const sectionRef = ref<HTMLElement | null>(null);
 const stackRef = ref<HTMLElement | null>(null);
 const trackRef = ref<HTMLElement | null>(null);
@@ -286,6 +294,7 @@ const nuxtApp = useNuxtApp();
 const ScrollTrigger = nuxtApp.$ScrollTrigger as
   | typeof ScrollTriggerType
   | undefined;
+const lenis = nuxtApp.$lenis as Lenis | undefined;
 
 let roomStackTrigger: ScrollTriggerType | undefined;
 let imageSliderInterval: ReturnType<typeof setInterval> | undefined;
@@ -299,6 +308,11 @@ function selectedImage(room: Room) {
     room.images[selectedImageIndex(room.id)] ??
     (room.images[0] as Room["images"][number])
   );
+}
+
+function openDetails(room: Room) {
+  detailsRoom.value = room;
+  isDetailsOpen.value = true;
 }
 
 function selectRoom(roomId: string) {
@@ -360,9 +374,20 @@ function scrollToRoom(roomId: string) {
   }
 
   const progress = rooms.length > 1 ? roomIndex / (rooms.length - 1) : 0;
-  const targetY =
+  // The last room sits on the pin's end: stop a pixel short so it stays pinned
+  const targetY = Math.min(
     roomStackTrigger.start +
-    (roomStackTrigger.end - roomStackTrigger.start) * progress;
+      (roomStackTrigger.end - roomStackTrigger.start) * progress,
+    roomStackTrigger.end - 1,
+  );
+
+  // Lenis owns smooth scrolling: a native scrollTo would be overridden by any
+  // wheel momentum still in flight and leave the page somewhere else
+  if (lenis) {
+    lenis.scrollTo(targetY, { duration: ROOM_TAB_SCROLL_SECONDS });
+    return;
+  }
+
   window.scrollTo({
     top: targetY,
     behavior: "smooth",
@@ -507,15 +532,21 @@ onMounted(async () => {
           trigger: sectionElement,
           start: () =>
             `top ${getComputedStyle(sectionElement).scrollMarginTop}`,
-          end: () => `+=${cards.length * window.innerHeight * 0.72}`,
+          end: () =>
+            `+=${slideCount * window.innerHeight * ROOM_SCROLL_PER_SLIDE}`,
           pin: true,
-          scrub: 1,
+          scrub: ROOM_SCRUB_SECONDS,
           // Always settle on a full card so a slide never rests half-cut,
           // with a slow, symmetric ease so the settle glides instead of
-          // snapping
+          // snapping. The nearest card wins (not the scroll direction or its
+          // speed), so a single short scroll only peeks at the next slide; the
+          // delay leaves time for a second scroll to carry it over
           snap: {
             snapTo: 1 / slideCount,
-            duration: { min: 0.45, max: 0.9 },
+            directional: false,
+            inertia: false,
+            delay: 0.7,
+            duration: { min: 1, max: 1.8 },
             ease: "power1.inOut",
           },
           anticipatePin: 1,

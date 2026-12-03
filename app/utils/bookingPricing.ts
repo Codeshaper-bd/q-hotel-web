@@ -40,7 +40,7 @@ export function calculateBookingPrice(nightlyRate: number, nights: number, rooms
   return { roomSubtotal, taxes, totalPrice: roundToCents(roomSubtotal + taxes) }
 }
 
-/** "$96.75" */
-export function formatUsd(amount: number): string {
-  return amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+/** "$96.75" in the visitor's currency (see useCurrency); `whole` drops ".00" */
+export function formatMoney(amount: number, options: { whole?: boolean } = {}): string {
+  return useCurrencyState().format(amount, options)
 }

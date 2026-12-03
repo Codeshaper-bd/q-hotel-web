@@ -1,18 +1,17 @@
 <!--
   Dining venue card: photo collage (main image + top/bottom pair),
-  intro copy, info card, and details grid — one venue per card, driven
-  by `name` and `image` so callers can loop their venue data.
+  intro copy, info card, and details grid — one restaurant per card.
 -->
 <template>
-  <div :id="id" class="scroll-mt-24 bg-[#FDFBF7] px-4 py-8 sm:px-6 md:py-10 desktop:px-10">
+  <div :id="restaurant.slug" class="scroll-mt-24 bg-[#FDFBF7] px-4 py-8 sm:px-6 md:py-10 desktop:px-10">
     <FadeReveal>
-      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+      <div class="flex flex-wrap items-center gap-3 sm:gap-6">
         <h2 class="font-display text-[18px] font-normal leading-6 text-[#0F0F10] sm:text-[24px] sm:leading-8 desktop:text-[28px] desktop:leading-[38px]">
-          {{ name }}
+          {{ restaurant.name }}
         </h2>
         <span
-          v-if="reservationRecommended"
-          class="inline-flex items-center gap-2 border border-copper px-4 py-2 text-sm font-medium uppercase text-copper"
+          v-if="restaurant.isReservationRecommended"
+          class="inline-flex items-center gap-2 border border-copper px-3 py-1.5 text-xs font-medium sm:px-4 sm:py-2 sm:text-sm uppercase text-copper"
         >
           <svg
             class="h-4 w-4 fill-current"
@@ -26,7 +25,7 @@
           Reservation Recommended
         </span>
       </div>
-      <p class="text-sm text-[#A75B27] uppercase">{{ tagline }}</p>
+      <p v-if="restaurant.tagline" class="mt-3 text-sm text-[#A75B27] uppercase">{{ restaurant.tagline }}</p>
     </FadeReveal>
 
     <FadeReveal direction="up" :distance="32" start="top 92%">
@@ -35,8 +34,8 @@
         <div class="col-span-2 md:col-span-1">
           <div class="group isolate aspect-[4/3] overflow-hidden md:aspect-auto md:h-[560px] desktop:h-[740px]">
             <BaseImage
-              :src="mainImage"
-              :alt="`${name} at Q Hotel Dhaka`"
+              :src="mainImage.src"
+              :alt="mainImage.alt"
               :width="1480"
               :height="1440"
               :quality="90"
@@ -51,8 +50,8 @@
           <FadeReveal direction="up" :distance="24" start="top 92%">
             <div class="group isolate h-64 overflow-hidden sm:h-80 md:h-[272px] desktop:h-[362px]">
               <BaseImage
-                :src="topImage"
-                :alt="`${name} dining area at Q Hotel Dhaka`"
+                :src="topImage.src"
+                :alt="topImage.alt"
                 :width="1736"
                 :height="704"
                 :quality="90"
@@ -65,8 +64,8 @@
           <FadeReveal direction="up" :distance="24" start="top 92%">
             <div class="group isolate h-64 overflow-hidden sm:h-80 md:h-[272px] desktop:h-[362px]">
               <BaseImage
-                :src="bottomImage"
-                :alt="`${name} interior at Q Hotel Dhaka`"
+                :src="bottomImage.src"
+                :alt="bottomImage.alt"
                 :width="1736"
                 :height="704"
                 :quality="90"
@@ -83,156 +82,73 @@
       <div class="mt-4 grid gap-4 md:grid-cols-2">
         <div class="col-span-2 md:col-span-1 bg-[#FCF8F0]">
           <div class="p-5">
-            <h3 class="mb-2 font-display text-[22px] desktop:text-2xl font-semibold text-[#0F0F10]">
-              {{ introTitle }}
+            <h3 v-if="restaurant.introTitle" class="mb-2 font-display text-[22px] desktop:text-2xl font-semibold text-[#0F0F10]">
+              {{ restaurant.introTitle }}
             </h3>
-            <p class="text-sm text-[#505155]">
-              {{ description }}
+            <p class="whitespace-pre-line text-sm text-[#505155]">
+              {{ restaurant.description }}
             </p>
           </div>
         </div>
 
         <div class="col-span-2 md:col-span-1 bg-[#FCF8F0] flex flex-col justify-center">
-          <BaseInfoCard
-            :items="[
-              {
-                label: 'Contact',
-                lines: contactLines,
-                icon: IconContact,
-              },
-              {
-                label: 'Opening Hours',
-                value: openingHours,
-                icon: IconClock,
-              },
-              {
-                label: 'Dress Code',
-                value: dressCode,
-                icon: IconDressCode,
-              },
-            ]"
-          />
+          <BaseInfoCard :items="infoItems" />
         </div>
       </div>
     </FadeReveal>
 
     <FadeReveal direction="up" :distance="28" start="top 92%">
       <div class="h-11"></div>
-      <BaseDetailsGrid
-        :items="[
-          {
-            label: 'Cuisine',
-            values: cuisine,
-            icon: IconCuisine,
-          },
-          {
-            label: 'Open For (Everyday)',
-            values: openFor,
-            icon: IconClock,
-            iconProps: { color: '#A75B27' },
-          },
-          {
-            label: 'Ambience',
-            values: ambience,
-            icon: IconAmbience,
-          },
-          {
-            label: 'Dietary Options',
-            values: dietaryOptions,
-            icon: IconClock,
-            iconProps: { color: '#A75B27' },
-          },
-        ]"
-      />
+      <BaseDetailsGrid :items="featureItems" />
       <div class="mt-8 md:ml-[calc(50%+1.25rem)]">
-        <BaseArrowCta variant="gold" @click="isReservationOpen = true">
+        <BaseArrowCta variant="gold" @click="emit('book', restaurant)">
           Book a Table
         </BaseArrowCta>
       </div>
     </FadeReveal>
-
-    <RestaurantReservationModal
-      v-model="isReservationOpen"
-      :restaurant-name="name"
-      :restaurant-image="mainImage"
-      phone-number="+88-01713377700"
-      @submit="handleReservationSubmit"
-    />
-
-    <ReservationSubmittedModal
-      v-model="isSubmittedOpen"
-      :details="submittedDetails"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
-import type {
-  RestaurantReservationData,
-  ReservationDetails,
-} from "~/types/dining";
+import type { Component } from "vue";
+import type { Restaurant } from "#shared/types/restaurant";
 import IconContact from "~/components/base/IconContact.vue";
 import IconClock from "~/components/base/IconClock.vue";
 import IconDressCode from "~/components/base/IconDressCode.vue";
-import IconCuisine from "~/components/base/IconCuisine.vue";
-import IconAmbience from "~/components/base/IconAmbience.vue";
 
 const props = defineProps<{
-  id: string;
-  name: string;
-  tagline: string;
-  mainImage: string;
-  topImage: string;
-  bottomImage: string;
-  introTitle: string;
-  description: string;
-  contactLines: string[];
-  openingHours: string;
-  dressCode: string;
-  cuisine: string[];
-  openFor: string[];
-  ambience: string[];
-  dietaryOptions: string[];
-  reservationRecommended?: boolean;
+  restaurant: Restaurant;
 }>();
 
-const isReservationOpen = ref(false);
-const isSubmittedOpen = ref(false);
-const submittedDetails = ref<ReservationDetails | undefined>(undefined);
+const emit = defineEmits<{
+  book: [restaurant: Restaurant];
+}>();
 
-function handleReservationSubmit(data: RestaurantReservationData) {
-  submittedDetails.value = {
-    date: formatDate(data.date),
-    time: formatTime(data.time),
-    guests: `${data.guests} ${data.guests === "1" ? "Guest" : "Guests"}`,
-    restaurant: props.name,
-    referenceId: `QHD-${data.date.replaceAll("-", "").slice(2)}-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`,
-  };
-  isReservationOpen.value = false;
-  isSubmittedOpen.value = true;
-}
+/** The collage's three slots, repeating the main photo where one is missing */
+const mainImage = computed(() => props.restaurant.images[0]!);
+const topImage = computed(() => props.restaurant.images[1] ?? mainImage.value);
+const bottomImage = computed(() => props.restaurant.images[2] ?? mainImage.value);
 
-/** "2025-05-24" -> "May 24, 2025" */
-function formatDate(value: string) {
-  if (!value) {
-    return "";
-  }
-  const [year, month, day] = value.split("-");
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(Number(year), Number(month) - 1, Number(day)));
-}
+/** Contact, hours and dress code; anything the admin left empty is omitted */
+const infoItems = computed(() => {
+  const { phone, email, openingHours, dressCode } = props.restaurant;
+  const contactLines = [
+    phone ? `Phone: ${phone}` : null,
+    email ? `Email: ${email}` : null,
+  ].filter((line) => line !== null);
 
-/** "19:00" -> "7:00 PM" */
-function formatTime(value: string) {
-  if (!value) {
-    return "";
-  }
-  const [hours, minutes] = value.split(":");
-  const period = Number(hours) >= 12 ? "PM" : "AM";
-  const hour = Number(hours) % 12 || 12;
-  return `${hour}:${String(minutes).padStart(2, "0")} ${period}`;
-}
+  const items: { label: string; value?: string; lines?: string[]; icon: Component }[] = [];
+  if (contactLines.length) items.push({ label: "Contact", lines: contactLines, icon: IconContact });
+  if (openingHours) items.push({ label: "Opening Hours", value: openingHours, icon: IconClock });
+  if (dressCode) items.push({ label: "Dress Code", value: dressCode, icon: IconDressCode });
+  return items;
+});
+
+const featureItems = computed(() =>
+  props.restaurant.features.map((feature) => ({
+    label: feature.title,
+    values: feature.items,
+    iconSrc: feature.icon,
+  })),
+);
 </script>

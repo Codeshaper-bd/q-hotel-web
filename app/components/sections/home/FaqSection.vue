@@ -35,7 +35,15 @@
         </h2>
       </div>
 
-      <div :class="isHomeFaq ? 'mt-20' : 'mt-14'">
+      <BaseContainer v-if="!faqs.length" size="xl">
+        <BaseEmptyState description="Answers to common questions will appear here soon. Contact us if you need help.">
+          <BaseArrowCta to="/contact" variant="gold">
+            Contact Us
+          </BaseArrowCta>
+        </BaseEmptyState>
+      </BaseContainer>
+
+      <div v-else :class="isHomeFaq ? 'mt-20' : 'mt-14'">
         <div
           ref="animationStageRef"
           :class="['grid gap-12 lg:grid-cols-2 lg:gap-10', isHomeFaq ? 'items-end' : 'items-start']"
@@ -79,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import type { FaqPage } from '~/composables/useFaqs'
+import type { Faq } from '#shared/types/faq'
 
 const sectionRef = ref<HTMLElement | null>(null)
 const animationStageRef = ref<HTMLElement | null>(null)
@@ -87,7 +95,10 @@ const titleRef = ref<HTMLElement | null>(null)
 useWordReveal(titleRef)
 
 const props = withDefaults(defineProps<{
-  page?: FaqPage
+  /** The page's questions, from the admin panel's matching group */
+  faqs: Faq[]
+  /** The home page's taller, bottom-aligned composition */
+  isHome?: boolean
   initialOpenIndex?: number | null
   /** Retained for existing callers: the scroll-driven pin/scrub reveal is gone,
    *  so this no longer changes behaviour */
@@ -95,35 +106,15 @@ const props = withDefaults(defineProps<{
   /** 40px less space above the heading (not used by the home page) */
   isTightTop?: boolean
 }>(), {
-  page: 'home',
+  isHome: false,
   initialOpenIndex: 0,
   pinned: true,
 })
 
-const faqs = useFaqs(props.page)
-
 // The sketch owns its restrained entrance; the accordion keeps its soft wave.
 useWaveReveal(sectionRef, 'dl [data-faq-reveal]')
-const isHomeFaq = computed(() => props.page === 'home')
+const isHomeFaq = computed(() => props.isHome)
 
 // FAQ structured data for rich results
-useHead({
-  script: [
-    {
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: faqs.map(item => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.answer,
-          },
-        })),
-      }),
-    },
-  ],
-})
+useHead(() => ({ script: toFaqStructuredData(props.faqs) }))
 </script>

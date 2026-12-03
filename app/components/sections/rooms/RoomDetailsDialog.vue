@@ -4,9 +4,8 @@
     showModal() gives a real focus trap, an inert background, and Esc-to-close
     for free. A photo slider runs on top (arrows, dots, and a crossfade
     between slides), followed by a grid of amenity categories grouped the way
-    the Figma "Room Details Pop-up" groups them. The gallery is placeholder
-    media for now — every room shares this dialog, and the real per-room
-    images arrive with the rooms API.
+    the Figma "Room Details Pop-up" groups them. Without a room it shows
+    placeholder content.
   -->
   <dialog
     ref="dialogRef"
@@ -21,7 +20,9 @@
       <div
         class="flex items-center justify-between gap-6 px-6 pt-6 sm:px-8 sm:pt-8"
       >
-        <p :id="titleId" class="text-2xl leading-9 text-ink">2 Double Beds, Guest Room</p>
+        <p :id="titleId" class="text-2xl leading-9 text-ink">
+          {{ details?.name ?? "2 Double Beds, Guest Room" }}
+        </p>
         <button
           ref="closeButtonRef"
           type="button"
@@ -134,16 +135,26 @@
         >
           <div
             :class="
-              row.length === 1
+              row.length === 1 && !details
                 ? 'grid grid-cols-1'
                 : 'grid grid-cols-1 gap-8 sm:grid-cols-3'
             "
           >
             <div v-for="category in row" :key="category.title">
               <p class="flex items-center gap-2 text-base text-ink">
+                <img
+                  v-if="typeof category.icon === 'string'"
+                  :src="category.icon"
+                  alt=""
+                  width="16"
+                  height="16"
+                  loading="lazy"
+                  class="h-4 w-4 shrink-0 object-contain"
+                >
                 <svg
+                  v-else-if="category.icon"
                   class="h-4 w-4 shrink-0 text-ink"
-                  :viewBox="category.icon.viewBox"
+                  :viewBox.attr="category.icon.viewBox"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="1.4"
@@ -221,11 +232,12 @@
 
 <script setup lang="ts">
 import type Lenis from "lenis";
-import type { RoomImage } from "~/types/room";
+import type { Room, RoomImage, RoomTypeResponse } from "#shared/types/room";
 
 const props = defineProps<{
   /** Controls the popup (v-model:open) */
   open: boolean;
+  room?: Room;
 }>();
 
 const emit = defineEmits<{
@@ -238,8 +250,8 @@ const titleId = useId();
 /** True while the exit animation runs, before the native dialog closes */
 const isClosing = ref(false);
 
-/** Placeholder gallery — design-only until the rooms API lands */
-const slides: RoomImage[] = [
+/** Shown when no room is given */
+const PLACEHOLDER_SLIDES: RoomImage[] = [
   {
     src: "/images/rooms/room-slider-1.png",
     alt: "Guest room interior with king bed and lounge chair",
@@ -253,13 +265,26 @@ const slides: RoomImage[] = [
     alt: "Deluxe Double Room with a king bed and cove-lit headboard",
   },
 ];
+/** The given room, refreshed from the API each time the popup opens */
+const details = useLatestDetails(
+  () => props.room,
+  () => props.open,
+  async (room) => {
+    const response = await $fetch<RoomTypeResponse>(
+      `/api/room-types/${encodeURIComponent(room.id)}`,
+    );
+    return response.room;
+  },
+);
+
+const slides = computed(() => details.value?.images ?? PLACEHOLDER_SLIDES);
 const selectedSlideIndex = ref(0);
 const selectedSlide = computed(
-  () => slides[selectedSlideIndex.value] ?? slides[0]!,
+  () => slides.value[selectedSlideIndex.value] ?? slides.value[0]!,
 );
 
 function step(direction: number) {
-  const total = slides.length;
+  const total = slides.value.length;
   if (total === 0) {
     return;
   }
@@ -416,7 +441,8 @@ const ICONS = {
 
 interface AmenityCategory {
   title: string;
-  icon: ReturnType<typeof defineIcon>;
+  /** An uploaded icon's URL, a built-in drawing, or nothing */
+  icon: ReturnType<typeof defineIcon> | string | null;
   lines: string[];
   note?: string;
 }
@@ -426,7 +452,7 @@ function getRowNote(row: AmenityCategory[]): string | undefined {
   return row.find((category) => category.note)?.note;
 }
 
-const amenityRows: AmenityCategory[][] = [
+const PLACEHOLDER_ROWS: AmenityCategory[][] = [
   [
     {
       title: "Room Overview",
@@ -557,6 +583,26 @@ const amenityRows: AmenityCategory[][] = [
     },
   ],
 ];
+
+const CATEGORIES_PER_ROW = 3;
+
+const amenityRows = computed<AmenityCategory[][]>(() => {
+  const room = details.value;
+  if (!room) return PLACEHOLDER_ROWS;
+
+  const overview: AmenityCategory[] = room.overview
+    ? [{ title: "Room Overview", icon: ICONS.overview, lines: [room.overview] }]
+    : [];
+  const categories = overview.concat(
+    room.featureGroups.map(({ title, icon, items }) => ({ title, icon, lines: items })),
+  );
+
+  return Array.from(
+    { length: Math.ceil(categories.length / CATEGORIES_PER_ROW) },
+    (_, rowIndex) =>
+      categories.slice(rowIndex * CATEGORIES_PER_ROW, (rowIndex + 1) * CATEGORIES_PER_ROW),
+  );
+});
 </script>
 
 <style scoped>

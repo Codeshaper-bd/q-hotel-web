@@ -54,7 +54,7 @@
     >
       <div
         data-intro-image
-        class="relative h-[700px] overflow-hidden"
+        class="relative aspect-[4/3] overflow-hidden sm:aspect-auto sm:h-[420px] lg:h-[700px]"
       >
         <BaseImage
           src="/images/about/about-us-main.png"
@@ -68,7 +68,7 @@
       </div>
       <div
         data-intro-image
-        class="relative h-[700px] overflow-hidden"
+        class="relative aspect-[4/3] overflow-hidden sm:aspect-auto sm:h-[420px] lg:h-[700px]"
       >
         <BaseImage
           src="/images/about/about-us-sidebar.png"

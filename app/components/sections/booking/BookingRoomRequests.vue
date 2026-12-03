@@ -162,27 +162,37 @@
           Select any additional items you would like us to arrange
         </p>
 
-        <div class="mt-4 grid gap-x-8 sm:grid-cols-2">
+        <!-- The extras the hotel offers (booking API), chosen for each booked room -->
+        <div
+          v-for="(_, roomIndex) in roomsCount"
+          :key="roomIndex"
+          class="mt-4"
+        >
+          <h4 v-if="roomsCount > 1" class="mt-2 text-base font-semibold uppercase tracking-[0.06em] text-[#373737]">
+            Room {{ roomIndex + 1 }}
+          </h4>
+          <div class="grid gap-x-8 sm:grid-cols-2">
           <label
+            v-for="extra in extras"
+            :key="extra.id"
             class="flex cursor-pointer items-start gap-3 border-b border-line py-5 sm:pr-4"
           >
             <input
-              v-model="form.additionalRequests"
+              v-model="extrasByRoom[roomIndex]"
               class="sr-only"
               type="checkbox"
-              name="additionalRequests"
-              value="rollaway_bed"
+              :value="extra.id"
             />
             <span
               class="flex size-5 shrink-0 items-center justify-center border transition-colors duration-fast"
               :class="
-                isRequested('rollaway_bed')
+                isExtraPicked(roomIndex, extra.id)
                   ? 'border-[#A75B27]'
                   : 'border-ink/30'
               "
             >
               <svg
-                v-if="isRequested('rollaway_bed')"
+                v-if="isExtraPicked(roomIndex, extra.id)"
                 class="size-3 text-[#A75B27]"
                 viewBox="0 0 24 24"
                 fill="none"
@@ -199,60 +209,25 @@
               <span
                 class="block text-base font-medium transition-colors duration-fast"
                 :class="
-                  isRequested('rollaway_bed') ? 'text-[#A75B27]' : 'text-ink'
+                  isExtraPicked(roomIndex, extra.id) ? 'text-[#A75B27]' : 'text-ink'
                 "
-                >Rollaway Bed</span
+                >{{ extra.name }}</span
               >
-              <span class="mt-0.5 block text-sm text-[#505155]">
-                Extra bedding for an additional guest
+              <span v-if="extra.description" class="mt-0.5 block text-sm text-[#505155]">
+                {{ extra.description }}
+              </span>
+              <span class="mt-0.5 block text-sm text-copper">
+                {{ extra.pricing === "free" ? "Free of charge" : "Fees may apply" }}
               </span>
             </span>
           </label>
 
-          <label
-            class="flex cursor-pointer items-start gap-3 border-b border-line py-5 sm:pr-4"
-          >
-            <input
-              v-model="form.additionalRequests"
-              class="sr-only"
-              type="checkbox"
-              name="additionalRequests"
-              value="baby_crib"
-            />
-            <span
-              class="flex size-5 shrink-0 items-center justify-center border transition-colors duration-fast"
-              :class="
-                isRequested('baby_crib') ? 'border-[#A75B27]' : 'border-ink/30'
-              "
-            >
-              <svg
-                v-if="isRequested('baby_crib')"
-                class="size-3 text-[#A75B27]"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-            </span>
-            <span class="min-w-0">
-              <span
-                class="block text-base font-medium transition-colors duration-fast"
-                :class="
-                  isRequested('baby_crib') ? 'text-[#A75B27]' : 'text-ink'
-                "
-                >Baby Crib</span
-              >
-              <span class="mt-0.5 block text-sm text-[#505155]">
-                Crib for infants and toddlers
-              </span>
-            </span>
-          </label>
+          </div>
+        </div>
 
+        <!-- Full-width rule above the two fixed options (early check in, accessible room),
+             apart from the hotel's extras above -->
+        <div class="-mt-px grid gap-x-8 border-t border-line sm:grid-cols-2">
           <label
             class="flex cursor-pointer items-start gap-3 border-b border-line py-5 sm:pr-4"
           >
@@ -351,27 +326,14 @@
             Please enter your preferred check in time
             <span class="text-[#FF0000]">*</span>
           </label>
-          <div class="relative w-full sm:w-[240px]">
-            <input
+          <div class="w-full sm:w-[300px]">
+            <BaseTimeField
               id="early-check-in-time"
-              v-model.trim="form.earlyCheckInTime"
+              v-model="form.earlyCheckInTime"
               name="earlyCheckInTime"
-              type="text"
-              placeholder="10:AM"
+              label="Preferred check in time"
               required
-              :class="[timeInputClass, 'pr-10']"
             />
-            <svg
-              class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
           </div>
         </div>
       </div>
@@ -393,6 +355,28 @@
 </template>
 
 <script setup lang="ts">
+import type { BookingExtrasResponse } from "#shared/types/roomBooking";
+
+const { data: extrasData } = useFetch<BookingExtrasResponse>("/api/booking-extras", {
+  key: "booking-extras",
+});
+const extras = computed(() => extrasData.value?.extras ?? []);
+
+const props = withDefaults(defineProps<{ roomsCount?: number }>(), {
+  roomsCount: 1,
+});
+
+/** Extra ids ticked for each booked room, Room 1 first */
+const extrasByRoom = defineModel<number[][]>("extrasByRoom", {
+  default: () => [],
+});
+watchEffect(() => {
+  while (extrasByRoom.value.length < props.roomsCount) extrasByRoom.value.push([]);
+});
+function isExtraPicked(roomIndex: number, extraId: number) {
+  return extrasByRoom.value[roomIndex]?.includes(extraId) ?? false;
+}
+
 const open = ref(true);
 
 const labelClass =

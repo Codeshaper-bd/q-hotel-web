@@ -161,24 +161,37 @@
         Book now and lock in this great deal. Prices may increase if you wait.
       </p>
 
-      <!-- Payment gateway integration lands with the PMS work; until then a
-           valid submit takes the guest straight to a confirmation page
-           rather than pretending a charge went through -->
+      <!-- Payment is at the property: the request is saved as pending and
+           staff confirm it, so the button says "confirm", not "pay" -->
+      <p v-if="submitMessage" role="alert" class="mt-6 text-center text-base font-medium text-[#B3261E]">
+        {{ submitMessage }}
+      </p>
       <div class="mt-6 flex justify-center">
         <button
           type="submit"
-          class="group bg-[#EED4A3] inline-flex min-h-[60px] items-stretch text-ink transition-colors duration-fast hover:bg-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean"
+          :disabled="isDisabled"
+          class="disabled:cursor-not-allowed disabled:opacity-60 group bg-[#EED4A3] inline-flex min-h-[60px] items-stretch text-ink transition-colors duration-fast hover:bg-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean"
         >
           <span
             class="flex items-center px-8 text-sm font-semibold text-[#0F0F10] uppercase"
           >
-            {{ paymentMethod === "pay_now" ? "Pay & Confirm Booking" : "COnfirm Booking" }}
+            {{ isSubmitting ? "Sending…" : paymentMethod === "pay_now" ? "Pay & Confirm Booking" : "Confirm Booking" }}
           </span>
           <span
             class="flex items-center border-l border-ink/15 px-5"
             aria-hidden="true"
           >
             <svg
+              v-if="isSubmitting"
+              class="h-4 w-4 animate-spin"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" class="opacity-25" />
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+            <svg
+              v-else
               class="h-4 w-4"
               viewBox="0 0 24 24"
               fill="none"
@@ -200,12 +213,16 @@
 </template>
 
 <script setup lang="ts">
-import type { Room } from "~/types/room";
+import type { Room } from "#shared/types/room";
 
 const props = defineProps<{
   room: Room;
   checkIn: string;
   paymentMethod: "pay_now" | "pay_at_property";
+  isSubmitting?: boolean;
+  /** True until the rooms are held and priced, or once they are lost */
+  isDisabled?: boolean;
+  submitMessage?: string;
 }>();
 
 const openSections = reactive({

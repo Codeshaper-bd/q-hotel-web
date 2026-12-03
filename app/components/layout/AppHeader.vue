@@ -24,7 +24,11 @@
          keeps section offsets honest while the bar is visible. -->
     <Transition name="promo-bar" @after-leave="resetPromoHeaderHeight">
       <div v-if="showPromoBar" class="promo-bar-wrap">
-        <PromoTopBar :solid="hasScrolledSolid" @dismiss="handlePromoDismiss" />
+        <PromoTopBar
+          :message="announcement?.message ?? lastPromoMessage"
+          :solid="hasScrolledSolid"
+          @dismiss="handlePromoDismiss"
+        />
       </div>
     </Transition>
     <!-- Skip to content -->
@@ -41,7 +45,7 @@
         class="flex min-h-[var(--header-nav-height)] items-center justify-between gap-6 max-[379px]:gap-3"
       >
         <!-- Left: logo -->
-        <NavLogo tone="on-light" />
+        <NavLogo />
 
         <!-- Right: primary navigation (hidden on mobile) -->
         <nav
@@ -250,28 +254,59 @@ const isHome = computed(() => route.path === "/");
 
 // ─── Dismissible homepage promo bar ───────────────────────────────
 // Dismissal lives for the tab session only (sessionStorage): closing the bar
-// never snaps it back mid-session, but a fresh visit sees it again.
+// never snaps it back mid-session, but a fresh visit, or an edited or new
+// announcement, shows it again.
 const PROMO_STORAGE_KEY = "q-hotel-promo-dismissed";
-const promoDismissed = ref(false);
+const announcement = useAnnouncement();
+const dismissedPromoKey = ref<string | null>(null);
 
-const showPromoBar = computed(() => isHome.value && !promoDismissed.value);
+// Keeps the copy in place while the bar collapses, should the data clear
+const lastPromoMessage = ref("");
+watch(announcement, (current) => {
+  if (current) lastPromoMessage.value = current.message;
+});
+
+const promoKey = computed(() =>
+  announcement.value
+    ? `${announcement.value.id}:${announcement.value.updatedAt ?? ""}`
+    : null,
+);
+
+const showPromoBar = computed(
+  () =>
+    isHome.value &&
+    promoKey.value !== null &&
+    promoKey.value !== dismissedPromoKey.value,
+);
 
 function handlePromoDismiss() {
-  promoDismissed.value = true;
-  if (import.meta.client) {
-    sessionStorage.setItem(PROMO_STORAGE_KEY, "1");
+  dismissedPromoKey.value = promoKey.value;
+  if (import.meta.client && promoKey.value) {
+    sessionStorage.setItem(PROMO_STORAGE_KEY, promoKey.value);
   }
 }
 
-/** After the bar collapses, --header-height falls back to the nav height and
- *  ScrollTrigger remeasures the sticky offsets that sit under the header. */
-function resetPromoHeaderHeight() {
-  if (!import.meta.client) return;
-  document.documentElement.style.removeProperty("--header-height");
+/** ScrollTrigger remeasures the sticky offsets that sit under the header. */
+function refreshScrollOffsets() {
   const scrollTrigger = nuxtApp.$ScrollTrigger;
   if (typeof scrollTrigger?.refresh === "function") {
     scrollTrigger.refresh();
   }
+}
+
+function applyPromoHeaderHeight() {
+  document.documentElement.style.setProperty(
+    "--header-height",
+    "calc(var(--header-nav-height) + var(--promo-bar-height))",
+  );
+  refreshScrollOffsets();
+}
+
+/** After the bar collapses, --header-height falls back to the nav height. */
+function resetPromoHeaderHeight() {
+  if (!import.meta.client) return;
+  document.documentElement.style.removeProperty("--header-height");
+  refreshScrollOffsets();
 }
 
 // While the bar is visible the fixed header is taller, and everything that
@@ -281,10 +316,7 @@ function resetPromoHeaderHeight() {
 // while the bar is still collapsing.
 watch(showPromoBar, (visible) => {
   if (!import.meta.client || !visible) return;
-  document.documentElement.style.setProperty(
-    "--header-height",
-    "calc(var(--header-nav-height) + var(--promo-bar-height))",
-  );
+  applyPromoHeaderHeight();
 });
 
 // Active nav item accent: copper once the paper glass is in play
@@ -397,20 +429,13 @@ onMounted(() => {
   window.addEventListener("scroll", handleScroll, { passive: true });
   handleScroll();
 
-  // A dismissed promo bar stays away for this tab session
-  if (sessionStorage.getItem(PROMO_STORAGE_KEY) === "1") {
-    promoDismissed.value = true;
-  }
+  // A dismissed announcement stays away for this tab session
+  dismissedPromoKey.value = sessionStorage.getItem(PROMO_STORAGE_KEY);
 
   // The watch below only reacts to changes, so the first render's override
   // is applied here explicitly — otherwise the header height would stay at
   // the nav-only value while the bar is visible
-  if (showPromoBar.value) {
-    document.documentElement.style.setProperty(
-      "--header-height",
-      "calc(var(--header-nav-height) + var(--promo-bar-height))",
-    );
-  }
+  if (showPromoBar.value) applyPromoHeaderHeight();
 });
 
 onUnmounted(() => {

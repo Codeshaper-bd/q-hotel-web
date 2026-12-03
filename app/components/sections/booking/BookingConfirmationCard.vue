@@ -1,6 +1,6 @@
 <template>
   <div id="reservation-summary" class="scroll-mt-28 bg-white p-6">
-    <div class="relative aspect-[5/3]">
+    <div v-if="room.images.length" class="relative aspect-[5/3]">
       <BaseImage :src="room.images[0]?.src ?? ''" :alt="room.images[0]?.alt ?? room.name" :width="576" :height="345"
         sizes="xs:100vw lg:26rem" class="absolute inset-0" />
     </div>
@@ -25,6 +25,8 @@
 
     <h2 class="mt-8 font-display text-[28px] font-semibold text-[#0F0F10]">Price Breakdown</h2>
 
+    <BookingBillBreakdown v-if="booking" class="mt-5" :bill="booking.bill" :payment="booking.payment" />
+    <template v-else>
     <div v-for="row in rows2" :key="row.label" class="py-3">
       <div class="flex items-center justify-between text-sm">
         <span class="font-medium uppercase tracking-[0.06em] text-ink">{{ row.label }}</span>
@@ -43,16 +45,20 @@
     <div class="border-b border-line my-6"></div>
     <div class="flex justify-between items-center">
       <span class="text-[28px] font-semibold text-[#000000]">{{ totalLabel }}</span>
-      <span class="text-xl font-medium text-[#0F0F10]">{{ formatUsd(totalPrice) }}</span>
+      <span class="text-xl font-medium text-[#0F0F10]">{{ formatMoney(totalPrice) }}</span>
     </div>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { Room } from '~/types/room'
+import type { Room } from '#shared/types/room'
+import type { BookingCharge } from '~/types/booking'
+import type { RoomBookingCreated } from '#shared/types/roomBooking'
 
 const props = withDefaults(defineProps<{
-  room: Room
+  room: Pick<Room, 'name' | 'images' | 'bedType'>
+  booking?: RoomBookingCreated
   reservationNumber: string
   checkIn: string
   checkOut: string
@@ -60,6 +66,8 @@ const props = withDefaults(defineProps<{
   roomsCount: number
   guestsCount: number
   roomSubtotal: number
+  /** The server's tax and fee lines */
+  charges?: BookingCharge[]
   totalPrice: number
   requestedExtras?: string[]
   /** "Total Paid" on the confirmation page; a failed attempt never charged
@@ -72,9 +80,15 @@ const props = withDefaults(defineProps<{
 
 const rows = computed(() => [
   { label: 'Reservation', value: props.reservationNumber },
+  ...(props.booking ? [
+    { label: 'Booking Status', value: bookingStatusLabel(props.booking.status) },
+    { label: 'Payment Status', value: bookingStatusLabel(props.booking.payment.status) },
+  ] : []),
   { label: 'Room Type', value: props.room.name },
-  { label: 'Bed Type', value: props.room.bedType },
-  { label: 'Guests', value: `${props.guestsCount} ${props.guestsCount === 1 ? 'Adult' : 'Adults'}` },
+  ...(props.room.bedType ? [{ label: 'Bed Type', value: props.room.bedType }] : []),
+  { label: 'Rooms', value: String(props.roomsCount) },
+  ...(props.booking ? [{ label: 'Airport Pickup', value: props.booking.airport_pickup ? 'Requested' : 'Not requested' }] : []),
+  { label: 'Guests', value: props.booking ? bookingGuestLabel(props.booking.adults, props.booking.children) : `${props.guestsCount} ${props.guestsCount === 1 ? 'Guest' : 'Guests'}` },
   { label: 'Duration', value: `${props.nights} ${props.nights === 1 ? 'Night' : 'Nights'}` },
   { label: 'Check-in', value: `${formatBookingDay(props.checkIn)}, ${isoToDate(props.checkIn).getFullYear()}` },
   { label: 'Check-out', value: `${formatBookingDay(props.checkOut)}, ${isoToDate(props.checkOut).getFullYear()}` },
@@ -83,15 +97,15 @@ const rows = computed(() => [
 const rows2 = computed(() => [
   {
     label: `Room total (${props.nights} ${props.nights === 1 ? 'night' : 'nights'})`,
-    value: formatUsd(props.roomSubtotal),
+    value: formatMoney(props.roomSubtotal),
   },
   ...props.requestedExtras.map(extra => ({
     label: ROOM_REQUEST_LABELS[extra] ?? extra,
     value: 'On request',
   })),
 ])
-const rows3 = computed(() => getBookingCharges(props.roomSubtotal).map(charge => ({
+const rows3 = computed(() => (props.charges ?? getBookingCharges(props.roomSubtotal)).map(charge => ({
   label: `${charge.label} (${charge.ratePercent}%)`,
-  value: formatUsd(charge.amount),
+  value: formatMoney(charge.amount),
 })))
 </script>

@@ -1,3 +1,6 @@
+// Server-only; override with NUXT_API_BASE_URL
+const apiBaseUrl = process.env.NUXT_API_BASE_URL || 'http://127.0.0.1:8000/api/v1'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-05-15',
   devtools: { enabled: true },
@@ -31,6 +34,9 @@ export default defineNuxtConfig({
     }
   },
   image: {
+    // Lets uploaded media be resized and converted. Add further media hosts
+    // with NUXT_IMAGE_DOMAINS
+    domains: [new URL(apiBaseUrl).host],
     format: ['avif', 'webp'],
     screens: {
       xs: 320,
@@ -42,7 +48,12 @@ export default defineNuxtConfig({
     }
   },
   routeRules: {
-    '/': { prerender: true }
+    // Cached and re-rendered in the background, so admin edits to the hero
+    // appear within about a minute without a rebuild
+    '/': { swr: 60 },
+    '/booking-confirmed': { headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } },
+    '/api/room-bookings/lookup': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/api/room-bookings/invoice': { headers: { 'Cache-Control': 'private, no-store' } }
   },
   vite: {
     // MapLibre spawns its web worker relative to its own module URL; Vite's
@@ -57,6 +68,7 @@ export default defineNuxtConfig({
     // cache served stale types for newly added composables/utils.
   },
   runtimeConfig: {
+    apiBaseUrl,
     public: {
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://example.com',
       siteName: 'Q Hotel'

@@ -40,10 +40,14 @@ const cards: WhatsNextCard[] = [
     iconPaths: ['M4 8h16v11a1 1 0 01-1 1H5a1 1 0 01-1-1V8z', 'M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2', 'M4 12h16'],
   },
   {
-    title: 'Airport Pickup',
-    description: 'Enjoy a hassle-free airport transfer.',
-    iconPaths: ['M5 17h14M6 17l1.2-6.5A2 2 0 019.15 9h5.7a2 2 0 011.95 1.5L18 17', 'M8 17v2M16 17v2', 'M9 9V7a3 3 0 013-3v0a3 3 0 013 3v2'],
-    link: { label: 'Arrange Pickup', to: '/#facilities' },
+    title: 'Facilities & Amenities',
+    description: 'Discover our pool, fitness, spa and more.',
+    iconPaths: [
+      'M2 17c1.700 0 1.700 1.500 3.300 1.500S7 17 8.700 17s1.600 1.500 3.300 1.500S13.700 17 15.300 17s1.700 1.500 3.400 1.500S20.300 17 22 17',
+      'M8 14V6a2 2 0 014 0M16 14V6a2 2 0 014 0',
+      'M8 9h8M8 12.500h8',
+    ],
+    link: { label: 'Explore Facilities', to: '/facilities-amenities' },
   },
   {
     title: 'Contact Hotel',

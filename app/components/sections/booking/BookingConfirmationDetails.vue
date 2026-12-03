@@ -11,6 +11,7 @@
         :check-out="checkOut"
         :nights="nights"
         :guests-count="guestsCount"
+        :guests-label="bookingGuestLabel(booking.adults, booking.children)"
         :room-name="room.name"
         :check-in-time="checkInTime"
         :check-out-time="checkOutTime"
@@ -26,6 +27,7 @@
       <BookingGuestInfoRecap :guest="guest" />
     </div>
 
+    <template v-if="flight">
     <h2
       class="-mx-7 mt-10 border-t border-[#505155]/15 px-7 pt-8 font-display text-2xl text-ink sm:-mx-10 sm:px-10 sm:pt-10 sm:text-[1.75rem]"
     >
@@ -97,7 +99,7 @@
             Airport Pickup Requested
           </p>
           <p class="mt-1 text-sm text-[#505155]">
-            We will be waiting for you at the airport.
+            The hotel will contact you to confirm pickup arrangements.
           </p>
         </div>
       </div>
@@ -116,8 +118,9 @@
       </svg>
     </div>
     <div class="mt-6 ">
-      <BookingFlightInformation />
+      <BookingFlightInformation :flight="flight" />
     </div>
+    </template>
 
     <h2
       class="-mx-7 mt-10 border-t border-[#505155]/15 px-7 pt-8 font-display text-2xl text-ink sm:-mx-10 sm:px-10 sm:pt-10 sm:text-[1.75rem]"
@@ -126,6 +129,12 @@
     </h2>
     <div class="mt-6">
       <BookingRoomRequestsRecap :requests="roomRequests" />
+      <dl class="mt-6 space-y-3 border-t border-line pt-5">
+        <div v-for="bookedRoom in booking.rooms" :key="bookedRoom.position" class="flex justify-between gap-4 text-sm">
+          <dt class="text-muted">Room {{ bookedRoom.position }}</dt>
+          <dd class="text-ink">{{ bookedRoom.room_number || 'Not assigned yet' }}</dd>
+        </div>
+      </dl>
     </div>
 
     <div
@@ -135,62 +144,20 @@
         Payment Summary
       </h2>
       <span
-        class="border border-[#008000] px-3 py-1 text-sm font-medium rounded-[6px] uppercase tracking-[0.06em] text-[#008000]"
+        class="rounded-sm border border-line px-3 py-1 text-sm font-medium uppercase tracking-[0.06em] text-ink"
         >{{ paymentStatus }}</span
       >
     </div>
-    <div class="mt-4 space-y-3 text-sm">
-      <div
-        v-for="line in priceLines"
-        :key="line.label"
-        class="flex items-center justify-between gap-4"
-      >
-        <span class="text-sm uppercase text-[#505155]">{{ line.label }}</span>
-        <span class="text-sm text-[#0F0F10]">{{ formatUsd(line.amount) }}</span>
-      </div>
-    </div>
-    <div
-      class="mt-4 flex items-center justify-between border-t border-[#505155]/15 pt-4"
-    >
-      <span class="font-display text-[28px] font-semibold text-[#000000]"
-        >{{ isPaid ? 'Total Paid' : 'Total Due' }}</span
-      >
-      <span class="text-xl text-[#0F0F10]">{{ formatUsd(totalPrice) }}</span>
-    </div>
-
-    <div class="mt-6 flex flex-wrap gap-x-12 gap-y-4">
-      <div>
-        <p
-          class="text-xs font-medium uppercase tracking-[0.06em] text-ink/50 mb-4"
-        >
-          Payment Method
-        </p>
-        <p class="mt-1.5 text-sm text-ink">
-          {{ isPaid ? "Online payment" : "Pay at property" }}
-        </p>
-      </div>
-      <div>
-        <p
-          class="text-xs font-medium uppercase tracking-[0.06em] text-ink/50 mb-4"
-        >
-          Payment Status
-        </p>
-        <p
-          class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-moss"
-        >
-          <svg
-            class="h-4 w-4 shrink-0"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M8 1.333A6.667 6.667 0 1014.667 8 6.674 6.674 0 008 1.333zm3.53 5.137l-4 4a.667.667 0 01-.943 0l-2-2a.667.667 0 11.943-.943L7 9.057l3.53-3.53a.667.667 0 01.943.943z"
-            />
-          </svg>
-          {{ paymentStatus }}
-        </p>
-      </div>
+    <BookingBillBreakdown class="mt-5" :bill="booking.bill" :payment="booking.payment" />
+    <div class="mt-6">
+      <p class="text-xs font-medium uppercase tracking-[0.06em] text-ink/50">Payment History</p>
+      <ul v-if="booking.payment.payments.length" class="mt-3 space-y-3">
+        <li v-for="(payment, index) in booking.payment.payments" :key="index" class="flex flex-wrap justify-between gap-2 text-sm text-ink">
+          <span>{{ bookingStatusLabel(payment.type) }} · {{ payment.method_label }} · {{ payment.paid_at }}</span>
+          <span>{{ format(payment.amount.amount, { code: payment.amount.currency }) }}</span>
+        </li>
+      </ul>
+      <p v-else class="mt-2 text-sm text-muted">No payments recorded.</p>
     </div>
 
     <h2
@@ -198,7 +165,7 @@
     >
       Important Information
     </h2>
-    <div class="mt-7 grid gap-x-8 gap-y-6 sm:grid-cols-4">
+    <div class="mt-7 grid gap-x-8 gap-y-6 sm:grid-cols-2 min-[1440px]:grid-cols-4">
       <div class="flex items-start gap-3">
         <span
           class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-champagne/25 text-ink"
@@ -339,8 +306,7 @@
         </span>
         <div>
           <p class="text-sm font-medium text-ink">Cancellation Policy</p>
-          <p class="mt-1 text-sm text-ink/60">Free cancellation before</p>
-          <p class="text-sm text-ink/60">{{ cancelByLabel }}, 6:00 PM</p>
+          <p class="mt-1 text-sm text-ink/60">Contact the hotel for the cancellation terms of your booking.</p>
         </div>
       </div>
       <div class="flex items-start gap-3">
@@ -441,10 +407,10 @@
         </defs>
       </svg>
 
-      <p class="text-sm text-ink/70">
-        A confirmation email has been sent to
+      <p v-if="booking.status === 'pending'" class="text-sm text-ink/70">
+        The hotel will contact you soon at
         <span class="text-ink">{{ guest.email }}</span
-        >. <br />Please check your inbox and spam folder.
+        > to confirm your booking.
       </p>
     </div>
   </div>
@@ -452,40 +418,30 @@
 
 <script setup lang="ts">
 import type {
-  BookingConfirmation,
+  BookingFlight,
   BookingRoomRequests,
   GuestDetails,
 } from "~/types/booking";
-import type { Room } from "~/types/room";
+import type { Room } from "#shared/types/room";
+import type { RoomBookingCreated } from "#shared/types/roomBooking";
 
 const props = defineProps<{
-  room: Room;
+  room: Pick<Room, "name">;
+  booking: RoomBookingCreated;
   guest: GuestDetails;
   checkIn: string;
   checkOut: string;
   nights: number;
   guestsCount: number;
-  roomSubtotal: number;
-  totalPrice: number;
-  paymentMethod: BookingConfirmation["paymentMethod"];
   roomRequests: BookingRoomRequests;
+  /** Present only when an airport pickup was asked for */
+  flight?: BookingFlight;
 }>();
 
-const isPaid = computed(() => props.paymentMethod === "pay_now");
-const paymentStatus = computed(() => (isPaid.value ? "Paid" : "Due at property"));
-const priceLines = computed(() => [
-  { label: "Room Total", amount: props.roomSubtotal },
-  ...getBookingCharges(props.roomSubtotal).map((charge) => ({
-    label: `${charge.label} (${charge.ratePercent}%)`,
-    amount: charge.amount,
-  })),
-]);
+const { format } = useCurrencyState();
+const paymentStatus = computed(() => bookingStatusLabel(props.booking.payment.status));
 
 const checkInTime = "2:00 PM";
 const checkOutTime = "12:00 PM";
 
-const cancelByLabel = computed(
-  () =>
-    `${formatBookingDay(addDaysIso(props.checkIn, -1))}, ${isoToDate(props.checkIn).getFullYear()}`,
-);
 </script>

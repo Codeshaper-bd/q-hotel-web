@@ -31,7 +31,9 @@
 </template>
 
 <script setup lang="ts">
+import type { RoomBookingCreated } from '#shared/types/roomBooking'
 const props = defineProps<{
+  booking: RoomBookingCreated
   confirmedAtLabel: string
   checkIn: string
   checkOut: string
@@ -39,36 +41,24 @@ const props = defineProps<{
   checkOutTime: string
 }>()
 
-const steps = computed(() => [
-  {
-    title: 'Reservation Confirmed',
-    description: 'Your booking has been confirmed.',
-    date: props.confirmedAtLabel,
-    done: true,
-  },
-  {
-    title: 'Confirmation Email Sent',
-    description: "We've emailed your confirmation.",
-    date: props.confirmedAtLabel,
-    done: true,
-  },
-  {
-    title: 'Check-in',
-    description: 'We look forward to welcoming you.',
-    date: `${formatBookingDay(props.checkIn)} • From ${props.checkInTime}`,
-    done: false,
-  },
-  {
-    title: 'Enjoy Your Stay',
-    description: 'Relax and enjoy our facilities.',
-    date: `${formatBookingDay(props.checkIn)} – ${formatBookingDay(props.checkOut)}`,
-    done: false,
-  },
-  {
-    title: 'Check-out',
-    description: 'Thank you for staying with us.',
-    date: `${formatBookingDay(props.checkOut)} • Until ${props.checkOutTime}`,
-    done: false,
-  },
-])
+const steps = computed(() => {
+  const booking = props.booking
+  const history = [...booking.status_history]
+  for (const [status, at] of [['confirmed', booking.confirmed_at], ['cancelled', booking.cancelled_at]] as const) {
+    if (at && !history.some(step => step.status === status)) history.push({ status, at })
+  }
+  history.sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''))
+  return [
+    { title: 'Booking Request Received', description: 'Your request was received by the hotel.', date: props.confirmedAtLabel, done: true },
+    ...history.map(step => ({
+      title: bookingStatusLabel(step.status), description: 'Booking status updated by the hotel.',
+      date: bookingTimestampLabel(step.at), done: true,
+    })),
+    ...(booking.status === 'pending' ? [{ title: 'Hotel Confirmation', description: 'The hotel will contact you to confirm your booking.', date: 'Pending', done: false }] : []),
+    ...(booking.status === 'cancelled' ? [] : [
+      { title: 'Check-in', description: 'Scheduled arrival.', date: `${formatBookingDay(props.checkIn)} • From ${props.checkInTime}`, done: false },
+      { title: 'Check-out', description: 'Scheduled departure.', date: `${formatBookingDay(props.checkOut)} • Until ${props.checkOutTime}`, done: false },
+    ]),
+  ]
+})
 </script>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component } from "vue";
+import type { EventHallEquipmentGroup, EventHallSetup } from "#shared/types/eventHall";
 
 interface CapacityItem {
   label: string;
@@ -7,50 +8,33 @@ interface CapacityItem {
   icon: Component;
 }
 
-defineProps<{
+const props = defineProps<{
   capacities: CapacityItem[];
-  area: string;
+  area: string | null;
+  equipment: EventHallEquipmentGroup[];
+  setups: EventHallSetup[];
 }>();
 
-const equipmentItems = [
-  "AV Technician",
-  "LCD Projector",
-  "Microphone",
-  "PA System",
-  "Walkie Talkies",
-  "Wired Internet",
-  "Wireless Internet",
-];
+/** The design's two columns: the first group, then the rest stacked */
+const equipmentColumns = computed(() =>
+  [props.equipment.slice(0, 1), props.equipment.slice(1)].filter(
+    (column) => column.length,
+  ),
+);
 
-const businessItems = [
-  "Computers",
-  "Copy Service",
-  "Fax Service",
-  "On-Site Business Center is Staffed",
-  "Post/Parcel",
-  "Printers",
-];
-const eventEquipmentSupplies = [
-  "Direction Signs",
-  "Flip Chart & Markers",
-  "Name Cards",
-  "Pens / Pencils / Notepad",
-  "Podium Lectern",
-  "Portable Stage",
-  "Stack Chairs",
-  "Tables",
-];
-const tabs = [
-  { label: "Equipment & Services", value: "equipment" },
-  { label: "Room Set-Up Examples", value: "setup" },
-] as const;
+const tabs = computed(() =>
+  [
+    { label: "Equipment & Services", value: "equipment" as const, isShown: props.equipment.length > 0 },
+    { label: "Room Set-Up Examples", value: "setup" as const, isShown: props.setups.length > 0 },
+  ].filter((tab) => tab.isShown),
+);
 
-type TabValue = (typeof tabs)[number]["value"];
+type TabValue = "equipment" | "setup";
 
 const titleId = useId();
 const tabControlBaseId = useId();
 const tabPanelBaseId = useId();
-const activeTab = ref<TabValue>("equipment");
+const activeTab = ref<TabValue>(tabs.value[0]?.value ?? "equipment");
 const isExpanded = ref(false);
 const sectionEl = ref<HTMLElement | null>(null);
 const tabsAnchor = ref<HTMLElement | null>(null);
@@ -72,22 +56,22 @@ function setTab(value: TabValue) {
 }
 
 function onTabKeydown(event: KeyboardEvent) {
-  const currentIndex = tabs.findIndex((tab) => tab.value === activeTab.value);
+  const currentIndex = tabs.value.findIndex((tab) => tab.value === activeTab.value);
   let nextIndex = -1;
 
   if (event.key === "ArrowRight") {
-    nextIndex = (currentIndex + 1) % tabs.length;
+    nextIndex = (currentIndex + 1) % tabs.value.length;
   } else if (event.key === "ArrowLeft") {
-    nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    nextIndex = (currentIndex - 1 + tabs.value.length) % tabs.value.length;
   } else if (event.key === "Home") {
     nextIndex = 0;
   } else if (event.key === "End") {
-    nextIndex = tabs.length - 1;
+    nextIndex = tabs.value.length - 1;
   }
 
   if (nextIndex === -1) return;
 
-  const nextTab = tabs[nextIndex];
+  const nextTab = tabs.value[nextIndex];
   if (!nextTab) return;
 
   event.preventDefault();
@@ -127,13 +111,12 @@ function onTabKeydown(event: KeyboardEvent) {
 
       <!-- Capacity types -->
       <div
-        class="mt-6 grid grid-cols-2 gap-x-12 gap-y-10 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-12 lg:gap-x-14"
+        class="mt-6 flex flex-wrap justify-center gap-x-12 gap-y-10 lg:gap-x-14"
       >
         <div
-          v-for="(item, index) in capacities"
+          v-for="item in capacities"
           :key="item.label"
-          class="flex flex-col items-center gap-3 text-center"
-          :class="index === 4 ? 'col-span-2 sm:col-span-1' : ''"
+          class="flex w-[calc(50%-1.5rem)] flex-col items-center gap-3 text-center sm:w-auto"
         >
           <component
             :is="item.icon"
@@ -160,6 +143,7 @@ function onTabKeydown(event: KeyboardEvent) {
       <div class="mt-6 flex flex-col items-center">
 
         <p
+          v-if="area"
           class=" flex items-center gap-2.5 text-base font-normal text-[#373737]"
         >
           <IconCheckbox class="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -174,6 +158,7 @@ function onTabKeydown(event: KeyboardEvent) {
 
       <!-- Equipment & services / room set-up tabs (animated expand) -->
       <div
+        v-if="tabs.length"
         class="cap-expand mx-auto grid w-full max-w-[650px]"
         :class="isExpanded ? 'grid-rows-[1fr_0fr]' : 'grid-rows-[0fr_1fr]'"
       >
@@ -226,49 +211,28 @@ function onTabKeydown(event: KeyboardEvent) {
               class="pt-8"
             >
               <div class="grid grid-cols-2 gap-[60px]">
-                <div>
-                  <div class="border-t border-[#5051553D]"></div>
-                  <h3 class="text-sm text-[#505155] mt-6 mb-5">
-                    Audio-Visual Equipment
-                  </h3>
-                  <ul class="space-y-3.5">
-                    <li
-                      v-for="item in equipmentItems"
-                      :key="item"
-                      class="text-sm font-normal text-[#0F0F10]"
-                    >
-                      {{ item }}
-                    </li>
-                  </ul>
-                </div>
-
-                <div>
-                  <div class="border-t border-[#5051553D]"></div>
-                  <h3 class="text-sm text-[#505155] mt-6 mb-5">
-                    Event Equipment & Supplies
-                  </h3>
-                  <ul class="mt-5 space-y-3.5">
-                    <li
-                      v-for="item in eventEquipmentSupplies"
-                      :key="item"
-                      class="text-sm font-normal text-[#0F0F10]"
-                    >
-                      {{ item }}
-                    </li>
-                  </ul>
-                  <div class="border-t border-[#5051553D] my-6"></div>
-                  <h3 class="text-sm text-[#505155] mt-6 mb-5">
-                    Business Services
-                  </h3>
-                  <ul class="mt-5 space-y-3.5">
-                    <li
-                      v-for="item in businessItems"
-                      :key="item"
-                      class="text-sm font-normal text-[#0F0F10]"
-                    >
-                      {{ item }}
-                    </li>
-                  </ul>
+                <div
+                  v-for="(column, columnIndex) in equipmentColumns"
+                  :key="columnIndex"
+                >
+                  <div
+                    v-for="group in column"
+                    :key="group.title"
+                    class="border-t border-[#5051553D] [&:not(:first-child)]:mt-6"
+                  >
+                    <h3 class="text-sm text-[#505155] mt-6 mb-5">
+                      {{ group.title }}
+                    </h3>
+                    <ul class="space-y-3.5">
+                      <li
+                        v-for="item in group.items"
+                        :key="item"
+                        class="text-sm font-normal text-[#0F0F10]"
+                      >
+                        {{ item }}
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
@@ -280,7 +244,7 @@ function onTabKeydown(event: KeyboardEvent) {
               :hidden="activeTab !== 'setup'"
               class="pt-8"
             >
-              <MeetingSetupSection embedded />
+              <MeetingSetupSection :setups="setups" />
             </div>
 
             <!-- See Less -->

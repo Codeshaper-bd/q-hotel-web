@@ -15,12 +15,14 @@
     >
       <div
         id="nearby-map"
-        class="relative h-[760px] scroll-mt-24 overflow-hidden border-[15px] border-[#50515533] bg-cream"
+        class="relative h-[36rem] scroll-mt-24 overflow-hidden bg-night text-paper sm:h-[42rem] lg:h-[48rem]"
       >
-        <NearbyLocationMap
+        <!-- The homepage's map, so both pages show the same one -->
+        <LocationMap
+          ref="mapRef"
+          class="absolute inset-0"
           :hotel="hotel"
           :attractions="attractions"
-          :active-attraction-id="activeAttractionId"
         />
       </div>
       <h2 id="nearby-map-title" class="sr-only">
@@ -33,6 +35,10 @@
         Explore Nearby Locations
     </h3>
 
+      <p v-if="!attractions.length" role="status" class="mt-6 text-sm text-[#505155]">
+        {{ error ? "Nearby locations could not be loaded. Please try again shortly." : "No nearby locations to show yet." }}
+      </p>
+
       <div
         class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 l mt-6"
       >
@@ -42,8 +48,9 @@
           :aria-labelledby="`explore-nearby-card-${index}`"
           class="group flex flex-col border border-[#EED4A380]/50"
         >
-          <div class="relative aspect-[16/10] overflow-hidden">
+          <div class="relative aspect-[16/10] overflow-hidden bg-line/40">
             <BaseImage
+              v-if="attraction.image"
               :src="attraction.image"
               :alt="attraction.name"
               :width="800"
@@ -83,7 +90,7 @@
                 />
                 <circle cx="12" cy="10" r="2.5" />
               </svg>
-              {{ formatDistance(attraction) }}
+              {{ attraction.distanceText }}
             </p>
 
             <p class="mt-4">
@@ -104,14 +111,24 @@
 </template>
 
 <script setup lang="ts">
-const { hotel, attractions, formatDistance } = useNearbyAttractions();
+import type { NearbyLocationsResponse } from "#shared/types/nearbyLocation";
+import type { NearbyAttraction } from "~/types/location";
+
+// The hotel anchors the map; the places around it come from the admin panel
+const { hotel } = useNearbyAttractions();
+const { data, error } = await useFetch<NearbyLocationsResponse>("/api/nearby-locations", {
+  key: "nearby-locations",
+});
+
+const attractions = computed<NearbyAttraction[]>(() =>
+  (data.value?.locations ?? []).map((place) => ({ ...place, image: place.image ?? "" })),
+);
 const { prefersReducedMotion } = useReducedMotion();
 
-/** null centres the hotel; an id frames that landmark against the hotel */
-const activeAttractionId = ref<string | null>(null);
+const mapRef = useTemplateRef("mapRef");
 
 function showOnMap(id: string) {
-  activeAttractionId.value = id;
+  mapRef.value?.focusAttraction(id);
   const mapFrame = document.getElementById("nearby-map");
   mapFrame?.scrollIntoView({
     behavior: prefersReducedMotion.value ? "auto" : "smooth",

@@ -96,6 +96,17 @@
 html {
   color-scheme: light;
   scroll-behavior: smooth;
+  /* Keep the page width unchanged when a picker or modal locks scrolling. */
+  scrollbar-gutter: stable;
+}
+
+/* The page never scrolls sideways: a pinned section measured while a popup has
+   hidden the scrollbar stays a scrollbar's width too wide. Both elements are
+   needed (the root's value goes to the viewport, so the body does the
+   clipping), and `clip` creates no scroll container, so sticky keeps working */
+html,
+body {
+  overflow-x: clip;
 }
 
 /* Lenis owns easing while active: native smooth-behavior would double-ease */

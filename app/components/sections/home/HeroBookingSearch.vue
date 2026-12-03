@@ -317,6 +317,8 @@ const props = withDefaults(defineProps<{
    *  picks something. Used on the /rooms banner, where a plain nav link must
    *  never display a stale or assumed selection. */
   emptyState?: boolean
+  /** Adults selected when there is no handed-off search (the hero's 2) */
+  defaultAdults?: number
   /** Hero layout below `lg`: one slim row instead of the stacked 2-column
    *  grid. Tablet keeps the four labelled fields with an inset icon Search
    *  button; phones collapse to labels + icon summaries (guests/rooms counts,
@@ -327,6 +329,7 @@ const props = withDefaults(defineProps<{
   tone: 'dark',
   submitLabel: 'Search',
   emptyState: false,
+  defaultAdults: 2,
   showSpecialRates: true,
   checkInPlaceholder: 'Select date',
   checkOutPlaceholder: 'Select date',
@@ -355,7 +358,7 @@ const startEmpty = props.emptyState && !props.initialQuery
 const checkIn = ref(props.initialQuery?.checkIn ?? (startEmpty ? '' : todayIsoDate()))
 const checkOut = ref(props.initialQuery?.checkOut ?? (startEmpty ? '' : addDaysIso(todayIsoDate(), 1)))
 const rooms = ref(props.initialQuery?.rooms ?? 1)
-const adults = ref(props.initialQuery?.adults ?? 2)
+const adults = ref(props.initialQuery?.adults ?? props.defaultAdults)
 const children = ref(props.initialQuery?.children ?? 0)
 const promoCode = ref(props.initialQuery?.promoCode || '0')
 

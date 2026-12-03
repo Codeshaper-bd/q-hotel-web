@@ -21,14 +21,29 @@
     >
       <span class="h-3 w-[18px] shrink-0 overflow-hidden md:h-3.5 md:w-5" aria-hidden="true">
         <BaseImage
+          v-if="selected.flagSrc"
           :src="selected.flagSrc"
           alt=""
           :width="20"
           :height="14"
           sizes="20px"
         />
+        <!-- No flag uploaded for this currency -->
+        <span v-else class="flex h-full w-full items-center justify-center bg-ink/15 text-ink/50">
+          <svg viewBox="0 0 24 24" class="size-2.5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+        </span>
       </span>
-      <span class="tracking-wide">{{ selected.code }}</span>
+      <!-- Every code is stacked invisibly so the trigger keeps the widest
+           code's width: switching currencies never resizes the button -->
+      <span class="grid flex-1 tracking-wide">
+        <span
+          v-for="currency in currencies"
+          :key="`sizer-${currency.code}`"
+          class="invisible col-start-1 row-start-1"
+          aria-hidden="true"
+        >{{ currency.code }}</span>
+        <span class="col-start-1 row-start-1">{{ selected.code }}</span>
+      </span>
       <svg
         :class="[
           'h-3 w-3 shrink-0 transition-transform duration-fast md:h-4 md:w-4',
@@ -91,12 +106,17 @@
               aria-hidden="true"
             >
               <BaseImage
+                v-if="currency.flagSrc"
                 :src="currency.flagSrc"
                 alt=""
                 :width="20"
                 :height="14"
                 sizes="20px"
               />
+              <!-- No flag uploaded for this currency -->
+              <span v-else class="flex h-full w-full items-center justify-center bg-ink/10 text-ink/50">
+                <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+              </span>
             </span>
             <span class="font-semibold tracking-wide">{{ currency.code }}</span>
           </li>
@@ -107,26 +127,28 @@
 </template>
 
 <script setup lang="ts">
+import type { Currency as ApiCurrency } from "#shared/types/currency";
+
 interface Currency {
   code: string
   label: string
-  flagSrc: string
+  flagSrc: string | null
 }
 
 const props = defineProps<{
   hasSolidBackground: boolean
 }>()
 
-const CURRENCIES: Currency[] = [
-  { code: "USD", label: "US Dollar", flagSrc: "/images/all/american-flag.png" },
-  { code: "BDT", label: "Bangladeshi Taka", flagSrc: "/images/all/bangladeshi-flag.png" },
-  { code: "EUR", label: "Euro", flagSrc: "/images/all/euro-flag.png" },
-  { code: "GBP", label: "British Pound", flagSrc: "/images/all/british-flag.png" },
-  { code: "AED", label: "UAE Dirham", flagSrc: "/images/all/aed-flag.jpeg" },
-  { code: "SGD", label: "Singapore Dollar", flagSrc: "/images/all/sgd-flag.png" },
-]
+// The switcher's currencies come from the API (USD first); the choice is
+// kept in a cookie and drives every price on the site
+const { currencies: apiCurrencies, code, select: selectCode, flagFor } = useCurrency()
 
-const currencies = CURRENCIES
+const toOption = (currency: ApiCurrency): Currency => ({
+  code: currency.code,
+  label: currency.name,
+  flagSrc: flagFor(currency),
+})
+const currencies = computed<Currency[]>(() => apiCurrencies.value.map(toOption))
 const triggerId = "currency-trigger"
 const listId = "currency-list"
 
@@ -135,10 +157,15 @@ const list = ref<HTMLElement | null>(null)
 const isOpen = ref(false)
 const activeIndex = ref(0)
 
-const selected = ref<Currency>(currencies[0]!)
+const selected = computed<Currency>(
+  () => currencies.value.find((currency) => currency.code === code.value)
+    ?? { code: code.value, label: code.value, flagSrc: null },
+)
 
 const activeId = computed(() =>
-  isOpen.value ? `${listId}-opt-${currencies[activeIndex.value]!.code}` : undefined,
+  isOpen.value && currencies.value[activeIndex.value]
+    ? `${listId}-opt-${currencies.value[activeIndex.value]!.code}`
+    : undefined,
 )
 
 function open() {
@@ -154,7 +181,7 @@ function toggle() {
 }
 
 function select(currency: Currency) {
-  selected.value = currency
+  selectCode(currency.code)
   close()
 }
 
@@ -168,25 +195,25 @@ function handleKeydown(event: KeyboardEvent) {
   if (!isOpen.value) return
   if (event.key === "ArrowDown") {
     event.preventDefault()
-    activeIndex.value = (activeIndex.value + 1) % currencies.length
+    activeIndex.value = (activeIndex.value + 1) % currencies.value.length
   } else if (event.key === "ArrowUp") {
     event.preventDefault()
-    activeIndex.value = (activeIndex.value - 1 + currencies.length) % currencies.length
+    activeIndex.value = (activeIndex.value - 1 + currencies.value.length) % currencies.value.length
   } else if (event.key === "Home") {
     event.preventDefault()
     activeIndex.value = 0
   } else if (event.key === "End") {
     event.preventDefault()
-    activeIndex.value = currencies.length - 1
+    activeIndex.value = currencies.value.length - 1
   } else if (event.key === "Enter" || event.key === " ") {
     event.preventDefault()
-    select(currencies[activeIndex.value]!)
+    if (currencies.value[activeIndex.value]) select(currencies.value[activeIndex.value]!)
   }
 }
 
 watch(isOpen, (opened) => {
   if (opened) {
-  activeIndex.value = currencies.findIndex(
+  activeIndex.value = currencies.value.findIndex(
     (c) => c.code === selected.value.code,
   )
   activeIndex.value = activeIndex.value < 0 ? 0 : activeIndex.value!

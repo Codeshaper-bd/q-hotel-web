@@ -2,7 +2,7 @@
   <!-- Shared by the confirmation and payment-failed pages: check-in/out,
        duration, guests, and room, at a glance -->
   <div
-    class="grid grid-cols-2 gap-x-6 gap-y-6 border border-line p-6 sm:grid-cols-5 bg-[#F9F0DB]/60"
+    class="grid grid-cols-2 gap-x-6 gap-y-6 border border-line p-6 sm:grid-cols-3 min-[1440px]:grid-cols-5 bg-[#F9F0DB]/60"
   >
     <div>
       <p
@@ -168,7 +168,7 @@
         Guests
       </p>
       <p class="mt-2 text-sm text-ink">
-        {{ guestsCount }} {{ guestsCount === 1 ? "Adult" : "Adults" }}
+        {{ guestsLabel || `${guestsCount} ${guestsCount === 1 ? 'Guest' : 'Guests'}` }}
       </p>
     </div>
     <div>
@@ -220,6 +220,7 @@ withDefaults(
     checkOut: string;
     nights: number;
     guestsCount: number;
+    guestsLabel?: string;
     roomName: string;
     checkInTime?: string;
     checkOutTime?: string;

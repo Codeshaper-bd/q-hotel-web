@@ -8,7 +8,7 @@
   <dl class="border-t border-line/70">
     <div
       v-for="(item, index) in items"
-      :key="item.question"
+      :key="item.id ?? item.question"
       data-faq-reveal
       class="border-b border-line/70"
     >
@@ -78,10 +78,11 @@
 </template>
 
 <script setup lang="ts">
-import type { FaqItem } from '~/types/faq'
+import type { Faq } from '#shared/types/faq'
 
 const props = withDefaults(defineProps<{
-  items: FaqItem[]
+  /** `id` is absent only in the archived backup-home snapshot */
+  items: (Omit<Faq, 'id'> & { id?: number })[]
   /** Disambiguates element ids when several accordions render on one page
    *  (e.g. one per category on /faqs) — defaults preserve prior ids exactly */
   idPrefix?: string

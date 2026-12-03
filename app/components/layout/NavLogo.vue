@@ -2,16 +2,26 @@
   <NuxtLink
     to="/"
     class="flex shrink-0 items-center"
-    aria-label="Q Hotel Dhaka — home"
+    :aria-label="`${siteName} — home`"
   >
-    <!-- Static lockup per Figma: white on the transparent/dark header,
-         inverted to ink so it stays legible once the header goes solid. -->
     <!-- Sized per breakpoint to the Figma frames (158 / 185 / 213px wide) so
          the lockup leaves room for the currency and menu buttons on phones. -->
-    <div :class="['h-7 w-[158px] max-[379px]:h-6 max-[379px]:w-[132px] md:h-[33px] md:w-[185px] lg:h-[38px] lg:w-[213px]', tone === 'on-light' ? 'logo-on-light' : '']">
+    <div :class="['h-7 w-[158px] max-[379px]:h-6 max-[379px]:w-[132px] md:h-[33px] md:w-[185px] lg:h-[38px] lg:w-[213px]', uploadedLogo ? '' : 'logo-inked']">
+      <!-- A plain img: an uploaded logo has an unknown aspect ratio (and may be
+           SVG), so it is contained in the frame instead of resized to it -->
+      <img
+        v-if="uploadedLogo"
+        :src="uploadedLogo"
+        :alt="siteName"
+        width="214"
+        height="38"
+        fetchpriority="high"
+        class="h-full w-full object-contain object-left"
+      >
       <BaseImage
+        v-else
         src="/images/brand/q-hotel-logo_transparent.png"
-        alt="Q Hotel Dhaka"
+        :alt="siteName"
         :width="214"
         :height="38"
         fit="contain"
@@ -22,17 +32,17 @@
 </template>
 
 <script setup lang="ts">
-// Surface behind the logo: the lockup is a single white asset, inverted to
-// ink via CSS filter once the header goes solid over the paper background
-withDefaults(defineProps<{
-  tone?: 'on-dark' | 'on-light'
-}>(), {
-  tone: 'on-dark',
-})
+const settings = useSiteSettings()
+
+const siteName = computed(() => settings.value?.siteName ?? 'Q Hotel Dhaka')
+
+/** The header sits on paper, so it always takes the dark logo */
+const uploadedLogo = computed(() => settings.value?.branding.logoDark ?? null)
 </script>
 
 <style scoped>
-.logo-on-light {
+/* The built-in lockup is a single white asset, inverted to ink over paper */
+.logo-inked {
   filter: brightness(0) saturate(100%);
 }
 </style>

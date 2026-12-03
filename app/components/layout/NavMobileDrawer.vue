@@ -98,6 +98,19 @@
             </div>
           </div>
         </template>
+
+        <!-- Guests have no account: their way back to a reservation -->
+        <NuxtLink
+          to="/find-booking"
+          :aria-current="isActive('/find-booking') ? 'page' : undefined"
+          :class="[
+            'mt-2 flex items-center border-t border-line px-5 pb-3 pt-5 text-sm font-medium uppercase tracking-[0.12em] transition-colors duration-fast',
+            isActive('/find-booking') ? 'text-copper' : 'text-ink/70 hover:text-ink',
+          ]"
+          @click="$emit('close')"
+        >
+          Find My Booking
+        </NuxtLink>
       </div>
     </div>
   </nav>

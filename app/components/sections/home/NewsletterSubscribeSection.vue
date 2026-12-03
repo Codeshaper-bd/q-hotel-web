@@ -25,8 +25,8 @@
       <form
         data-newsletter-form
         class="mx-auto mt-6 flex w-full max-w-[34rem] items-stretch border border-champagne/60 bg-cream p-0.5"
-        novalidate
-        @submit.prevent="handleSubscribe"
+        :aria-busy="status === 'submitting'"
+        @submit.prevent="subscribe"
       >
         <label for="newsletter-email" class="sr-only">Your email address</label>
         <input
@@ -34,7 +34,10 @@
           v-model="email"
           type="email"
           required
+          maxlength="190"
           autocomplete="email"
+          :aria-invalid="status === 'error' ? 'true' : undefined"
+          aria-describedby="newsletter-feedback"
           placeholder="Your email here"
           class="min-h-11 min-w-0 flex-1 bg-transparent px-4 text-sm text-ink placeholder:text-ink/60 focus:outline-none"
         >
@@ -43,18 +46,23 @@
              submit button so Enter in the field also subscribes -->
         <button
           type="submit"
-          class="group flex shrink-0 items-stretch gap-1 text-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          :disabled="status === 'submitting'"
+          class="group flex shrink-0 items-stretch gap-1 text-night disabled:cursor-wait focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         >
           <span
             class="flex min-h-11 items-center bg-champagne px-4 text-[0.7rem] font-semibold uppercase transition-colors duration-fast group-hover:bg-gold group-focus-visible:bg-gold"
           >
-            Subscribe
+            <!-- Phones hide the arrow cell, so the label shows the wait -->
+            <span v-if="status === 'submitting'" class="sm:hidden">Sending…</span>
+            <span :class="{ 'max-sm:hidden': status === 'submitting' }">Subscribe</span>
           </span>
           <span
-            class="flex min-h-11 w-11 items-center justify-center bg-champagne transition-colors duration-fast group-hover:bg-gold group-focus-visible:bg-gold"
+            class="max-sm:!hidden flex min-h-11 w-11 items-center justify-center bg-champagne transition-colors duration-fast group-hover:bg-gold group-focus-visible:bg-gold"
             aria-hidden="true"
           >
+            <BaseSpinner v-if="status === 'submitting'" class="size-5" />
             <svg
+              v-else
               class="h-3.5 w-3.5"
               viewBox="0 0 24 24"
               fill="none"
@@ -66,21 +74,31 @@
           </span>
         </button>
       </form>
+
+      <!-- Always present, so screen readers announce the outcome -->
+      <p
+        id="newsletter-feedback"
+        role="status"
+        class="mt-3 min-h-5 text-sm font-medium"
+        :class="status === 'error' ? 'text-[#B3261E]' : 'text-moss'"
+      >
+        <span v-if="status === 'submitting'" class="sr-only">Sending</span>
+        <template v-else-if="status === 'success'">Thank you for subscribing.</template>
+        <template v-else-if="status === 'error'">{{ errorMessage }}</template>
+      </p>
+      <p class="text-xs leading-5 text-ink/55">
+        We use your email only to send hotel news and offers. Read our
+        <NuxtLink to="/privacy-policy" class="underline underline-offset-2 hover:text-copper">Privacy Policy</NuxtLink>.
+      </p>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-const email = ref('')
+const { email, status, errorMessage, subscribe } = useNewsletterSubscription()
 
 const sectionRef = ref<HTMLElement | null>(null)
 const titleRef = ref<HTMLElement | null>(null)
 useWordReveal(titleRef)
 useWaveReveal(sectionRef, '[data-newsletter-form]')
-
-// Newsletter submission is not yet wired to a backend; prevent the default
-// navigation so the UI stays intact until the subscribe API is connected.
-function handleSubscribe() {
-  // TODO: POST `email.value` to the newsletter endpoint once available.
-}
 </script>

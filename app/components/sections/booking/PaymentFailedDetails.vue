@@ -133,7 +133,7 @@
       <div class="grid gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
         <dt class="text-xs uppercase text-[#505155]">Total Amount</dt>
         <dd class="text-[#0F0F10] sm:text-right">
-          {{ formatUsd(totalPrice) }}
+          {{ formatMoney(totalPrice) }}
         </dd>
       </div>
       <div class="grid gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
@@ -211,7 +211,7 @@
 
 <script setup lang="ts">
 import type { BookingRoomRequests, GuestDetails } from "~/types/booking";
-import type { Room } from "~/types/room";
+import type { Room } from "#shared/types/room";
 
 defineProps<{
   room: Room;

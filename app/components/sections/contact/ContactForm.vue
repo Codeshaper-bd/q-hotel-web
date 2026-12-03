@@ -1,10 +1,9 @@
 <template>
   <!--
-    Request Information form. Plain, semantic fields with native validation —
-    same "no submission target yet" state as BookingGuestForm, since no
-    email/CRM backend exists for this project yet.
+    Request Information form. Plain, semantic fields with native validation;
+    the message is sent to the hotel's dashboard (see useContactForm).
   -->
-  <form ref="formRef" class="bg-[#fdfbf7] p-7 sm:p-10" aria-labelledby="contact-form-title" @submit.prevent="handleSubmit">
+  <form ref="formRef" class="bg-[#fdfbf7] p-7 sm:p-10" aria-labelledby="contact-form-title" :aria-busy="status === 'submitting'" @submit.prevent="submit">
     <h2 id="contact-form-title" class="section-title">
       Request Information
     </h2>
@@ -12,28 +11,28 @@
     <div class="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
       <div>
         <label :class="labelClass" for="contact-name">Name</label>
-        <input id="contact-name" v-model.trim="form.name" name="name" :class="inputClass" type="text" autocomplete="name" placeholder="Your name" required>
+        <input id="contact-name" v-model.trim="form.name" name="name" :class="inputClass" type="text" maxlength="150" autocomplete="name" placeholder="Your name" required>
+        <p v-if="fieldErrors.name" role="alert" :class="errorClass">{{ fieldErrors.name }}</p>
       </div>
       <div>
         <label :class="labelClass" for="contact-email">Email Address</label>
-        <input id="contact-email" v-model.trim="form.email" name="email" :class="inputClass" type="email" autocomplete="email" placeholder="Your email address" required>
+        <input id="contact-email" v-model.trim="form.email" name="email" :class="inputClass" type="email" maxlength="190" autocomplete="email" placeholder="Your email address" required>
+        <p v-if="fieldErrors.email" role="alert" :class="errorClass">{{ fieldErrors.email }}</p>
       </div>
       <div>
         <label :class="labelClass" for="contact-country">Country / Region</label>
-        <select id="contact-country" v-model="form.country" name="country" :class="inputClass" required>
-          <option v-for="country in countries" :key="country" :value="country">{{ country }}</option>
-        </select>
+        <BaseSelect id="contact-country" v-model="countryValue" name="countryId" :options="countryOptions" search-label="Search country" />
+        <p v-if="fieldErrors.countryId" role="alert" :class="errorClass">{{ fieldErrors.countryId }}</p>
       </div>
       <div>
         <label :class="labelClass" for="contact-phone">Phone Number</label>
         <div class="flex">
-          <select v-model="form.phoneCountryCode" name="phoneCountryCode" class="w-[7.5rem] shrink-0 border border-r-0 border-ink/40 bg-transparent px-2 text-sm text-ink focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean" aria-label="Phone country code">
-            <option v-for="code in phoneCountryCodes" :key="code.dial" :value="code.dial">
-              {{ code.dial }} {{ code.name }}
-            </option>
-          </select>
-          <input id="contact-phone" v-model.trim="form.phone" name="phone" class="h-[52px] w-full min-w-0 border border-ink/40 bg-transparent px-4 text-base text-ink focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean" type="tel" autocomplete="tel" required>
+          <div class="flex shrink-0 border border-r-0 border-ink/40 bg-white">
+            <BaseSelect v-model="phoneCountry" variant="inline" name="phoneCountry" :options="phoneCodeOptions" label="Phone country code" search-label="Search country or code" />
+          </div>
+          <input id="contact-phone" v-model.trim="form.phone" name="phone" class="h-[52px] w-full min-w-0 border border-ink/40 bg-transparent px-4 text-base text-ink focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean" type="tel" maxlength="30" autocomplete="tel" placeholder="1712345678" required>
         </div>
+        <p v-if="fieldErrors.phone" role="alert" :class="errorClass">{{ fieldErrors.phone }}</p>
       </div>
     </div>
 
@@ -46,13 +45,16 @@
         rows="5"
         placeholder="Write your message..."
         :class="[inputClass, 'h-auto resize-y py-3.5']"
+        minlength="10"
+        maxlength="5000"
         required
       />
+      <p v-if="fieldErrors.message" role="alert" :class="errorClass">{{ fieldErrors.message }}</p>
     </div>
 
     <div class="mt-6 flex items-start gap-3">
-      <input id="contact-terms" v-model="form.acceptedTerms" type="checkbox" required class="mt-1 h-5 w-5 shrink-0 border-ink/40 text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
-      <label for="contact-terms" class="text-sm text-ink">
+      <input id="contact-terms" v-model="form.acceptedTerms" type="checkbox" required class="m-0 h-5 w-5 shrink-0 border-ink/40 text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+      <label for="contact-terms" class="pt-[3px] text-sm leading-5 text-ink">
         I have read and accept the
         <NuxtLink to="/terms" class="underline underline-offset-2 hover:text-copper">Terms and Conditions</NuxtLink>
         and
@@ -64,32 +66,62 @@
       Your details are used only to respond to this enquiry and are never shared with third parties.
     </p>
 
-    <BaseArrowCta variant="gold" class="mt-4" :disabled="status === 'submitted'" @click="handleSubmitClick">
-      {{ status === 'submitted' ? 'Message Received' : 'Submit Message' }}
+    <!-- Fixed-height slot: messages appearing or clearing never move the button -->
+    <div class="mt-4 min-h-[3.75rem]">
+      <p v-if="status === 'error'" role="alert" class="text-sm font-medium text-[#B3261E]">
+        {{ errorMessage }}
+      </p>
+      <!-- Always present, so screen readers announce the text when it arrives -->
+      <p role="status" class="text-sm font-medium text-moss">
+        {{ status === 'success' ? 'Thank you. Your message has been received and our team will contact you.' : '' }}
+      </p>
+    </div>
+
+    <BaseArrowCta variant="gold" :disabled="status === 'submitting'" @click="handleSubmitClick">
+      {{ status === 'submitting' ? 'Sending…' : 'Submit Message' }}
+      <template v-if="status === 'submitting'" #icon>
+        <svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" class="opacity-25" />
+          <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </template>
     </BaseArrowCta>
   </form>
 </template>
 
 <script setup lang="ts">
-import { countries, phoneCountryCodes } from '~/utils/contactOptions'
-
 const labelClass = 'mb-2.5 block text-xs font-medium uppercase tracking-[0.06em] text-ink/60'
 const inputClass = 'h-[52px] w-full border border-ink/40 bg-transparent px-4 text-base text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean'
+const errorClass = 'mt-2 text-sm font-medium text-[#B3261E]'
 
-// No submission target exists yet (no email/CRM backend has been wired up
-// anywhere in this project); this state exists purely so the fields are
-// controlled, matching BookingGuestForm's same placeholder state.
-const form = reactive({
-  name: '',
-  email: '',
-  country: 'Bangladesh',
-  phoneCountryCode: '+880',
-  phone: '',
-  message: '',
-  acceptedTerms: false,
+const {
+  form,
+  countries,
+  countryId,
+  phoneCodes,
+  phoneCountry,
+  status,
+  errorMessage,
+  fieldErrors,
+  submit
+} = useContactForm()
+
+// BaseSelect works with strings; empty means "not specified"
+const countryValue = computed({
+  get: () => String(countryId.value ?? ''),
+  set: (value: string) => {
+    countryId.value = value ? Number(value) : null
+  }
 })
-
-const status = ref<'idle' | 'submitted'>('idle')
+const countryOptions = computed(() => [
+  { value: '', label: 'Not specified' },
+  ...countries.value.map(country => ({ value: String(country.id), label: country.name }))
+])
+const phoneCodeOptions = computed(() => phoneCodes.value.map(code => ({
+  value: code.name,
+  label: `${code.name} (${code.callingCode})`,
+  display: code.callingCode
+})))
 
 const formRef = ref<HTMLFormElement | null>(null)
 
@@ -97,9 +129,5 @@ const formRef = ref<HTMLFormElement | null>(null)
  *  through requestSubmit instead of a type="submit" click */
 function handleSubmitClick() {
   formRef.value?.requestSubmit()
-}
-
-function handleSubmit() {
-  status.value = 'submitted'
 }
 </script>

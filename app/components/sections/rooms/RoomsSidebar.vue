@@ -1,6 +1,15 @@
 <script setup lang="ts">
-const directionsUrl =
-  "https://www.google.com/maps/dir/?api=1&destination=Plot+C-11,+Block+A,+Sector+1,+Purbachal+Road,+Dhaka+1229";
+/** Shown only while the settings cannot be loaded */
+const FALLBACK_CONTACT = {
+  phonePrimary: "+88-01713377700",
+  email: "info@qhl.com.bd",
+  directionsUrl:
+    "https://www.google.com/maps/dir/?api=1&destination=Plot+C-11,+Block+A,+Sector+1,+Purbachal+Road,+Dhaka+1229",
+};
+
+const settings = useSiteSettings();
+/** The admin's details; a row is hidden when its value is not set */
+const contact = computed(() => settings.value?.contact ?? FALLBACK_CONTACT);
 </script>
 
 <template>
@@ -61,20 +70,20 @@ const directionsUrl =
       </h3>
       <div class="h-px bg-[#0F0F10] mt-0.5 w-[110px] mb-8"></div>
       <ul class="mt-5 space-y-3 text-base text-[#373737]">
-        <li class="flex items-center gap-2.5">
+        <li v-if="contact.phonePrimary" class="flex items-center gap-2.5">
           <Phone />
 
-          <a class="transition-colors duration-fast hover:text-copper" href="tel:+8801866227696">01866-227696</a>
+          <a class="transition-colors duration-fast hover:text-copper" :href="`tel:${contact.phonePrimary.replace(/[^+\d]/g, '')}`">{{ contact.phonePrimary }}</a>
         </li>
-        <li class="flex items-center gap-2.5">
+        <li v-if="contact.email" class="flex items-center gap-2.5">
           <Mail />
 
-          <a class="transition-colors duration-fast hover:text-copper" href="mailto:info@qhl.com.bd">info@qhl.com.bd</a>
+          <a class="transition-colors duration-fast hover:text-copper" :href="`mailto:${contact.email}`">{{ contact.email }}</a>
         </li>
-        <li class="flex items-center gap-2.5">
+        <li v-if="contact.directionsUrl" class="flex items-center gap-2.5">
           <MapPin />
 
-          <a class="transition-colors duration-fast hover:text-copper" :href="directionsUrl" target="_blank"
+          <a class="transition-colors duration-fast hover:text-copper" :href="contact.directionsUrl" target="_blank"
             rel="noopener noreferrer">Visit Map</a>
         </li>
       </ul>

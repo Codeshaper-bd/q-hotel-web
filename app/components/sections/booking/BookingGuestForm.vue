@@ -84,36 +84,14 @@
           class="flex h-[52px] w-full border border-ink/40 bg-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-ocean"
         >
           <!-- Country code selector -->
-          <div class="relative flex shrink-0 items-center">
-            <select
-              v-model="form.phoneCountryCode"
-              name="phoneCountryCode"
-              aria-label="Phone country code"
-              class="h-full w-32 appearance-none truncate bg-transparent py-0 pl-4 pr-7 text-base text-ink focus-visible:outline-none sm:w-auto"
-            >
-              <option
-                v-for="code in phoneCountryCodes"
-                :key="code.dial"
-                :value="code.dial"
-              >
-                ({{ code.dial }}) {{ code.name }}
-              </option>
-            </select>
-            <svg
-              class="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 text-ink"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </div>
+          <BaseSelect
+            v-model="phoneCodeKey"
+            variant="inline"
+            :options="phoneCodeOptions"
+            label="Phone country code"
+            search-label="Search country or code"
+          />
+          <input type="hidden" name="phoneCountryCode" :value="phoneDial" />
           <!-- Phone number input -->
           <input
             id="guest-phone"
@@ -137,22 +115,20 @@
         <label :class="labelClass" for="guest-country"
           >Country / Region <span class="text-[#FF0000]">*</span></label
         >
-        <select
+        <BaseSelect
           id="guest-country"
           v-model="form.country"
           name="country"
-          :aria-invalid="Boolean(guestErrors.country)"
-          aria-describedby="guest-country-error"
-          @blur="validateGuestField('country')"
-          @input="clearGuestError('country')"
-          @invalid.prevent="validateGuestField('country')"
-          :class="inputClass"
+          :options="countryOptions"
+          placeholder="Select country"
+          search-label="Search country"
           required
-        >
-          <option v-for="country in countries" :key="country" :value="country">
-            {{ country }}
-          </option>
-        </select>
+          :invalid="Boolean(guestErrors.country)"
+          :described-by="guestErrors.country ? 'guest-country-error' : undefined"
+          @blur="validateGuestField('country')"
+          @update:model-value="clearGuestError('country')"
+          @invalid="validateGuestField('country')"
+        />
         <p v-if="guestErrors.country" id="guest-country-error" class="mt-2 text-sm text-red-600">{{ guestErrors.country }}</p>
       </div>
     </div>
@@ -379,34 +355,19 @@
               >*</span
             ></label
           >
-          <div class="relative">
-            <input
-              id="flight-arrival-date"
-              v-model.trim="form.arrivalDate"
-              name="arrivalDate"
-              :required="airportPickupRequired"
-              :aria-invalid="Boolean(flightErrors.arrivalDate)"
-              aria-describedby="flight-arrivalDate-error"
-              @blur="validateFlightField('arrivalDate')"
-              @input="clearFlightError('arrivalDate')"
-              @invalid.prevent="validateFlightField('arrivalDate')"
-              :class="[flightInputClass, 'pr-10']"
-              type="text"
-              placeholder="July 12, 2026"
-            />
-            <svg
-              class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <path
-                d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
-              />
-            </svg>
-          </div>
+          <BaseDatePicker
+            id="flight-arrival-date"
+            v-model="form.arrivalDate"
+            name="arrivalDate"
+            label="Arrival date"
+            placeholder="Select arrival date"
+            :required="airportPickupRequired"
+            :invalid="Boolean(flightErrors.arrivalDate)"
+            :described-by="flightErrors.arrivalDate ? 'flight-arrivalDate-error' : undefined"
+            @blur="validateFlightField('arrivalDate')"
+            @update:model-value="clearFlightError('arrivalDate')"
+            @invalid="validateFlightField('arrivalDate')"
+          />
           <p
             v-if="flightErrors.arrivalDate"
             id="flight-arrivalDate-error"
@@ -422,19 +383,15 @@
               >*</span
             ></label
           >
-          <input
+          <BaseTimeField
             id="flight-arrival-time"
-            v-model.trim="form.arrivalTime"
+            v-model="form.arrivalTime"
             name="arrivalTime"
+            label="Arrival time"
             :required="airportPickupRequired"
-            :aria-invalid="Boolean(flightErrors.arrivalTime)"
-            aria-describedby="flight-arrivalTime-error"
             @blur="validateFlightField('arrivalTime')"
-            @input="clearFlightError('arrivalTime')"
-            @invalid.prevent="validateFlightField('arrivalTime')"
-            :class="flightInputClass"
-            type="text"
-            placeholder="10:30 AM"
+            @update:model-value="clearFlightError('arrivalTime')"
+            @invalid="validateFlightField('arrivalTime')"
           />
           <p
             v-if="flightErrors.arrivalTime"
@@ -463,7 +420,40 @@
 </template>
 
 <script setup lang="ts">
-import { countries, phoneCountryCodes } from "~/utils/contactOptions";
+import type { CountriesResponse } from "#shared/types/contact";
+import { phoneCountryCodes } from "~/utils/contactOptions";
+
+// The same list the contact form uses: ids are what the booking API takes
+const { data: countriesData } = useFetch<CountriesResponse>("/api/countries", {
+  key: "countries",
+});
+const countries = computed(() => countriesData.value?.countries ?? []);
+const countryOptions = computed(() =>
+  countries.value.map((country) => ({ value: String(country.id), label: country.name })),
+);
+
+// The calling-code dropdown comes from the same list; the built-in codes
+// keep it usable if the countries cannot load
+const phoneCodes = computed(() =>
+  countries.value.length
+    ? countries.value.map((country) => ({
+        key: String(country.id),
+        dial: country.callingCode,
+        name: country.name,
+      }))
+    : phoneCountryCodes.map((code) => ({ key: code.name, dial: code.dial, name: code.name })),
+);
+
+const phoneCodeOptions = computed(() =>
+  phoneCodes.value.map((code) => ({
+    value: code.key,
+    label: `${code.name} (${code.dial})`,
+    display: code.dial,
+  })),
+);
+
+/** The backend's per-field messages from a rejected booking */
+const props = defineProps<{ serverErrors?: Record<string, string> }>();
 
 const labelClass =
   "mb-2.5 block text-sm font-normal uppercase tracking-[0.06em] text-[#373737]";
@@ -488,15 +478,47 @@ const form = reactive({
   firstName: "",
   lastName: "",
   email: "",
-  phoneCountryCode: "+880",
+  // Which entry is picked, not the dial code: several countries share one
+  phoneCodeKey: "",
   phone: "",
-  country: "Bangladesh",
+  country: "",
   airline: "",
   flightNumber: "",
   arrivalDate: "",
   arrivalTime: "",
   note: "",
 });
+
+// Bangladesh unless the guest picks another country
+watch(
+  countries,
+  (list) => {
+    if (!form.country) {
+      const fallback = list.find((country) => country.name === "Bangladesh") ?? list[0];
+      if (fallback) form.country = String(fallback.id);
+    }
+  },
+  { immediate: true },
+);
+
+// The calling code follows the country picked (it can still be changed after)
+watch(
+  () => form.country,
+  (id) => {
+    if (id) form.phoneCodeKey = id;
+  },
+  { immediate: true },
+);
+
+const phoneCodeKey = computed({
+  get: () => form.phoneCodeKey || (phoneCodes.value[0]?.key ?? ""),
+  set: (key: string) => {
+    form.phoneCodeKey = key;
+  },
+});
+const phoneDial = computed(
+  () => phoneCodes.value.find((code) => code.key === phoneCodeKey.value)?.dial ?? "+880",
+);
 
 const guestErrors = reactive<Record<GuestFieldName, string>>({
   firstName: "",
@@ -538,6 +560,30 @@ const flightErrors = reactive<Record<FlightFieldName, string>>({
   arrivalDate: "",
   arrivalTime: "",
 });
+
+// Show the backend's message under each field it names
+const serverFieldMap: Record<string, GuestFieldName | FlightFieldName> = {
+  first_name: "firstName",
+  last_name: "lastName",
+  email: "email",
+  phone: "phone",
+  country_id: "country",
+  flight_airline: "airline",
+  flight_number: "flightNumber",
+  flight_arrival_date: "arrivalDate",
+  flight_arrival_time: "arrivalTime",
+};
+watch(
+  () => props.serverErrors,
+  (errors) => {
+    for (const [field, message] of Object.entries(errors ?? {})) {
+      const name = serverFieldMap[field];
+      if (!name) continue;
+      if (name in guestErrors) guestErrors[name as GuestFieldName] = message;
+      else flightErrors[name as FlightFieldName] = message;
+    }
+  },
+);
 
 const flightFieldLabels: Record<FlightFieldName, string> = {
   airline: "Airline",

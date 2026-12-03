@@ -12,8 +12,8 @@
       ]"
     >
     </PageBanner>
-    <VenueShowcaseSection />
-    <FaqSection page="meetings" is-tight-top />
+    <VenueShowcaseSection :halls="halls" />
+    <FaqSection :faqs="faqs" is-tight-top />
     <div class="hidden desktop:block desktop:h-[50px]" aria-hidden="true" />
   </div>
 </template>
@@ -31,4 +31,9 @@ useSeoMetaData({
   description: 'Meetings and events at Q Hotel Dhaka — versatile venues, dedicated planning, and catering for conferences, weddings, and private celebrations.',
   path: '/meetings-events',
 })
+
+const [halls, faqs] = await Promise.all([
+  useEventHalls(),
+  useFaqGroup('meetings-events')
+])
 </script>
