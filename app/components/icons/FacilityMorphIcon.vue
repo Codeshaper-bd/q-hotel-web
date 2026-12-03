@@ -43,17 +43,30 @@ const meta = computed(() => ICON_META[props.name]);
           d="M67.5 34C67.5 52.5015 52.5015 67.5 34 67.5C15.4985 67.5 0.5 52.5015 0.5 34C0.5 15.4985 15.4985 0.5 34 0.5C52.5015 0.5 67.5 15.4985 67.5 34Z"
           stroke="#0F0F10"
         />
-        <path
-          id="Vector"
-          class="icon-shuttle-vehicle"
-          d="M45.3575 23C47.3555 23.0746 49 24.689 49 26.6379V39.1879C49 40.1335 48.208 40.9203 47.2563 40.9203H45.8419C45.5464 42.667 44.0182 44 42.18 44C40.3418 44 38.8136 42.667 38.5181 40.9203H28.4819C28.1864 42.667 26.6582 44 24.82 44C22.9818 44 21.4536 42.667 21.1581 40.9203H20.9062C20.3298 40.9203 19.6614 40.7735 19.0656 40.3621C18.4698 39.9506 18 39.2144 18 38.264V33.4134C18 32.7686 18.1453 32.0949 18.3487 31.4885V31.4693C18.3487 31.4693 19.4047 28.57 20.3444 26.33C20.8384 25.1173 21.4681 24.2511 22.3594 23.7122C23.2506 23.1732 24.338 23 25.6337 23H45.3575ZM45.3381 24.2319H25.6337C24.4495 24.2319 23.6309 24.4003 23.0181 24.7709C22.7105 24.9561 22.4369 25.1967 22.185 25.5215H25.2463C26.37 25.5215 27.3 26.4455 27.3 27.5619V30.2566C27.3 31.3731 26.37 32.297 25.2463 32.297H19.4144C19.3175 32.6819 19.24 33.0765 19.24 33.4134V38.264C19.24 38.8535 19.4434 39.1398 19.7631 39.3611C20.0828 39.5825 20.5527 39.6884 20.9062 39.6884H21.1581C21.4536 37.9416 22.9818 36.6086 24.82 36.6086C26.6582 36.6086 28.1864 37.9416 28.4819 39.6884H38.5181C38.8136 37.9416 40.3418 36.6086 42.18 36.6086C44.0182 36.6086 45.5464 37.9416 45.8419 39.6884H47.2563C47.5445 39.6884 47.76 39.4742 47.76 39.1879V26.6379C47.76 25.3892 46.6798 24.292 45.3381 24.2319ZM44.4662 25.5215C45.59 25.5215 46.52 26.4455 46.52 27.5619V30.2566C46.52 31.3731 45.59 32.297 44.4662 32.297H40.5138C39.39 32.297 38.46 31.3731 38.46 30.2566V27.5619C38.46 26.4455 39.39 25.5215 40.5138 25.5215H44.4662ZM35.1663 25.5215C36.29 25.5215 37.22 26.4455 37.22 27.5619V30.2566C37.22 31.3731 36.29 32.297 35.1663 32.297H30.5938C29.47 32.297 28.54 31.3731 28.54 30.2566V27.5619C28.54 26.4455 29.47 25.5215 30.5938 25.5215H35.1663ZM44.4662 26.7534H40.5138C40.0245 26.7534 39.7 27.0758 39.7 27.5619V30.2566C39.7 30.7427 40.0245 31.0651 40.5138 31.0651H44.4662C44.9555 31.0651 45.28 30.7427 45.28 30.2566V27.5619C45.28 27.0758 44.9555 26.7534 44.4662 26.7534ZM35.1663 26.7534H30.5938C30.1045 26.7534 29.78 27.0758 29.78 27.5619V30.2566C29.78 30.7427 30.1045 31.0651 30.5938 31.0651H35.1663C35.6555 31.0651 35.98 30.7427 35.98 30.2566V27.5619C35.98 27.0758 35.6555 26.7534 35.1663 26.7534ZM25.2463 26.7534H21.5069C21.502 26.7679 21.4923 26.7775 21.4875 26.7919V26.8112C20.7876 28.481 20.153 30.1748 19.8212 31.0651H25.2463C25.7355 31.0651 26.06 30.7427 26.06 30.2566V27.5619C26.06 27.0758 25.7355 26.7534 25.2463 26.7534ZM42.18 37.8405C40.831 37.8405 39.7605 38.8968 39.7194 40.2273C39.7315 40.2971 39.7315 40.3693 39.7194 40.439C39.7896 41.7431 40.8504 42.7681 42.18 42.7681C43.5363 42.7681 44.6285 41.7022 44.66 40.3621C44.6552 40.3163 44.6552 40.273 44.66 40.2273C44.6188 38.8968 43.5314 37.8405 42.18 37.8405ZM24.82 37.8405C23.442 37.8405 22.34 38.9353 22.34 40.3043C22.3424 40.3308 22.3424 40.3548 22.34 40.3813C22.3812 41.7118 23.4686 42.7681 24.82 42.7681C26.1763 42.7681 27.2685 41.7022 27.3 40.3621C27.2952 40.3163 27.2952 40.273 27.3 40.2273C27.2588 38.8968 26.1714 37.8405 24.82 37.8405Z"
-          fill="#0F0F10"
-        />
+        <g class="icon-shuttle-vehicle">
+          <path
+            id="Vector"
+            d="M45.3575 23C47.3555 23.0746 49 24.689 49 26.6379V39.1879C49 40.1335 48.208 40.9203 47.2563 40.9203H45.8419C45.5464 39.1736 44.0182 37.8406 42.18 37.8406C40.3418 37.8406 38.8136 39.1736 38.5181 40.9203H28.4819C28.1864 39.1736 26.6582 37.8406 24.82 37.8406C22.9818 37.8406 21.4536 39.1736 21.1581 40.9203H20.9062C20.3298 40.9203 19.6614 40.7735 19.0656 40.3621C18.4698 39.9506 18 39.2144 18 38.264V33.4134C18 32.7686 18.1453 32.0949 18.3487 31.4885V31.4693C18.3487 31.4693 19.4047 28.57 20.3444 26.33C20.8384 25.1173 21.4681 24.2511 22.3594 23.7122C23.2506 23.1732 24.338 23 25.6337 23H45.3575ZM45.3381 24.2319H25.6337C24.4495 24.2319 23.6309 24.4003 23.0181 24.7709C22.7105 24.9561 22.4369 25.1967 22.185 25.5215H25.2463C26.37 25.5215 27.3 26.4455 27.3 27.5619V30.2566C27.3 31.3731 26.37 32.297 25.2463 32.297H19.4144C19.3175 32.6819 19.24 33.0765 19.24 33.4134V38.264C19.24 38.8535 19.4434 39.1398 19.7631 39.3611C20.0828 39.5825 20.5527 39.6884 20.9062 39.6884H21.1581C21.4536 37.9416 22.9818 36.6086 24.82 36.6086C26.6582 36.6086 28.1864 37.9416 28.4819 39.6884H38.5181C38.8136 37.9416 40.3418 36.6086 42.18 36.6086C44.0182 36.6086 45.5464 37.9416 45.8419 39.6884H47.2563C47.5445 39.6884 47.76 39.4742 47.76 39.1879V26.6379C47.76 25.3892 46.6798 24.292 45.3381 24.2319ZM44.4662 25.5215C45.59 25.5215 46.52 26.4455 46.52 27.5619V30.2566C46.52 31.3731 45.59 32.297 44.4662 32.297H40.5138C39.39 32.297 38.46 31.3731 38.46 30.2566V27.5619C38.46 26.4455 39.39 25.5215 40.5138 25.5215H44.4662ZM35.1663 25.5215C36.29 25.5215 37.22 26.4455 37.22 27.5619V30.2566C37.22 31.3731 36.29 32.297 35.1663 32.297H30.5938C29.47 32.297 28.54 31.3731 28.54 30.2566V27.5619C28.54 26.4455 29.47 25.5215 30.5938 25.5215H35.1663ZM44.4662 26.7534H40.5138C40.0245 26.7534 39.7 27.0758 39.7 27.5619V30.2566C39.7 30.7427 40.0245 31.0651 40.5138 31.0651H44.4662C44.9555 31.0651 45.28 30.7427 45.28 30.2566V27.5619C45.28 27.0758 44.9555 26.7534 44.4662 26.7534ZM35.1663 26.7534H30.5938C30.1045 26.7534 29.78 27.0758 29.78 27.5619V30.2566C29.78 30.7427 30.1045 31.0651 30.5938 31.0651H35.1663C35.6555 31.0651 35.98 30.7427 35.98 30.2566V27.5619C35.98 27.0758 35.6555 26.7534 35.1663 26.7534ZM25.2463 26.7534H21.5069C21.502 26.7679 21.4923 26.7775 21.4875 26.7919V26.8112C20.7876 28.481 20.153 30.1748 19.8212 31.0651H25.2463C25.7355 31.0651 26.06 30.7427 26.06 30.2566V27.5619C26.06 27.0758 25.7355 26.7534 25.2463 26.7534Z"
+            fill="#0F0F10"
+          />
+          <g transform="translate(24.82 41.4)">
+            <g class="icon-shuttle-wheel">
+              <circle r="2.2" stroke="#0F0F10" stroke-width="1.1" />
+              <path d="M-2.2 0H2.2M0-2.2V2.2" stroke="#0F0F10" stroke-width="0.7" />
+            </g>
+          </g>
+          <g transform="translate(42.18 41.4)">
+            <g class="icon-shuttle-wheel">
+              <circle r="2.2" stroke="#0F0F10" stroke-width="1.1" />
+              <path d="M-2.2 0H2.2M0-2.2V2.2" stroke="#0F0F10" stroke-width="0.7" />
+            </g>
+          </g>
+        </g>
       </g>
     </template>
 
     <template v-else-if="name === 'parking'">
-      <g id="Group">
+      <g id="Group" class="icon-parking-glyph">
         <path
           id="Vector"
           d="M5.03621 1.62695H3.03906V4.87695H4.03764V4.06445H5.03621C5.86202 4.06445 6.53412 3.51767 6.53412 2.84566C6.53412 2.17356 5.86212 1.62695 5.03621 1.62695ZM5.03621 3.25195H4.03764V2.43945H5.03621C5.31134 2.43945 5.53555 2.62145 5.53555 2.84575C5.53555 3.07004 5.31134 3.25195 5.03621 3.25195Z"
@@ -280,7 +293,9 @@ const meta = computed(() => ICON_META[props.name]);
 
 <style scoped>
 .icon-shuttle-vehicle,
+.icon-shuttle-wheel,
 .icon-parking-barrier,
+.icon-parking-glyph,
 .icon-dining-cutlery,
 .icon-pool-wave,
 .icon-wellness-glyph,
@@ -314,7 +329,9 @@ path {
 }
 
 .facility-tile:hover path[stroke],
-.facility-tile:focus-within path[stroke] {
+.facility-tile:focus-within path[stroke],
+.facility-tile:hover circle[stroke],
+.facility-tile:focus-within circle[stroke] {
   stroke: #d78c38;
 }
 
@@ -328,6 +345,8 @@ path {
 }
 
 .icon-shuttle-vehicle,
+.icon-shuttle-wheel,
+.icon-parking-glyph,
 .icon-dining-cutlery,
 .icon-wellness-glyph,
 .icon-iptv-screen,
@@ -344,13 +363,39 @@ path {
   transform-origin: 12% 90%;
 }
 
-@keyframes facility-shuttle-drive {
+/* A small hop with a smaller second bounce */
+@keyframes facility-shuttle-jump {
   0%,
   100% {
-    transform: scale(1);
+    transform: translateY(0);
   }
-  50% {
-    transform: scale(1.07);
+  30% {
+    transform: translateY(-3px);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes facility-shuttle-spin {
+  to {
+    transform: rotate(720deg);
+  }
+}
+
+@keyframes facility-parking-drive {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  35% {
+    transform: translateX(-3px);
+  }
+  70% {
+    transform: translateX(2px);
   }
 }
 
@@ -368,10 +413,13 @@ path {
 @keyframes facility-dining-lift {
   0%,
   100% {
-    transform: scale(1);
+    transform: translateY(0) rotate(0deg);
   }
-  50% {
-    transform: scale(1.07);
+  35% {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+  70% {
+    transform: translateY(0) rotate(4deg);
   }
 }
 
@@ -388,10 +436,13 @@ path {
 @keyframes facility-wellness-breathe {
   0%,
   100% {
-    transform: scale(1);
+    transform: translateY(0) rotate(0deg);
   }
-  50% {
-    transform: scale(1.045);
+  35% {
+    transform: translateY(-2.5px) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(0) rotate(3deg);
   }
 }
 
@@ -414,10 +465,10 @@ path {
 @keyframes facility-iptv-screen {
   0%,
   100% {
-    transform: scale(1);
+    transform: translateY(0);
   }
   45% {
-    transform: scale(1.025);
+    transform: translateY(-1.5px);
   }
 }
 
@@ -473,62 +524,72 @@ path {
 @media (prefers-reduced-motion: no-preference) {
   .facility-tile:hover .icon-shuttle-vehicle,
   .facility-tile:focus-within .icon-shuttle-vehicle {
-    animation: facility-shuttle-drive 1200ms var(--ease-premium);
+    animation: facility-shuttle-jump 1200ms ease-in-out;
+  }
+
+  .facility-tile:hover .icon-shuttle-wheel,
+  .facility-tile:focus-within .icon-shuttle-wheel {
+    animation: facility-shuttle-spin 1200ms ease-in-out;
+  }
+
+  .facility-tile:hover .icon-parking-glyph,
+  .facility-tile:focus-within .icon-parking-glyph {
+    animation: facility-parking-drive 1100ms ease-in-out;
   }
 
   .facility-tile:hover .icon-parking-barrier,
   .facility-tile:focus-within .icon-parking-barrier {
-    animation: facility-parking-barrier 900ms var(--ease-premium);
+    animation: facility-parking-barrier 900ms ease-in-out;
   }
 
   .facility-tile:hover .icon-dining-cutlery,
   .facility-tile:focus-within .icon-dining-cutlery {
-    animation: facility-dining-lift 1000ms var(--ease-premium);
+    animation: facility-dining-lift 1000ms ease-in-out;
   }
 
   .facility-tile:hover .icon-pool-wave-top,
   .facility-tile:focus-within .icon-pool-wave-top {
-    animation: facility-pool-wave 1300ms var(--ease-premium);
+    animation: facility-pool-wave 1300ms ease-in-out;
   }
 
   .facility-tile:hover .icon-pool-wave-bottom,
   .facility-tile:focus-within .icon-pool-wave-bottom {
-    animation: facility-pool-wave 1300ms var(--ease-premium) 140ms;
+    animation: facility-pool-wave 1300ms ease-in-out 140ms;
   }
 
   .facility-tile:hover .icon-wellness-glyph,
   .facility-tile:focus-within .icon-wellness-glyph {
-    animation: facility-wellness-breathe 1200ms var(--ease-premium);
+    animation: facility-wellness-breathe 1200ms ease-in-out;
   }
 
   .facility-tile:hover .icon-room-service-bell,
   .facility-tile:focus-within .icon-room-service-bell {
-    animation: facility-bell-ring 1100ms var(--ease-premium);
+    animation: facility-bell-ring 1100ms ease-in-out;
   }
 
   .facility-tile:hover .icon-iptv-screen,
   .facility-tile:focus-within .icon-iptv-screen {
-    animation: facility-iptv-screen 900ms var(--ease-premium);
+    animation: facility-iptv-screen 900ms ease-in-out;
   }
 
   .facility-tile:hover .icon-iptv-chevron,
   .facility-tile:focus-within .icon-iptv-chevron {
-    animation: facility-iptv-chevron 900ms var(--ease-premium) 60ms;
+    animation: facility-iptv-chevron 900ms ease-in-out 60ms;
   }
 
   .facility-tile:hover .icon-security-camera,
   .facility-tile:focus-within .icon-security-camera {
-    animation: facility-security-pan 1000ms var(--ease-premium);
+    animation: facility-security-pan 1000ms ease-in-out;
   }
 
   .facility-tile:hover .icon-mini-bar-glass,
   .facility-tile:focus-within .icon-mini-bar-glass {
-    animation: facility-glass-tilt 1100ms var(--ease-premium);
+    animation: facility-glass-tilt 1100ms ease-in-out;
   }
 
   .facility-tile:hover .icon-laundry-linens,
   .facility-tile:focus-within .icon-laundry-linens {
-    animation: facility-laundry-sway 1200ms var(--ease-premium);
+    animation: facility-laundry-sway 1200ms ease-in-out;
   }
 }
 </style>
