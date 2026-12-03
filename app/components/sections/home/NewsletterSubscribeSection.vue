@@ -52,10 +52,12 @@
           <span
             class="flex min-h-11 items-center bg-champagne px-4 text-[0.7rem] font-semibold uppercase transition-colors duration-fast group-hover:bg-gold group-focus-visible:bg-gold"
           >
-            Subscribe
+            <!-- Phones hide the arrow cell, so the label shows the wait -->
+            <span v-if="status === 'submitting'" class="sm:hidden">Sending…</span>
+            <span :class="{ 'max-sm:hidden': status === 'submitting' }">Subscribe</span>
           </span>
           <span
-            class="flex min-h-11 w-11 items-center justify-center bg-champagne transition-colors duration-fast group-hover:bg-gold group-focus-visible:bg-gold"
+            class="max-sm:!hidden flex min-h-11 w-11 items-center justify-center bg-champagne transition-colors duration-fast group-hover:bg-gold group-focus-visible:bg-gold"
             aria-hidden="true"
           >
             <BaseSpinner v-if="status === 'submitting'" class="size-5" />

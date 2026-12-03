@@ -25,6 +25,7 @@
                 : 'h-[480px] sm:h-[640px]',
               isShortOnLaptop ? 'lg:h-[560px] xl:h-[800px]' : 'lg:h-[800px]',
             ],
+        phoneBackdropClass,
       ]"
     >
       <BaseImage
@@ -35,9 +36,12 @@
         :quality="90"
         priority
         :sizes="imageSizes"
-        class="absolute inset-0"
+        :class="['absolute inset-0', phoneImageClass]"
       />
-      <div class="absolute inset-0 bg-[#0F0F10]/40" aria-hidden="true" />
+      <div
+        :class="['absolute inset-0', phoneImageClass ? 'bg-[#0F0F10]/20 md:bg-[#0F0F10]/40' : 'bg-[#0F0F10]/40']"
+        aria-hidden="true"
+      />
 
       <FadeReveal
         :stagger="isBrisk ? 0.08 : 0.12"
@@ -119,6 +123,10 @@ const props = withDefaults(defineProps<{
   /** Below md the banner fills the screen under the header. With a #console
    *  slot, that console moves inside the banner's foot. */
   isFullScreenOnPhones?: boolean
+  /** Classes placing the photograph's subject on phones */
+  phoneImageClass?: string
+  /** Fill behind a photograph that does not cover the phone banner */
+  phoneBackdropClass?: string
 }>(), {
   variant: 'default',
 })
@@ -126,9 +134,12 @@ const props = withDefaults(defineProps<{
 const isCompact = computed(() => props.variant === 'compact')
 // A screen-tall phone banner crops a wide photo to its height, so it needs far
 // more pixels than the screen's width suggests
-const imageSizes = computed(() => props.isFullScreenOnPhones
-  ? 'xs:1920px md:100vw lg:100vw xl:2560px'
-  : 'xs:100vw sm:100vw md:100vw lg:100vw xl:2560px')
+const imageSizes = computed(() => {
+  if (props.phoneImageClass) return 'xs:200vw sm:200vw md:100vw lg:100vw xl:2560px'
+  return props.isFullScreenOnPhones
+    ? 'xs:1920px md:100vw lg:100vw xl:2560px'
+    : 'xs:100vw sm:100vw md:100vw lg:100vw xl:2560px'
+})
 const bannerTitleId = useId()
 
 const slots = useSlots()

@@ -188,6 +188,8 @@ let frameObserver: IntersectionObserver | undefined
 let hideTimer: ReturnType<typeof setTimeout> | undefined
 /** Id of the card a click has pinned open; hover alone never pins */
 let pinnedId: string | null = null
+/** A landmark asked for before the map had loaded */
+let pendingId: string | null = null
 
 // ─── Figma night palette ────────────────────────────────────────────────
 const PALETTE = {
@@ -523,6 +525,7 @@ async function initMap() {
       addMarkers()
       isMapReady.value = true
       frameEverything(false)
+      if (pendingId) focusAttraction(pendingId)
     })
   }
   catch (error) {
@@ -545,6 +548,36 @@ function focusHotel() {
     duration: prefersReducedMotion.value ? 0 : 1200,
   })
 }
+
+/** Frames a landmark against the hotel and pins its card open */
+function focusAttraction(id: string) {
+  const attraction = props.attractions.find(item => item.id === id)
+  if (!attraction) return
+  if (!maplibre || !map || !isMapReady.value) {
+    pendingId = id
+    return
+  }
+
+  pendingId = null
+  hideCard()
+  hasUsedPin.value = true
+  pinnedId = id
+  const bounds = new maplibre.LngLatBounds()
+  bounds.extend(lngLat(props.hotel.coordinates))
+  bounds.extend(lngLat(attraction.coordinates))
+  map.fitBounds(bounds, {
+    padding: { top: 200, bottom: 100, left: 60, right: 60 },
+    maxZoom: HOTEL_ZOOM,
+    duration: prefersReducedMotion.value ? 0 : 900,
+  })
+  showCard(attraction.coordinates, createCardContent(
+    attraction.name,
+    attraction.description,
+    `${attraction.distanceMiles} mi / ${attraction.distanceKm} km from the hotel`,
+  ))
+}
+
+defineExpose({ focusAttraction })
 
 function zoomBy(delta: 1 | -1) {
   if (!map) {

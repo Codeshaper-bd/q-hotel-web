@@ -37,7 +37,7 @@
             aria-hidden="true"
           />
 
-          <div class="relative h-[360px] w-full shrink-0 sm:h-[586px] sm:w-[46%]">
+          <div class="relative aspect-[4/3] w-full shrink-0 sm:aspect-auto sm:h-[586px] sm:w-[46%]">
             <BaseImage
               :src="story.image.src"
               :alt="story.image.alt"

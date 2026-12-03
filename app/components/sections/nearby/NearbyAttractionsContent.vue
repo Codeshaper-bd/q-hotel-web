@@ -15,12 +15,14 @@
     >
       <div
         id="nearby-map"
-        class="relative h-[760px] scroll-mt-24 overflow-hidden border-[15px] border-[#50515533] bg-cream"
+        class="relative h-[36rem] scroll-mt-24 overflow-hidden bg-night text-paper sm:h-[42rem] lg:h-[48rem]"
       >
-        <NearbyLocationMap
+        <!-- The homepage's map, so both pages show the same one -->
+        <LocationMap
+          ref="mapRef"
+          class="absolute inset-0"
           :hotel="hotel"
           :attractions="attractions"
-          :active-attraction-id="activeAttractionId"
         />
       </div>
       <h2 id="nearby-map-title" class="sr-only">
@@ -107,11 +109,10 @@
 const { hotel, attractions, formatDistance } = useNearbyAttractions();
 const { prefersReducedMotion } = useReducedMotion();
 
-/** null centres the hotel; an id frames that landmark against the hotel */
-const activeAttractionId = ref<string | null>(null);
+const mapRef = useTemplateRef("mapRef");
 
 function showOnMap(id: string) {
-  activeAttractionId.value = id;
+  mapRef.value?.focusAttraction(id);
   const mapFrame = document.getElementById("nearby-map");
   mapFrame?.scrollIntoView({
     behavior: prefersReducedMotion.value ? "auto" : "smooth",

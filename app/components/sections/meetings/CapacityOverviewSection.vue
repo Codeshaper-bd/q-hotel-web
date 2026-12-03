@@ -111,13 +111,12 @@ function onTabKeydown(event: KeyboardEvent) {
 
       <!-- Capacity types -->
       <div
-        class="mt-6 grid grid-cols-2 gap-x-12 gap-y-10 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-12 lg:gap-x-14"
+        class="mt-6 flex flex-wrap justify-center gap-x-12 gap-y-10 lg:gap-x-14"
       >
         <div
-          v-for="(item, index) in capacities"
+          v-for="item in capacities"
           :key="item.label"
-          class="flex flex-col items-center gap-3 text-center"
-          :class="index === 4 ? 'col-span-2 sm:col-span-1' : ''"
+          class="flex w-[calc(50%-1.5rem)] flex-col items-center gap-3 text-center sm:w-auto"
         >
           <component
             :is="item.icon"

@@ -2,13 +2,13 @@
   <!-- Full-bleed room photography with the existing details panel inset
        over the right side, matching the gallery-led room card design. -->
   <article
-    class="relative flex h-[820px] flex-col justify-end overflow-hidden bg-ink sm:items-end sm:justify-center lg:h-[620px]"
+    class="relative flex flex-col overflow-hidden bg-ink sm:h-[820px] sm:items-end sm:justify-center lg:h-[620px]"
     @mouseenter="pauseSlider"
     @mouseleave="startSlider"
     @focusin="pauseSlider"
     @focusout="handleFocusOut"
   >
-    <div class="absolute inset-0 overflow-hidden bg-line/40">
+    <div class="relative aspect-[4/3] w-full overflow-hidden bg-line/40 sm:absolute sm:inset-0 sm:aspect-auto">
       <Transition name="room-image">
         <BaseImage
           :key="selectedImage.src"
@@ -46,10 +46,10 @@
       </div>
     </div>
 
-    <!-- Details panel: full width over the photo's foot on small screens, a
+    <!-- Details panel: under the photo on phones, full width over the photo's foot on small screens, a
          404px translucent panel inset 24px from the bottom-right from lg -->
     <div
-      class="room-card absolute inset-x-0 bottom-0 z-10 flex flex-col p-7 text-white sm:p-8 lg:left-auto lg:right-6 lg:bottom-6 lg:w-[404px]"
+      class="room-card relative z-10 flex flex-col p-5 text-white sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-8 lg:left-auto lg:right-6 lg:bottom-6 lg:w-[404px]"
     >
         <span
           class="self-start border border-sand px-3.5 pb-[3px] pt-[7px] text-sm leading-5"
@@ -133,18 +133,18 @@
           </li>
         </ul>
 
-        <div class="mt-6 flex flex-wrap items-center gap-x-[52px] gap-y-3 lg:mt-9">
+        <div class="mt-6 flex items-center gap-x-4 max-[374px]:justify-between max-[374px]:gap-x-2 sm:gap-x-[52px] lg:mt-9">
           <BaseArrowCta
             :to="bookingHref"
             variant="gold"
-            class="!gap-1 [&>span]:!min-h-10 [&_.arrow-cta-arrow]:size-3.5 [&_.arrow-cta-icon]:w-10"
-            label-class="!px-4 !pt-[3px] !text-[13px] !font-medium !leading-5"
+            class="!gap-1 [&>span]:!min-h-10 [&_.arrow-cta-arrow]:size-3.5 [&_.arrow-cta-icon]:w-10 max-[374px]:[&_.arrow-cta-icon]:hidden"
+            label-class="whitespace-nowrap !px-4 max-[374px]:!px-2.5 !pt-[3px] !text-[13px] !font-medium !leading-5"
           >
             Book Now
           </BaseArrowCta>
           <button
             type="button"
-            class="flex items-center gap-2 pt-[3px] text-sm font-medium uppercase leading-5 text-white transition-colors duration-fast hover:text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne"
+            class="flex shrink-0 items-center gap-2 whitespace-nowrap pt-[3px] text-[13px] font-medium max-[374px]:gap-1 max-[374px]:text-xs sm:text-sm uppercase leading-5 text-white transition-colors duration-fast hover:text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne"
             @click="isDetailsOpen = true"
           >
             Room Details

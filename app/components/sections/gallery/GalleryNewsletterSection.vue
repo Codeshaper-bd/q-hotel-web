@@ -11,7 +11,7 @@
     class="!pt-16 !pb-16 sm:!pt-[70px]"
   >
     <FadeReveal>
-      <div class="bg-cream p-8 sm:p-12">
+      <div class="bg-cream p-5 sm:p-12">
         <div class="grid grid-cols-12 gap-4">
           <div class="col-span-12 md:col-span-4">
             <div class="flex flex-col">
@@ -52,7 +52,7 @@
                 exclusive offers, special events, and memorable moments at Q
                 Hotel Dhaka.
               </p>
-              <div class="mt-4 grid grid-cols-3 gap-4 pt-4 sm:mt-auto">
+              <div class="mt-4 grid grid-cols-1 gap-7 pt-4 sm:mt-auto sm:grid-cols-3 sm:gap-4">
                 <div
                   v-for="blurb in blurbs"
                   :key="blurb.title"
@@ -111,7 +111,7 @@
               </div>
 
               <div
-                class="flex flex-col items-start justify-between gap-6 bg-sand p-6 sm:flex-row sm:items-center"
+                class="flex flex-col items-start justify-between gap-6 bg-sand p-4 sm:p-6 sm:flex-row sm:items-center"
               >
                 <div>
                   <p
@@ -125,31 +125,31 @@
                 </div>
 
                 <ul
-                  class="flex items-center gap-2.5 max-[379px]:gap-2"
+                  class="flex w-full items-center gap-2 sm:w-auto sm:gap-2.5"
                   aria-label="Q Hotel on social media"
                 >
-                  <li v-for="social in socialLinks" :key="social.label">
+                  <li
+                    v-for="social in socialLinks"
+                    :key="social.label"
+                    class="min-w-0 flex-1 sm:flex-none"
+                  >
                     <a
-                      :href="social.href"
-                      target="_blank"
+                      :href="social.url"
+                      :target="social.url === '#' ? undefined : '_blank'"
                       rel="noopener noreferrer"
-                      class="flex h-[3.75rem] w-[3.75rem] max-[379px]:h-12 max-[379px]:w-12 items-center justify-center bg-cream text-ink transition-colors duration-fast hover:text-copper"
+                      class="flex aspect-square w-full max-w-[3.75rem] items-center sm:w-[3.75rem] justify-center bg-cream text-ink transition-colors duration-fast hover:text-copper"
                       :aria-label="`Q Hotel on ${social.label}`"
                     >
                       <svg
                         class="h-6 w-6"
                         viewBox="0 0 24 24"
-                        :fill="social.fill ? 'currentColor' : 'none'"
-                        :stroke="social.fill ? 'none' : 'currentColor'"
+                        :fill="social.isFilled ? 'currentColor' : 'none'"
+                        :stroke="social.isFilled ? 'none' : 'currentColor'"
                         stroke-width="1.6"
                         aria-hidden="true"
                       >
-                        <path
-                          v-for="(iconPath, index) in social.iconPaths"
-                          :key="index"
-                          :d="iconPath"
-                        />
-                        <template v-if="social.label === 'Instagram'">
+                        <path v-if="!social.isInstagram" :d="social.path" />
+                        <template v-else>
                           <rect
                             x="3.5"
                             y="3.5"
@@ -231,38 +231,5 @@ const blurbs: FeatureBlurb[] = [
   },
 ];
 
-interface SocialLink {
-  label: string;
-  href: string;
-  fill?: boolean;
-  iconPaths: string[];
-}
-
-const socialLinks: SocialLink[] = [
-  {
-    label: "Facebook",
-    href: "https://facebook.com",
-    fill: true,
-    iconPaths: [
-      "M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6c-.29-.04-1.27-.13-2.41-.13-2.39 0-4.03 1.46-4.03 4.14v2.31H7.5V13h2.76v8h3.24z",
-    ],
-  },
-  { label: "Instagram", href: "https://instagram.com", iconPaths: [] },
-  {
-    label: "LinkedIn",
-    href: "https://linkedin.com",
-    fill: true,
-    iconPaths: [
-      "M6.94 5a1.94 1.94 0 11-3.88 0 1.94 1.94 0 013.88 0zM3.4 8.3h3.1V19H3.4V8.3zm5.3 0h2.97v1.47h.04c.41-.78 1.42-1.6 2.93-1.6 3.13 0 3.71 2.06 3.71 4.74V19h-3.1v-4.76c0-1.14-.02-2.6-1.58-2.6-1.58 0-1.83 1.24-1.83 2.52V19H8.7V8.3z",
-    ],
-  },
-  {
-    label: "YouTube",
-    href: "https://youtube.com",
-    fill: true,
-    iconPaths: [
-      "M21.6 7.9s-.19-1.36-.78-1.96c-.75-.79-1.58-.79-1.96-.83C16.14 4.9 12 4.9 12 4.9h-.01s-4.13 0-6.85.21c-.38.04-1.21.04-1.96.83-.59.6-.78 1.96-.78 1.96s-.2 1.6-.2 3.2v1.5c0 1.6.2 3.2.2 3.2s.19 1.36.78 1.96c.75.79 1.74.76 2.18.85 1.58.15 6.64.2 6.64.2s4.14-.01 6.86-.21c.38-.05 1.21-.05 1.96-.84.59-.6.78-1.96.78-1.96s.2-1.6.2-3.2v-1.5c0-1.6-.2-3.2-.2-3.2zM9.9 14.6V9.3l5.3 2.66-5.3 2.64z",
-    ],
-  },
-];
+const socialLinks = useSocialLinks();
 </script>
