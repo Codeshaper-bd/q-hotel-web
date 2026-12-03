@@ -213,7 +213,10 @@
                 "
                 >{{ extra.name }}</span
               >
-              <span class="mt-0.5 block text-sm text-[#505155]">
+              <span v-if="extra.description" class="mt-0.5 block text-sm text-[#505155]">
+                {{ extra.description }}
+              </span>
+              <span class="mt-0.5 block text-sm text-copper">
                 {{ extra.pricing === "free" ? "Free of charge" : "Fees may apply" }}
               </span>
             </span>

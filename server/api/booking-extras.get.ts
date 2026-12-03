@@ -4,7 +4,7 @@ function toExtra(value: unknown): BookingExtra | null {
   if (!isRecord(value) || typeof value.id !== 'number') return null
 
   const name = toText(value.name)
-  return name ? { id: value.id, name, pricing: value.pricing === 'free' ? 'free' : 'on_request' } : null
+  return name ? { id: value.id, name, description: toText(value.description), pricing: value.pricing === 'free' ? 'free' : 'on_request' } : null
 }
 
 export default defineEventHandler(async (event): Promise<BookingExtrasResponse> => {

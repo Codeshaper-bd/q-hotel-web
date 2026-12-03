@@ -21,7 +21,7 @@
   >
     <div
       data-lenis-prevent-wheel
-      class="grid max-h-[90dvh] w-full overflow-y-auto bg-white lg:max-h-[94dvh] lg:min-h-[min(640px,94dvh)] lg:grid-cols-[300px_1fr] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden xl:grid-cols-[420px_1fr]"
+      class="grid max-h-[90dvh] w-full overflow-y-auto bg-white lg:max-h-[94dvh] lg:grid-cols-[320px_1fr] lg:overflow-hidden xl:grid-cols-[460px_1fr]"
     >
       <!-- ========================= -->
       <!-- LEFT INFORMATION PANEL -->
@@ -31,7 +31,7 @@
            and tablets skip the photograph and keep the plain ivory panel. -->
       <aside class="relative flex flex-col overflow-hidden bg-[#F9F0DB]">
         <BaseImage
-          :src="selectedHall?.images[0]?.src ?? ''"
+          :src="selectedHall?.images[0]?.src ?? '/images/meetings/banquet-hall-1.png'"
           :alt="`${selectedHall?.name ?? 'Event venue'} at Q Hotel Dhaka`"
           :width="600"
           :height="1100"
@@ -54,12 +54,12 @@
 
           <h2
             id="event-reservation-dialog-title"
-            class="mt-6 max-w-[340px] font-display text-[22px] font-semibold capitalize leading-tight text-[#0F0F10] sm:text-[32px] lg:text-[36px] lg:leading-[44px]"
+            class="mt-4 sm:mt-6 max-w-[340px] font-display text-[22px] font-semibold capitalize leading-tight text-[#0F0F10] sm:text-[32px] lg:text-[36px] lg:leading-[44px]"
           >
             Plan Your Perfect Event
           </h2>
 
-          <p class="mt-5 max-w-[333px] text-sm leading-6 text-[#373737] sm:text-base">
+          <p class="mt-3 sm:mt-5 max-w-[333px] text-sm leading-6 text-[#373737] sm:text-base">
             Let us create an exceptional experience for your meeting,
             celebration or special occasion
           </p>
@@ -67,7 +67,7 @@
           <a
             v-if="phoneNumber"
             :href="`tel:${phoneNumber.replace(/[^+\d]/g, '')}`"
-            class="group mt-6 flex items-center gap-2.5 border border-[#C9752D] bg-[#F9F0DB]/95 p-[18px] lg:p-3 xl:p-[18px] transition-colors duration-200 hover:bg-[#C87532]/5 lg:min-h-[88px]"
+            class="group mt-4 flex flex-col items-start gap-2.5 sm:mt-6 sm:flex-row sm:items-center border border-[#C9752D] bg-[#F9F0DB]/95 p-3.5 sm:p-[18px] lg:p-3 xl:p-[18px] transition-colors duration-200 hover:bg-[#C87532]/5 lg:min-h-[88px]"
           >
             <span
               class="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#A75B27]"
@@ -127,72 +127,41 @@
       <!-- RIGHT RESERVATION FORM -->
       <!-- ========================= -->
       <section
-        class="form-column flex flex-col bg-white px-5 py-6 sm:px-7 sm:py-7 lg:min-h-0 lg:justify-start lg:overflow-y-auto lg:px-8 lg:pb-6 lg:pt-16"
+        class="flex flex-col bg-white lg:h-[min(752px,94dvh)] lg:min-h-0 lg:overflow-hidden"
       >
         <form
           ref="formRef"
-          class="flex flex-col"
+          class="event-form flex flex-col lg:min-h-0 lg:flex-1"
           :aria-busy="submitting"
           @submit.prevent="submitForm"
         >
-          <div class="space-y-3.5">
-            <div class="grid gap-3.5 sm:grid-cols-2">
-              <div>
-                <label for="event-venue" class="form-label">
-                  Venue/Space
-                </label>
-
-                <BaseSelect
-                  id="event-venue"
-                  v-model="hallValue"
-                  name="hallId"
-                  :options="hallOptions"
-                  search-label="Search venue"
-                  required
-                  compact
-                />
-                <p v-if="fieldErrors.hallId" role="alert" class="form-error">{{ fieldErrors.hallId }}</p>
-              </div>
-
-              <div>
-                <label for="event-type" class="form-label">
-                  Event Type
-                </label>
-
-                <BaseSelect
-                  id="event-type"
-                  v-model="form.eventType"
-                  name="eventType"
-                  :options="eventTypeChoices"
-                  search-label="Search event type"
-                  required
-                  compact
-                />
-                <p v-if="fieldErrors.eventType" role="alert" class="form-error">{{ fieldErrors.eventType }}</p>
-              </div>
-            </div>
-
-            <!-- One block per date and time; a booking can span several -->
+          <!-- Fields scroll on their own (lg), clear of the close button -->
+          <div class="event-scroll px-5 pb-8 pt-6 sm:px-7 sm:pt-7 lg:mt-16 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-8 lg:pt-1 xl:pl-[60px]">
+          <div class="space-y-5">
+            <!-- One block per date and time; a booking can span several. The
+                 event type sits beside the first date's guests -->
             <fieldset
               v-for="(slot, slotIndex) in form.slots"
               :key="slot.key"
+              :class="slotIndex ? 'border-t border-dashed border-[#0F0F10]/15 pt-3.5' : ''"
             >
-              <legend class="sr-only">
-                Date {{ slotIndex + 1 }}
-              </legend>
+              <legend class="sr-only">Date {{ slotIndex + 1 }}</legend>
 
-              <div
-                :class="[
-                  'grid grid-cols-2 gap-3',
-                  form.slots.length > 1
-                    ? 'lg:grid-cols-[1.35fr_1fr_1fr_0.7fr_2.75rem]'
-                    : 'lg:grid-cols-[1.35fr_1fr_1fr_0.7fr]',
-                ]"
-              >
+              <div v-if="slotIndex" class="mb-3 flex items-center justify-between gap-4">
+                <p class="text-sm font-medium uppercase text-[#A75B27]" aria-hidden="true">Date {{ slotIndex + 1 }}</p>
+                <button
+                  type="button"
+                  class="text-sm uppercase text-[#505155] underline underline-offset-4 transition-colors duration-200 hover:text-[#B3261E]"
+                  :aria-label="`Remove date ${slotIndex + 1}`"
+                  @click="removeSlot(slotIndex)"
+                >
+                  Remove
+                </button>
+              </div>
+
+              <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
                 <div>
-                  <label :for="`event-date-${slot.key}`" class="form-label">
-                    Event Date
-                  </label>
+                  <label :for="`event-date-${slot.key}`" class="form-label">Event Date</label>
                   <BaseDatePicker
                     :id="`event-date-${slot.key}`"
                     v-model="slot.date"
@@ -201,10 +170,36 @@
                   />
                 </div>
 
-                <div class="lg:order-1">
-                  <label :for="`event-guests-${slot.key}`" class="form-label">
-                    Guests
-                  </label>
+                <div role="group" :aria-labelledby="`event-time-${slot.key}`">
+                  <p :id="`event-time-${slot.key}`" class="form-label">Event Time</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label :for="`event-start-${slot.key}`" class="sr-only">Start time</label>
+                      <BaseTimePicker
+                        :id="`event-start-${slot.key}`"
+                        v-model="slot.startTime"
+                        class="compact-picker"
+                        placeholder="Start"
+                        start="08:00"
+                        end="23:00"
+                      />
+                    </div>
+                    <div>
+                      <label :for="`event-end-${slot.key}`" class="sr-only">End time</label>
+                      <BaseTimePicker
+                        :id="`event-end-${slot.key}`"
+                        v-model="slot.endTime"
+                        class="compact-picker"
+                        placeholder="End"
+                        start="08:30"
+                        end="23:30"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label :for="`event-guests-${slot.key}`" class="form-label">Number of Guests</label>
                   <input
                     :id="`event-guests-${slot.key}`"
                     v-model.number="slot.guests"
@@ -218,52 +213,22 @@
                   />
                 </div>
 
-                <div>
-                  <label :for="`event-start-${slot.key}`" class="form-label">
-                    Start Time
-                  </label>
-                  <BaseTimePicker
-                    :id="`event-start-${slot.key}`"
-                    v-model="slot.startTime"
-                    class="compact-picker"
-                    placeholder="Select time"
-                    start="08:00"
-                    end="23:00"
+                <div v-if="slotIndex === 0">
+                  <label for="event-type" class="form-label">Event Type</label>
+                  <BaseSelect
+                    id="event-type"
+                    v-model="form.eventType"
+                    name="eventType"
+                    :options="eventTypeChoices"
+                    search-label="Search event type"
+                    required
+                    compact
                   />
+                  <p v-if="fieldErrors.eventType" role="alert" class="form-error">{{ fieldErrors.eventType }}</p>
                 </div>
-
-                <div>
-                  <label :for="`event-end-${slot.key}`" class="form-label">
-                    End Time
-                  </label>
-                  <BaseTimePicker
-                    :id="`event-end-${slot.key}`"
-                    v-model="slot.endTime"
-                    class="compact-picker"
-                    placeholder="Select time"
-                    start="08:30"
-                    end="23:30"
-                  />
-                </div>
-
-                <button
-                  v-if="form.slots.length > 1"
-                  type="button"
-                  class="col-span-2 flex h-11 items-center justify-center gap-2 self-end border border-[#0F0F10]/20 text-sm uppercase text-[#505155] transition-colors duration-200 hover:border-[#A75B27] hover:text-[#A75B27] lg:order-2 lg:col-span-1"
-                  :aria-label="`Remove date ${slotIndex + 1}`"
-                  @click="removeSlot(slotIndex)"
-                >
-                  <span aria-hidden="true" class="lg:hidden">Remove date {{ slotIndex + 1 }}</span>
-                  <span aria-hidden="true" class="hidden text-xl leading-none lg:inline">×</span>
-                </button>
               </div>
 
-              <p
-                v-for="message in slotErrors(slotIndex)"
-                :key="message"
-                role="alert"
-                class="form-error"
-              >
+              <p v-for="message in slotErrors(slotIndex)" :key="message" role="alert" class="form-error">
                 {{ message }}
               </p>
             </fieldset>
@@ -271,18 +236,45 @@
             <button
               v-if="form.slots.length < MAX_SLOTS"
               type="button"
-              class="text-sm font-medium uppercase text-[#A75B27] underline underline-offset-4"
+              class="!mt-2 text-sm font-medium uppercase text-[#A75B27] underline-offset-4 hover:underline"
               @click="addSlot"
             >
               + Add another date
             </button>
 
-            <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
               <div>
-                <label for="event-name" class="form-label">
-                  Name
-                </label>
+                <label for="event-email" class="form-label">Email Address</label>
+                <input
+                  id="event-email"
+                  v-model.trim="form.email"
+                  name="email"
+                  type="email"
+                  required
+                  maxlength="190"
+                  autocomplete="email"
+                  placeholder="Someone@gmail.com"
+                  class="form-input"
+                />
+                <p v-if="fieldErrors.email" role="alert" class="form-error">{{ fieldErrors.email }}</p>
+              </div>
 
+              <div>
+                <label for="event-venue" class="form-label">Venue/ Space</label>
+                <BaseSelect
+                  id="event-venue"
+                  v-model="hallValue"
+                  name="hallId"
+                  :options="hallOptions"
+                  search-label="Search venue"
+                  required
+                  compact
+                />
+                <p v-if="fieldErrors.hallId" role="alert" class="form-error">{{ fieldErrors.hallId }}</p>
+              </div>
+
+              <div>
+                <label for="event-name" class="form-label">Name</label>
                 <input
                   id="event-name"
                   v-model.trim="form.name"
@@ -298,10 +290,7 @@
               </div>
 
               <div>
-                <label for="event-phone" class="form-label">
-                  Phone Number
-                </label>
-
+                <label for="event-phone" class="form-label">Phone Number</label>
                 <input
                   id="event-phone"
                   v-model.trim="form.phone"
@@ -315,49 +304,23 @@
                 />
                 <p v-if="fieldErrors.phone" role="alert" class="form-error">{{ fieldErrors.phone }}</p>
               </div>
-              <div class="sm:col-span-2 lg:col-span-1">
-                <label for="event-email" class="form-label">
-                  Email Address
-                </label>
-
-                <input
-                  id="event-email"
-                  v-model.trim="form.email"
-                  name="email"
-                  type="email"
-                  required
-                  maxlength="190"
-                  autocomplete="email"
-                  placeholder="Someone@gmail.com"
-                  class="form-input"
-                />
-                <p v-if="fieldErrors.email" role="alert" class="form-error">{{ fieldErrors.email }}</p>
-              </div>
             </div>
 
             <div>
-              <label for="event-request" class="form-label">
-                Special Request (Optional)
-              </label>
-
+              <label for="event-request" class="form-label">Special Request (Optional)</label>
               <textarea
                 id="event-request"
                 v-model.trim="form.note"
                 name="note"
-                rows="2"
                 maxlength="1000"
                 placeholder="Add special request"
-                class="form-input !h-[72px] resize-none py-2.5"
+                class="form-input !h-[88px] resize-none py-3"
               />
               <p v-if="fieldErrors.note" role="alert" class="form-error">{{ fieldErrors.note }}</p>
             </div>
-
-            <p v-if="validationError || errorMessage" role="alert" class="form-error">
-              {{ validationError || errorMessage }}
-            </p>
           </div>
 
-          <div class="mt-4 flex items-center gap-1.5">
+          <div class="mt-5 flex items-center gap-1.5">
             <svg
                 class="shrink-0"
                 width="20"
@@ -386,17 +349,26 @@
                 />
               </svg>
 
-            <p class="text-sm font-medium leading-5 text-[#0F0F10]">
-              Your details are used only to respond to this request and are kept confidential.
+            <p class="text-sm font-medium leading-6 text-[#0F0F10] sm:text-base">
+              Your information is secure and will be kept confidential.
             </p>
           </div>
 
-          <div class="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
+          </div>
+
+          <!-- The dialog's footer: below the scrolling fields from lg, pinned to
+               the bottom of the scrolling panel on smaller screens. Errors sit
+               with it so they are seen from anywhere in the form -->
+          <div class="sticky bottom-0 z-20 shrink-0 bg-white px-5 py-3 sm:py-4 shadow-[0_-6px_14px_-8px_rgba(15,15,16,0.08)] sm:px-7 lg:static lg:px-8 xl:pl-[60px]">
+            <p v-if="validationError || errorMessage" role="alert" class="form-error !mb-3 !mt-0">
+              {{ validationError || errorMessage }}
+            </p>
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <BaseArrowCta
               variant="gold"
-              label-class="flex-1 justify-center !min-h-11 !text-sm !font-medium"
+              label-class="flex-1 justify-center whitespace-nowrap !min-h-11 !px-2 !text-[13px] !font-medium sm:!min-h-12 sm:!px-6 sm:!text-sm"
               background-class="!bg-[#E9C588] group-hover:!bg-gold"
-              class="w-full !gap-1"
+              class="w-full !gap-1 max-sm:[&_.arrow-cta-icon]:hidden"
               :disabled="submitting"
               @click="handleBookClick"
             >
@@ -405,14 +377,15 @@
 
             <BaseArrowCta
               variant="gold-outline"
-              label-class="flex-1 justify-center !min-h-11 !text-sm !font-medium"
+              label-class="flex-1 justify-center whitespace-nowrap !min-h-11 !px-2 !text-[13px] !font-medium sm:!min-h-12 sm:!px-6 sm:!text-sm"
               border-class="!border-[#D78C38]"
-              class="w-full !gap-1"
+              class="w-full !gap-1 max-sm:[&_.arrow-cta-icon]:hidden"
               :disabled="submitting"
               @click="open = false"
             >
               Go Back
             </BaseArrowCta>
+            </div>
           </div>
         </form>
       </section>
@@ -509,10 +482,6 @@ function createForm() {
 
 const form = reactive(createForm());
 
-const selectedHall = computed(
-  () => props.halls.find((hall) => hall.id === form.hallId) ?? props.halls[0],
-);
-
 // BaseSelect works with strings; the booking API takes a numeric hall id
 const hallValue = computed({
   get: () => String(form.hallId),
@@ -524,6 +493,11 @@ const hallOptions = computed(() =>
   props.halls.map((hall) => ({ value: String(hall.id), label: hall.name })),
 );
 const eventTypeChoices = eventTypeOptions.map((type) => ({ value: type, label: type }));
+
+/** The venue being booked: the one clicked, then whatever the form selects */
+const selectedHall = computed(
+  () => props.halls.find((hall) => hall.id === form.hallId) ?? props.halls[0],
+);
 
 /** This modal instance is shared across every hall's "Book Space" button, so
  *  the selection follows whichever one was clicked each time it opens */
@@ -539,8 +513,12 @@ watch(
   () => Object.assign(form, createForm()),
 );
 
-function addSlot() {
+async function addSlot() {
   form.slots.push(createSlot());
+  await nextTick();
+  formRef.value
+    ?.querySelector("fieldset:last-of-type")
+    ?.scrollIntoView({ block: "nearest" });
 }
 
 function removeSlot(index: number) {
@@ -597,3 +575,31 @@ function submitForm() {
 </script>
 
 <style scoped src="~/assets/css/reservation-form.css"></style>
+
+<!-- This design's roomier 52px fields; the table booking modal keeps its own -->
+<style scoped>
+/* The date blocks repeat, so show that the column scrolls */
+.event-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(167 91 39 / 0.35) transparent;
+  overscroll-behavior: contain;
+}
+
+.event-form .form-label {
+  @apply mb-1.5 leading-5;
+}
+
+.event-form input.form-input {
+  @apply h-12;
+}
+
+.event-form :deep([aria-haspopup="listbox"]) {
+  height: 3rem;
+}
+
+.event-form .compact-picker :deep(.picker-trigger) {
+  height: 3rem;
+  padding-inline: 1rem;
+  font-size: 1rem;
+}
+</style>

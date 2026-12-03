@@ -1,6 +1,7 @@
 export interface BookingExtra {
   id: number
   name: string
+  description: string | null
   /** on_request shows as "Fees may apply" */
   pricing: 'free' | 'on_request'
 }

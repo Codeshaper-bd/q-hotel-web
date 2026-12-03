@@ -17,7 +17,7 @@
       class="flex items-center justify-between text-left text-base text-ink transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean"
       :class="variant === 'inline'
         ? 'h-full min-h-[50px] gap-2 pl-4 pr-2'
-        : ['w-full gap-3 border bg-white px-4', compact ? 'h-11' : 'h-[52px]', isOpen ? 'border-flame' : compact ? 'border-[#0F0F10]/40 hover:border-[#0F0F10]/60' : 'border-ink/40 hover:border-ink/60']"
+        : ['w-full gap-3 border bg-white px-4', 'h-[52px]', isOpen ? 'border-flame' : compact ? 'border-[#0F0F10]/40 hover:border-[#0F0F10]/60' : 'border-ink/40 hover:border-ink/60']"
       @click="isOpen ? close() : open()"
       @keydown.down.prevent="open"
       @keydown.up.prevent="open"
