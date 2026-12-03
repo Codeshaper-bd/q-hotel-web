@@ -1,306 +1,271 @@
 <template>
   <!--
-    Restaurant table reservation modal. Built on BaseModal (native <dialog>
-    shell: focus trap, inert background, Esc-to-close, focus restore, Lenis
-    frozen and page locked while open).
-
-    Two-panel editorial layout: a warm ivory information panel (eyebrow, serif
-    heading, phone callout, restaurant photograph) beside the white reservation
-    form. From lg the fields share rows so a booking fits without scrolling;
-    only very short windows scroll the form column. On smaller screens the
-    whole panel scrolls as one column.
+    Restaurant table reservation modal, built on BaseModal and laid out like the
+    event reservation modal: an information panel with the restaurant's photo
+    beside the form. The fields scroll above a fixed footer from lg; on smaller
+    screens the whole panel scrolls and the footer sticks to its bottom.
   -->
   <BaseModal
     v-model="open"
     labelled-by="reservation-dialog-title"
     close-label="Close reservation dialog"
+    max-width-class="max-w-[1232px]"
+    is-wide-on-phones
+    close-button-class="absolute right-4 top-4 z-20 flex size-8 items-center justify-center bg-[#F9F0DB]/70 text-[#0F0F10] transition-colors duration-200 hover:bg-[#F9F0DB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C87532] lg:right-6 lg:top-6"
+    close-icon-class="size-5"
     @close="emit('close')"
   >
     <div
       data-lenis-prevent-wheel
-      class="grid max-h-[90dvh] w-full overflow-y-auto bg-white lg:max-h-[94dvh] lg:min-h-[min(640px,94dvh)] lg:grid-cols-[300px_1fr] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden xl:grid-cols-[420px_1fr]"
+      class="grid max-h-[90dvh] w-full max-sm:[scrollbar-width:none] overflow-y-auto bg-white lg:max-h-[94dvh] lg:grid-cols-[320px_1fr] lg:overflow-hidden xl:grid-cols-[460px_1fr]"
     >
-        <!-- ========================= -->
-        <!-- LEFT INFORMATION PANEL -->
-        <!-- ========================= -->
-        <aside class="relative flex flex-col overflow-hidden bg-[#F7F0E1]">
-          <div
-            class="relative z-10 px-6 pb-6 pt-8 sm:px-8 sm:pt-10 lg:px-7 lg:pb-5 lg:pt-8 xl:px-9"
-          >
-            <div class="mb-6">
-              <p
-                class="text-[11px] font-medium uppercase text-[#C9752D] sm:text-sm"
-              >
-                Reserve your table
-              </p>
+      <!-- ========================= -->
+      <!-- LEFT INFORMATION PANEL -->
+      <!-- ========================= -->
+      <!-- Figma: the venue photograph fills the whole panel; an ivory wash
+           (97% at 38% height, clear by 58%) lets the text sit on it. Phones
+           and tablets skip the photograph and keep the plain ivory panel. -->
+      <aside class="relative flex flex-col overflow-hidden bg-[#F9F0DB]">
+        <BaseImage
+          :src="details?.images[0]?.src ?? ''"
+          :alt="`${restaurantName} interior`"
+          :width="600"
+          :height="1100"
+          sizes="lg:600px"
+          class="absolute inset-0 hidden lg:block"
+        />
+        <div
+          class="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(249,240,219,0.97)_38.19%,rgba(249,240,219,0)_57.898%)] lg:block"
+          aria-hidden="true"
+        />
 
-              <span class="mt-2.5 block h-[2px] w-[94px] bg-[#C9752D]" />
-            </div>
-
-            <h2
-              id="reservation-dialog-title"
-              class="text-[24px] font-semibold text-[#0F0F10] sm:text-[36px]"
-            >
-              Reserve Table At
-              {{ restaurantName }}
-            </h2>
-
-            <p class="mt-5 text-[13px] text-[#373737] font-medium sm:text-base">
-              Fill in the details below, and we'll prepare everything for your
-              memorable dining experience.
+        <div class="relative z-10 px-5 pb-6 pt-6 sm:px-6 sm:pt-7 lg:px-8 lg:pb-0 lg:pt-8">
+          <div>
+            <p class="text-xs font-normal uppercase leading-5 text-[#A75B27] sm:text-sm">
+              Reserve Your Table
             </p>
 
-            <a
-              v-if="phoneNumber"
-              :href="`tel:${phoneNumber.replace(/[^+\d]/g, '')}`"
-              class="group mt-6 flex items-center gap-3 border border-[#C9752D] px-3 py-4 xl:gap-4 xl:px-4 transition-colors duration-200 hover:bg-[#C87532]/5"
+            <span class="mt-2.5 block h-px w-[83px] bg-[#A75B27]" />
+          </div>
+
+          <h2
+            id="reservation-dialog-title"
+            class="mt-4 sm:mt-6 font-display lg:max-w-[340px] text-[22px] font-semibold capitalize leading-tight text-[#0F0F10] sm:text-[32px] lg:text-[36px] lg:leading-[44px]"
+          >
+            Reserve Table At {{ restaurantName }}
+          </h2>
+
+          <p class="mt-3 sm:mt-5 text-sm lg:max-w-[333px] leading-6 text-[#373737] sm:text-base">
+            Fill in the details below, and we'll prepare everything for your
+            memorable dining experience.
+          </p>
+
+          <a
+            v-if="phoneNumber"
+            :href="`tel:${phoneNumber.replace(/[^+\d]/g, '')}`"
+            class="group mt-4 flex flex-col items-start gap-2.5 sm:mt-6 sm:flex-row sm:items-center border border-[#C9752D] bg-[#F9F0DB]/95 p-3.5 sm:p-[18px] lg:p-3 xl:p-[18px] transition-colors duration-200 hover:bg-[#C87532]/5 lg:min-h-[88px]"
+          >
+            <span
+              class="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#A75B27]"
             >
-              <span
-                class="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#C9752D] text-[#8F623A] sm:size-9"
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <g clip-path="url(#clip0_4701_4280)">
-                    <path
-                      d="M7.58398 1.16602C8.97637 1.16602 10.3117 1.71914 11.2963 2.7037C12.2809 3.68827 12.834 5.02363 12.834 6.41602"
-                      stroke="#0F0F10"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                    <path
-                      d="M7.58398 3.5C8.35753 3.5 9.0994 3.80729 9.64638 4.35427C10.1934 4.90125 10.5007 5.64312 10.5007 6.41667"
-                      stroke="#0F0F10"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                    <path
-                      d="M8.06802 9.66402C8.18849 9.71934 8.32422 9.73198 8.45284 9.69986C8.58146 9.66773 8.69529 9.59275 8.7756 9.48727L8.98268 9.21602C9.09135 9.07112 9.23227 8.95352 9.39427 8.87252C9.55627 8.79152 9.7349 8.74935 9.91602 8.74935H11.666C11.9754 8.74935 12.2722 8.87227 12.491 9.09106C12.7098 9.30985 12.8327 9.6066 12.8327 9.91602V11.666C12.8327 11.9754 12.7098 12.2722 12.491 12.491C12.2722 12.7098 11.9754 12.8327 11.666 12.8327C8.88124 12.8327 6.21053 11.7264 4.24139 9.7573C2.27226 7.78817 1.16602 5.11746 1.16602 2.33268C1.16602 2.02326 1.28893 1.72652 1.50772 1.50772C1.72652 1.28893 2.02326 1.16602 2.33268 1.16602H4.08268C4.3921 1.16602 4.68885 1.28893 4.90764 1.50772C5.12643 1.72652 5.24935 2.02326 5.24935 2.33268V4.08268C5.24935 4.2638 5.20718 4.44243 5.12618 4.60443C5.04518 4.76643 4.92758 4.90734 4.78268 5.01602L4.50968 5.22077C4.40259 5.30254 4.32711 5.41886 4.29606 5.54997C4.26501 5.68108 4.28031 5.8189 4.33935 5.94002C5.13658 7.55927 6.44776 8.86881 8.06802 9.66402Z"
-                      stroke="#0F0F10"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </g>
-                  <defs>
-                    <clipPath id="clip0_4701_4280">
-                      <rect width="14" height="14" fill="white" />
-                    </clipPath>
-                  </defs>
-                </svg>
+                <g clip-path="url(#clip0_4701_4280)">
+                  <path
+                    d="M7.58398 1.16602C8.97637 1.16602 10.3117 1.71914 11.2963 2.7037C12.2809 3.68827 12.834 5.02363 12.834 6.41602"
+                    stroke="#0F0F10"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M7.58398 3.5C8.35753 3.5 9.0994 3.80729 9.64638 4.35427C10.1934 4.90125 10.5007 5.64312 10.5007 6.41667"
+                    stroke="#0F0F10"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M8.06802 9.66402C8.18849 9.71934 8.32422 9.73198 8.45284 9.69986C8.58146 9.66773 8.69529 9.59275 8.7756 9.48727L8.98268 9.21602C9.09135 9.07112 9.23227 8.95352 9.39427 8.87252C9.55627 8.79152 9.7349 8.74935 9.91602 8.74935H11.666C11.9754 8.74935 12.2722 8.87227 12.491 9.09106C12.7098 9.30985 12.8327 9.6066 12.8327 9.91602V11.666C12.8327 11.9754 12.7098 12.2722 12.491 12.491C12.2722 12.7098 11.9754 12.8327 11.666 12.8327C8.88124 12.8327 6.21053 11.7264 4.24139 9.7573C2.27226 7.78817 1.16602 5.11746 1.16602 2.33268C1.16602 2.02326 1.28893 1.72652 1.50772 1.50772C1.72652 1.28893 2.02326 1.16602 2.33268 1.16602H4.08268C4.3921 1.16602 4.68885 1.28893 4.90764 1.50772C5.12643 1.72652 5.24935 2.02326 5.24935 2.33268V4.08268C5.24935 4.2638 5.20718 4.44243 5.12618 4.60443C5.04518 4.76643 4.92758 4.90734 4.78268 5.01602L4.50968 5.22077C4.40259 5.30254 4.32711 5.41886 4.29606 5.54997C4.26501 5.68108 4.28031 5.8189 4.33935 5.94002C5.13658 7.55927 6.44776 8.86881 8.06802 9.66402Z"
+                    stroke="#0F0F10"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </g>
+                <defs>
+                  <clipPath id="clip0_4701_4280">
+                    <rect width="14" height="14" fill="white" />
+                  </clipPath>
+                </defs>
+              </svg>
+            </span>
+
+            <span>
+              <span class="block text-sm font-medium leading-6 text-[#0F0F10] sm:text-base">
+                Prefer To Reserve By Phone?
               </span>
 
-              <span>
-                <span
-                  class="block text-[13px] font-medium text-[#0F0F10] sm:text-base"
-                >
-                  Prefer To Reserve By Phone?
-                </span>
-
-                <span
-                  class="mt-1 block text-[13px] text-[#0F0F10] sm:text-base"
-                >
-                  Call us at
-                  <strong class="whitespace-nowrap text-[#A75B27]">
-                    {{ phoneNumber }}
-                  </strong>
-                </span>
+              <span class="block text-sm leading-6 text-[#0F0F10] sm:text-base">
+                Call us at
+                <strong class="whitespace-nowrap font-medium text-[#A75B27]">
+                  {{ phoneNumber }}
+                </strong>
               </span>
-            </a>
-          </div>
+            </span>
+          </a>
+        </div>
+      </aside>
 
-          <div
-            class="relative mt-auto hidden h-[320px] overflow-hidden lg:block lg:h-auto lg:flex-1"
-          >
-            <BaseImage
-              :src="details?.images[0]?.src ?? ''"
-              :alt="`${restaurantName} interior`"
-              :width="1200"
-              :height="800"
-              sizes="xs:100vw sm:100vw lg:500px"
-              class="absolute inset-0"
-            />
-
-            <div
-              class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#F7F0E1] to-transparent"
-              aria-hidden="true"
-            />
-          </div>
-        </aside>
-
-        <!-- ========================= -->
-        <!-- RIGHT RESERVATION FORM -->
-        <!-- ========================= -->
-        <section
-          class="form-column flex flex-col bg-white px-5 py-6 sm:px-7 sm:py-7 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:pb-6 lg:pt-16"
+      <!-- RESERVATION FORM -->
+      <section
+        class="flex flex-col bg-white lg:h-[min(752px,94dvh)] lg:min-h-0 lg:overflow-hidden"
+      >
+        <form
+          ref="formRef"
+          class="reservation-form flex flex-col lg:min-h-0 lg:flex-1"
+          :aria-busy="submitting"
+          @submit.prevent="submitForm"
         >
-          <form
-            ref="formRef"
-            class="flex flex-col"
-            :aria-busy="submitting"
-            @submit.prevent="submitForm"
-          >
-            <div class="space-y-3.5">
-              <div class="grid grid-cols-2 gap-3 lg:grid-cols-[1.35fr_1fr_1fr_0.7fr]">
-                <div>
-                  <label for="reservation-date" class="form-label">
-                    Date
-                  </label>
-
-                  <BaseDatePicker
-                    id="reservation-date"
-                    v-model="form.date"
-                    :max="latestDate"
-                    placeholder="Select date"
-                    class="compact-picker"
-                  />
-                  <p v-if="fieldErrors.date" role="alert" class="form-error">{{ fieldErrors.date }}</p>
-                </div>
-
-                <div class="lg:order-1">
-                  <label for="reservation-guests" class="form-label">
-                    Guests
-                  </label>
-
-                  <input
-                    id="reservation-guests"
-                    v-model.number="form.guests"
-                    name="guests"
-                    type="number"
-                    inputmode="numeric"
-                    min="1"
-                    max="100"
-                    step="1"
-                    required
-                    class="form-input"
-                  />
-                  <p v-if="fieldErrors.guests" role="alert" class="form-error">{{ fieldErrors.guests }}</p>
-                </div>
-
-                <div>
-                  <label for="reservation-start" class="form-label">
-                    Start Time
-                  </label>
-
-                  <BaseTimePicker
-                    id="reservation-start"
-                    v-model="form.startTime"
-                    :start="startRange.first"
-                    :end="startRange.last"
-                    placeholder="Select time"
-                    class="compact-picker"
-                  />
-                  <p v-if="fieldErrors.startTime" role="alert" class="form-error">{{ fieldErrors.startTime }}</p>
-                </div>
-
-                <div>
-                  <label for="reservation-end" class="form-label">
-                    End Time
-                  </label>
-
-                  <BaseTimePicker
-                    id="reservation-end"
-                    v-model="form.endTime"
-                    :start="endRange.first"
-                    :end="endRange.last"
-                    placeholder="Select time"
-                    class="compact-picker"
-                  />
-                  <p v-if="fieldErrors.endTime" role="alert" class="form-error">{{ fieldErrors.endTime }}</p>
-                </div>
+          <!-- Fields scroll on their own (lg), clear of the close button -->
+          <div class="reservation-scroll px-5 pb-3 pt-6 sm:px-7 sm:pt-7 lg:mt-16 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-8 lg:pt-1 xl:pl-[60px]">
+            <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+              <div>
+                <label for="reservation-date" class="form-label">Date</label>
+                <BaseDatePicker
+                  id="reservation-date"
+                  v-model="form.date"
+                  :max="latestDate"
+                  placeholder="Select date"
+                  class="compact-picker"
+                />
+                <p v-if="fieldErrors.date" role="alert" class="form-error">{{ fieldErrors.date }}</p>
               </div>
 
-              <p v-if="details?.openingHours" class="text-sm text-[#505155]">
+              <div role="group" aria-labelledby="reservation-time">
+                <p id="reservation-time" class="form-label">Time</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label for="reservation-start" class="sr-only">Start time</label>
+                      <BaseTimePicker
+                        id="reservation-start"
+                        v-model="form.startTime"
+                        :start="startRange.first"
+                        :end="startRange.last"
+                        placeholder="Start"
+                        class="compact-picker"
+                      />
+                    </div>
+                    <div>
+                      <label for="reservation-end" class="sr-only">End time</label>
+                      <BaseTimePicker
+                        id="reservation-end"
+                        v-model="form.endTime"
+                        :start="endRange.first"
+                        :end="endRange.last"
+                        placeholder="End"
+                        class="compact-picker"
+                      />
+                    </div>
+                </div>
+                <p v-if="fieldErrors.startTime || fieldErrors.endTime" role="alert" class="form-error">
+                  {{ fieldErrors.startTime || fieldErrors.endTime }}
+                </p>
+              </div>
+
+              <p v-if="details?.openingHours" class="-mt-3 text-sm text-[#505155] sm:col-span-2">
                 Open {{ details.openingHours }}. A table can be held for 30 minutes to 4 hours.
               </p>
 
-              <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <label for="reservation-name" class="form-label">
-                    Name
-                  </label>
-
-                  <input
-                    id="reservation-name"
-                    v-model.trim="form.name"
-                    name="name"
-                    type="text"
-                    required
-                    maxlength="150"
-                    autocomplete="name"
-                    placeholder="Your name"
-                    class="form-input"
-                  />
-                  <p v-if="fieldErrors.name" role="alert" class="form-error">{{ fieldErrors.name }}</p>
-                </div>
-
-                <div>
-                  <label for="reservation-phone" class="form-label">
-                    Phone Number
-                  </label>
-
-                  <input
-                    id="reservation-phone"
-                    v-model.trim="form.phone"
-                    name="phone"
-                    type="tel"
-                    required
-                    maxlength="40"
-                    autocomplete="tel"
-                    placeholder="+880 1XXXXXXXXX"
-                    class="form-input"
-                  />
-                  <p v-if="fieldErrors.phone" role="alert" class="form-error">{{ fieldErrors.phone }}</p>
-                </div>
-
-                <div class="sm:col-span-2 lg:col-span-1">
-                  <label for="reservation-email" class="form-label">
-                    Email Address
-                  </label>
-
-                  <input
-                    id="reservation-email"
-                    v-model.trim="form.email"
-                    name="email"
-                    type="email"
-                    required
-                    maxlength="190"
-                    autocomplete="email"
-                    placeholder="Someone@gmail.com"
-                    class="form-input"
-                  />
-                  <p v-if="fieldErrors.email" role="alert" class="form-error">{{ fieldErrors.email }}</p>
-                </div>
+              <div class="sm:col-span-2">
+                <label for="reservation-guests" class="form-label">Number of Guests</label>
+                <input
+                  id="reservation-guests"
+                  v-model.number="form.guests"
+                  name="guests"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="100"
+                  step="1"
+                  required
+                  class="form-input"
+                />
+                <p v-if="fieldErrors.guests" role="alert" class="form-error">{{ fieldErrors.guests }}</p>
               </div>
 
               <div>
-                <label for="reservation-request" class="form-label">
-                  Special Request (Optional)
-                </label>
+                <label for="reservation-name" class="form-label">Name</label>
+                <input
+                  id="reservation-name"
+                  v-model.trim="form.name"
+                  name="name"
+                  type="text"
+                  maxlength="150"
+                  autocomplete="name"
+                  placeholder="Your name"
+                  required
+                  class="form-input"
+                />
+                <p v-if="fieldErrors.name" role="alert" class="form-error">{{ fieldErrors.name }}</p>
+              </div>
 
+              <div>
+                <label for="reservation-phone" class="form-label">Phone Number</label>
+                <input
+                  id="reservation-phone"
+                  v-model.trim="form.phone"
+                  name="phone"
+                  type="tel"
+                  maxlength="40"
+                  autocomplete="tel"
+                  placeholder="+880 1XXXXXXXXX"
+                  required
+                  class="form-input"
+                />
+                <p v-if="fieldErrors.phone" role="alert" class="form-error">{{ fieldErrors.phone }}</p>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="reservation-email" class="form-label">Email Address</label>
+                <input
+                  id="reservation-email"
+                  v-model.trim="form.email"
+                  name="email"
+                  type="email"
+                  maxlength="190"
+                  autocomplete="email"
+                  placeholder="Someone@gmail.com"
+                  required
+                  class="form-input"
+                />
+                <p v-if="fieldErrors.email" role="alert" class="form-error">{{ fieldErrors.email }}</p>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="reservation-request" class="form-label">Special Request (Optional)</label>
                 <textarea
                   id="reservation-request"
                   v-model.trim="form.note"
                   name="note"
-                  rows="2"
                   maxlength="1000"
                   placeholder="Add special request"
-                  class="form-input !h-[72px] resize-none py-2.5"
+                  class="form-input !h-[88px] resize-none py-3"
                 />
                 <p v-if="fieldErrors.note" role="alert" class="form-error">{{ fieldErrors.note }}</p>
               </div>
+            </div>
 
-              <div class="flex items-start gap-2">
+            <div class="mt-5 flex items-start gap-2">
                 <svg
                   width="20"
                   height="20"
                   viewBox="0 0 20 20"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
-                  class="mt-0.5"
+                  class="mt-0.5 shrink-0"
                 >
                   <path
                     d="M10 17.5C14.1421 17.5 17.5 14.1421 17.5 10C17.5 5.85786 14.1421 2.5 10 2.5C5.85786 2.5 2.5 5.85786 2.5 10C2.5 14.1421 5.85786 17.5 10 17.5Z"
@@ -322,43 +287,48 @@
                   />
                 </svg>
 
-                <p class="text-sm leading-5 text-[#505155]">
+                <p class="text-sm leading-6 text-[#505155]">
                   <span class="font-medium text-black">Please note:</span>
                   Your reservation is not confirmed until you receive a
-                  confirmation email or phone call from our team. Your details
-                  are used only for this request.
+                  confirmation email or phone call from our team.
                 </p>
-              </div>
-
-              <p v-if="validationError || errorMessage" role="alert" class="form-error">
-                {{ validationError || errorMessage }}
-              </p>
             </div>
+          </div>
 
-            <div class="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
-              <BaseArrowCta
-                variant="gold"
-                label-class="flex-1 justify-center"
-                class="w-full"
-                :disabled="submitting"
-                @click="handleBookClick"
-              >
-                {{ submitting ? "Booking…" : "Book A Table" }}
-              </BaseArrowCta>
+          <!-- The dialog's footer: below the scrolling fields from lg, pinned to
+               the bottom of the scrolling panel on smaller screens. Errors sit
+               with it so they are seen from anywhere in the form -->
+          <div class="sticky bottom-0 z-20 shrink-0 bg-white px-5 py-3 sm:py-4 shadow-[0_-6px_14px_-8px_rgba(15,15,16,0.08)] sm:px-7 lg:static lg:px-8 xl:pl-[60px]">
+            <p v-if="validationError || errorMessage" role="alert" class="form-error !mb-3 !mt-0">
+              {{ validationError || errorMessage }}
+            </p>
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <BaseArrowCta
+              variant="gold"
+              label-class="flex-1 justify-center whitespace-nowrap !min-h-11 !px-2 !text-[13px] !font-medium sm:!min-h-12 sm:!px-6 sm:!text-sm"
+              background-class="!bg-[#E9C588] group-hover:!bg-gold"
+              class="w-full !gap-1 max-sm:[&_.arrow-cta-icon]:hidden"
+              :disabled="submitting"
+              @click="handleBookClick"
+            >
+              {{ submitting ? "Booking…" : "Book A Table" }}
+            </BaseArrowCta>
 
-              <BaseArrowCta
-                variant="ghost"
-                label-class="flex-1 justify-center"
-                class="w-full"
-                :disabled="submitting"
-                @click="open = false"
-              >
-                Go Back
-              </BaseArrowCta>
+            <BaseArrowCta
+              variant="gold-outline"
+              label-class="flex-1 justify-center whitespace-nowrap !min-h-11 !px-2 !text-[13px] !font-medium sm:!min-h-12 sm:!px-6 sm:!text-sm"
+              border-class="!border-[#D78C38]"
+              class="w-full !gap-1 max-sm:[&_.arrow-cta-icon]:hidden"
+              :disabled="submitting"
+              @click="open = false"
+            >
+              Go Back
+            </BaseArrowCta>
             </div>
-          </form>
-        </section>
-      </div>
+          </div>
+        </form>
+      </section>
+    </div>
   </BaseModal>
 </template>
 

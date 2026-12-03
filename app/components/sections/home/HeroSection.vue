@@ -27,7 +27,7 @@
              shelf behind the copy and booking bar); xl keeps the longer ramp -->
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_32%,rgba(0,0,0,0.6)_50%,rgba(0,0,0,0.75)_100%)] md:bg-[linear-gradient(180deg,rgba(0,0,0,0)_45.89%,rgba(0,0,0,0.7)_69.601%)] xl:bg-[linear-gradient(180deg,rgba(0,0,0,0)_35%,rgba(0,0,0,0.55)_65%,#000_94.559%)]"
+          class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_36%,rgba(0,0,0,0.6)_52%,rgba(0,0,0,0.75)_100%)] md:bg-[linear-gradient(180deg,rgba(0,0,0,0)_45.89%,rgba(0,0,0,0.7)_69.601%)] xl:bg-[linear-gradient(180deg,rgba(0,0,0,0)_35%,rgba(0,0,0,0.55)_65%,#000_94.559%)]"
         />
       </div>
     </div>
@@ -103,7 +103,11 @@ const photo = computed(() => {
     src: image.url,
     width: image.width ?? 1920,
     height: image.height ?? 1080,
-    class: "h-full w-full",
+    // The same photograph uploaded in the admin keeps its tuned crop; any
+    // other picture simply covers the frame
+    class: image.url.endsWith(FALLBACK_PHOTO.src.slice(FALLBACK_PHOTO.src.lastIndexOf("/")))
+      ? FALLBACK_PHOTO.class
+      : "h-full w-full",
   };
 });
 
@@ -255,7 +259,7 @@ function handleSearch(query: BookingSearchQuery) {
    sky fills above and the photograph melts into night below. */
 @media (max-width: 767px) {
   .hero-backdrop {
-    background: linear-gradient(180deg, #a8c2f0 0%, #a8c2f0 30%, rgb(var(--color-night)) 75%);
+    background: linear-gradient(180deg, #a8c2f0 0%, #a8c2f0 30%, rgb(var(--color-night)) 46%);
   }
 
   .hero-photo {
@@ -268,8 +272,8 @@ function handleSearch(query: BookingSearchQuery) {
     height: auto;
     aspect-ratio: 3346 / 1880;
     transform: translateX(-49.5%);
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 8%, #000 76%, transparent);
-    mask-image: linear-gradient(180deg, transparent, #000 8%, #000 76%, transparent);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 8%, #000 72%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 8%, #000 72%, transparent);
   }
 }
 

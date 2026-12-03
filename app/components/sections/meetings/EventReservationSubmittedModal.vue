@@ -14,7 +14,10 @@
     close-icon-class="size-3.5"
     @close="emit('close')"
   >
-    <div class="relative bg-white px-7 pb-5 pt-8 sm:px-12 sm:pb-7 sm:pt-9">
+    <div
+      data-lenis-prevent
+      class="relative max-h-[90dvh] overflow-y-auto overscroll-contain bg-white px-7 pb-5 pt-8 sm:px-12 sm:pb-7 sm:pt-9"
+    >
       <!-- Success Icon -->
       <div class="flex justify-center">
         <div class="flex size-[54px] items-center justify-center rounded-full bg-[#008A18]">

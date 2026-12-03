@@ -6,6 +6,7 @@
       :nights="nights"
       :seconds-left="booking.secondsLeft.value"
       :is-held="booking.holdStatus.value === 'held'"
+      @back="goBack"
     />
 
     <BaseSection container-size="xl" tone="paper" spacing="md" class="!pt-10 sm:!pt-12">
@@ -174,6 +175,14 @@ const submitMessage = computed(() => {
 // Payment is at the property: staff confirm the request and contact the guest
 const paymentMethod = ref<'pay_now' | 'pay_at_property'>('pay_at_property');
 const validationMessage = ref('');
+
+// To the page the guest came from; a shared or typed link has none in this
+// site, so it goes to the room list instead
+const router = useRouter();
+function goBack() {
+  if (window.history.state?.back) router.back();
+  else navigateTo("/rooms");
+}
 
 async function handleSubmit(event: Event) {
   if (!room.value || isSubmitDisabled.value) return;

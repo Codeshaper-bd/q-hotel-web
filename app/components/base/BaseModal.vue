@@ -11,7 +11,7 @@
   -->
   <dialog
     ref="dialogRef"
-    :class="['base-modal', { 'base-modal-window-scroll': isWindowScroll }]"
+    :class="['base-modal', { 'base-modal-window-scroll': isWindowScroll, 'base-modal-wide': isWideOnPhones }]"
     :data-lenis-prevent="isWindowScroll ? '' : undefined"
     :aria-labelledby="labelledBy"
     @click="handleBackdropClick"
@@ -62,6 +62,8 @@ const props = withDefaults(
     /** Scroll the whole panel by the window-edge scrollbar, for content that
      *  grows to its full height */
     isWindowScroll?: boolean;
+    /** Leave only a thin margin beside the panel on phones */
+    isWideOnPhones?: boolean;
   }>(),
   {
     labelledBy: undefined,
@@ -164,6 +166,12 @@ onBeforeUnmount(() => {
 @media (min-width: 640px) {
   .base-modal {
     padding: 1rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .base-modal-wide {
+    padding-inline: 0.375rem;
   }
 }
 

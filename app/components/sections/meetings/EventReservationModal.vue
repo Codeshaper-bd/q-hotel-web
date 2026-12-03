@@ -15,13 +15,14 @@
     labelled-by="event-reservation-dialog-title"
     close-label="Close reservation dialog"
     max-width-class="max-w-[1232px]"
+    is-wide-on-phones
     close-button-class="absolute right-4 top-4 z-20 flex size-8 items-center justify-center bg-[#F9F0DB]/70 text-[#0F0F10] transition-colors duration-200 hover:bg-[#F9F0DB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C87532] lg:right-6 lg:top-6"
     close-icon-class="size-5"
     @close="emit('close')"
   >
     <div
       data-lenis-prevent-wheel
-      class="grid max-h-[90dvh] w-full overflow-y-auto bg-white lg:max-h-[94dvh] lg:grid-cols-[320px_1fr] lg:overflow-hidden xl:grid-cols-[460px_1fr]"
+      class="grid max-h-[90dvh] w-full max-sm:[scrollbar-width:none] overflow-y-auto bg-white lg:max-h-[94dvh] lg:grid-cols-[320px_1fr] lg:overflow-hidden xl:grid-cols-[460px_1fr]"
     >
       <!-- ========================= -->
       <!-- LEFT INFORMATION PANEL -->
@@ -54,12 +55,12 @@
 
           <h2
             id="event-reservation-dialog-title"
-            class="mt-4 sm:mt-6 max-w-[340px] font-display text-[22px] font-semibold capitalize leading-tight text-[#0F0F10] sm:text-[32px] lg:text-[36px] lg:leading-[44px]"
+            class="mt-4 sm:mt-6 font-display lg:max-w-[340px] text-[22px] font-semibold capitalize leading-tight text-[#0F0F10] sm:text-[32px] lg:text-[36px] lg:leading-[44px]"
           >
             Plan Your Perfect Event
           </h2>
 
-          <p class="mt-3 sm:mt-5 max-w-[333px] text-sm leading-6 text-[#373737] sm:text-base">
+          <p class="mt-3 sm:mt-5 text-sm lg:max-w-[333px] leading-6 text-[#373737] sm:text-base">
             Let us create an exceptional experience for your meeting,
             celebration or special occasion
           </p>
@@ -131,12 +132,12 @@
       >
         <form
           ref="formRef"
-          class="event-form flex flex-col lg:min-h-0 lg:flex-1"
+          class="reservation-form flex flex-col lg:min-h-0 lg:flex-1"
           :aria-busy="submitting"
           @submit.prevent="submitForm"
         >
           <!-- Fields scroll on their own (lg), clear of the close button -->
-          <div class="event-scroll px-5 pb-8 pt-6 sm:px-7 sm:pt-7 lg:mt-16 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-8 lg:pt-1 xl:pl-[60px]">
+          <div class="reservation-scroll px-5 pb-8 pt-6 sm:px-7 sm:pt-7 lg:mt-16 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-8 lg:pt-1 xl:pl-[60px]">
           <div class="space-y-5">
             <!-- One block per date and time; a booking can span several. The
                  event type sits beside the first date's guests -->
@@ -576,30 +577,3 @@ function submitForm() {
 
 <style scoped src="~/assets/css/reservation-form.css"></style>
 
-<!-- This design's roomier 52px fields; the table booking modal keeps its own -->
-<style scoped>
-/* The date blocks repeat, so show that the column scrolls */
-.event-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(167 91 39 / 0.35) transparent;
-  overscroll-behavior: contain;
-}
-
-.event-form .form-label {
-  @apply mb-1.5 leading-5;
-}
-
-.event-form input.form-input {
-  @apply h-12;
-}
-
-.event-form :deep([aria-haspopup="listbox"]) {
-  height: 3rem;
-}
-
-.event-form .compact-picker :deep(.picker-trigger) {
-  height: 3rem;
-  padding-inline: 1rem;
-  font-size: 1rem;
-}
-</style>
