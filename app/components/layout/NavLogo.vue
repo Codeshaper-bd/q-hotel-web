@@ -7,10 +7,19 @@
     <!-- Sized per breakpoint to the Figma frames (158 / 185 / 213px wide) so
          the lockup leaves room for the currency and menu buttons on phones. -->
     <div :class="['h-7 w-[158px] max-[379px]:h-6 max-[379px]:w-[132px] md:h-[33px] md:w-[185px] lg:h-[38px] lg:w-[213px]', uploadedLogo ? '' : 'logo-inked']">
-      <!-- A plain img: an uploaded logo has an unknown aspect ratio (and may be
-           SVG), so it is contained in the frame instead of resized to it -->
+      <!-- An uploaded logo has an unknown aspect ratio, so only its width is
+           asked for and it is contained in the frame. SVG is left as it is -->
+      <NuxtImg
+        v-if="uploadedLogo && !uploadedLogo.endsWith('.svg')"
+        :src="uploadedLogo"
+        :alt="siteName"
+        :width="426"
+        format="webp"
+        fetchpriority="high"
+        class="h-full w-full object-contain object-left"
+      />
       <img
-        v-if="uploadedLogo"
+        v-else-if="uploadedLogo"
         :src="uploadedLogo"
         :alt="siteName"
         width="214"

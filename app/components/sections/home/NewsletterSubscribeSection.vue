@@ -86,7 +86,7 @@
         <template v-else-if="status === 'success'">Thank you for subscribing.</template>
         <template v-else-if="status === 'error'">{{ errorMessage }}</template>
       </p>
-      <p class="text-xs leading-5 text-ink/55">
+      <p class="text-xs leading-5 text-ink/75">
         We use your email only to send hotel news and offers. Read our
         <NuxtLink to="/privacy-policy" class="underline underline-offset-2 hover:text-copper">Privacy Policy</NuxtLink>.
       </p>
