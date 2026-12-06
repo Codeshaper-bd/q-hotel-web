@@ -70,6 +70,13 @@ const FALLBACK_SETTINGS = {
   },
 };
 
+/** Pages whose footer carries no newsletter sign-up */
+const NEWSLETTER_HIDDEN_PATHS = ["/find-booking"];
+const route = useRoute();
+const isNewsletterHidden = computed(() =>
+  NEWSLETTER_HIDDEN_PATHS.includes(route.path.replace(/\/+$/, "") || "/"),
+);
+
 const settings = useSiteSettings();
 const contact = computed(() => settings.value?.contact ?? FALLBACK_SETTINGS.contact);
 const socialLinks = useSocialLinks();
@@ -111,7 +118,7 @@ const linkColumns = [
 <template>
   <footer class="bg-paper p-2 sm:p-3 lg:p-4">
     <!-- Newsletter sits on the paper page, directly above the dark panel -->
-    <NewsletterSubscribeSection />
+    <NewsletterSubscribeSection v-if="!isNewsletterHidden" />
 
     <div class="overflow-hidden bg-[#060C14] text-paper">
       <BaseContainer size="xl">

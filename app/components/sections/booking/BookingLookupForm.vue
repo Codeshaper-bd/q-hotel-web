@@ -4,8 +4,8 @@
     opens their booking. A match is checked here, so mistakes show beside the
     form, then the booking details page displays it.
   -->
-  <div class="mx-auto max-w-xl bg-white p-7 sm:p-10">
-    <h1 class="font-display text-[1.75rem] font-semibold text-ink sm:text-4xl">Find My Booking</h1>
+  <div class="mx-auto max-w-xl bg-white p-7 shadow-[0_24px_60px_-28px_rgb(var(--color-night)/0.35)] sm:p-10">
+    <h1 id="find-booking-title" class="font-display text-[1.75rem] font-semibold text-ink sm:text-4xl">Find My Booking</h1>
     <p class="mt-3 text-base text-muted">
       Enter your booking code and the email address you used to book.
     </p>

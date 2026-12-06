@@ -2,8 +2,8 @@
   <!--
     Our Story: story cards with a photograph beside narrative text, framed by
     a champagne border. On large screens the heading holds while the cards
-    stack beneath it as a deck (position: sticky, each card resting a little
-    lower than the one before) — the same pattern as MeetingsEventsSection;
+    stack beneath it as a deck (position: sticky, every card resting at the
+    same line, so each new card fully covers the one before it);
     small screens and reduced-motion keep a plain readable flow.
   -->
   <BaseSection
@@ -12,7 +12,7 @@
     tone="paper"
     spacing="lg"
     container-size="xl"
-    class="!pb-12 md:!pb-14 desktop:!pb-20 desktop:pt-[100px]"
+    class="!pb-8 md:!pb-10 desktop:!pb-12 desktop:pt-[100px]"
   >
     <div ref="blockRef" class="story-block">
       <div ref="headingRef" class="story-heading">
@@ -51,8 +51,8 @@
 
           <div class="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
             <FadeReveal
-              :stagger="0.07"
-              :duration="0.75"
+              :stagger="0.14"
+              :duration="1.2"
               :distance="20"
               start="top 92%"
             >
@@ -257,7 +257,7 @@ onMounted(async () => {
             // complete there — reading it back keeps CSS the single source.
             end: () =>
               `top ${Number.parseFloat(window.getComputedStyle(nextCard).top) || 0}px`,
-            scrub: 0.6,
+            scrub: 1.4,
             invalidateOnRefresh: true,
           },
         });
@@ -306,8 +306,8 @@ onMounted(async () => {
 }
 
 /* Sticky deck on large screens: the heading holds under the fixed header while
-   each card rests a little lower than the one before it, so the covered cards
-   keep a visible top edge and the next card slides over them. Position-driven,
+   every card rests at the same line, so the next card slides over the one
+   before and hides it completely (no edge peeks out). Position-driven,
    so it still reads correctly without JS and for reduced motion (the GSAP
    depth pass is the only enhancement). */
 @media (min-width: 1024px) {
@@ -349,31 +349,15 @@ onMounted(async () => {
     top: var(--story-deck-top);
   }
 
+  /* Scroll runway between cards: each rests for a while before the next one
+     starts to cover it, so there is time to read */
   .story-card + .story-card {
-    margin-top: 4rem;
+    margin-top: 12rem;
   }
 
   .story-stack-spacer {
     display: block;
-    height: 8rem;
-  }
-
-  /* Each card rests a little lower than the one before, so a covered card
-     keeps a visible top edge and the deck reads as depth */
-  .story-card:nth-child(2) {
-    top: calc(var(--story-deck-top) + 1rem);
-  }
-
-  .story-card:nth-child(3) {
-    top: calc(var(--story-deck-top) + 2rem);
-  }
-
-  .story-card:nth-child(4) {
-    top: calc(var(--story-deck-top) + 3rem);
-  }
-
-  .story-card:nth-child(5) {
-    top: calc(var(--story-deck-top) + 4rem);
+    height: 2rem;
   }
 }
 </style>
