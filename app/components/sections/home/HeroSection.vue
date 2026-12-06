@@ -34,12 +34,12 @@
 
     <BaseContainer size="xl" class="relative w-full !px-4 pb-10 pt-32 md:!px-8 xl:pb-[68px] [@media(max-height:600px)]:!pb-4 [@media(max-height:600px)]:pt-0">
       <div class="relative grid grid-cols-12 gap-3">
-        <div ref="textRef" class="col-span-12 xl:col-span-5 2xl:col-span-6 text-center xl:text-left xl:mb-[94px]">
+        <div ref="textRef" class="col-span-12 xl:col-span-5 2xl:col-span-6 text-center xl:text-left xl:mb-[94px] xl:w-[700px]">
           <div class="overflow-hidden pb-2">
             <h1
               id="home-title"
               ref="headlineRef"
-              class="font-display text-[clamp(14px,4.4vw,21px)] font-normal uppercase leading-tight md:max-w-[560px] md:text-[28px] md:leading-7 xl:max-w-[620px] xl:text-[32px] xl:leading-8 mx-auto xl:mx-0"
+              class="font-display text-[clamp(14px,4.4vw,21px)] font-normal uppercase leading-tight md:max-w-[560px] md:text-[28px] md:leading-7 xl:max-w-[700px] xl:text-[32px] xl:leading-8 mx-auto xl:mx-0"
             >
               {{ title }}
             </h1>
