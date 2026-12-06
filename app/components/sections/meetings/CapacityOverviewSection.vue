@@ -156,11 +156,18 @@ function onTabKeydown(event: KeyboardEvent) {
         />
       </div>
 
-      <!-- Equipment & services / room set-up tabs (animated expand) -->
+      <!-- Equipment & services / room set-up tabs (animated expand).
+           One grid row going 0fr to 1fr, and nothing else in the grid: Safari
+           leaves a collapsed 0fr row open when a second fr row shares the grid,
+           which left a screen of empty space under "See more". -->
       <div
         v-if="tabs.length"
-        class="cap-expand mx-auto grid w-full max-w-[650px]"
-        :class="isExpanded ? 'grid-rows-[1fr_0fr]' : 'grid-rows-[0fr_1fr]'"
+        class="mx-auto w-full max-w-[650px]"
+      >
+      <div
+        class="cap-expand grid"
+        :class="isExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+        :inert="isExpanded ? undefined : true"
       >
         <div
           class="cap-fade min-h-0 overflow-hidden"
@@ -260,17 +267,17 @@ function onTabKeydown(event: KeyboardEvent) {
           </div>
         </div>
 
+      </div>
+
         <!-- See More -->
-        <div class="min-h-0 overflow-hidden">
-          <div class="mt-12 flex justify-center">
-            <button
-              type="button"
-              class="text-sm font-medium uppercase text-[##0F0F10] underline underline-offset-4 transition-colors duration-fast hover:text-[#c6a15b]"
-              @click="isExpanded = true"
-            >
-              See More
-            </button>
-          </div>
+        <div v-if="!isExpanded" class="mt-12 flex justify-center">
+          <button
+            type="button"
+            class="text-sm font-medium uppercase text-[##0F0F10] underline underline-offset-4 transition-colors duration-fast hover:text-[#c6a15b]"
+            @click="isExpanded = true"
+          >
+            See More
+          </button>
         </div>
       </div>
     </div>
