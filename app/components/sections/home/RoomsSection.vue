@@ -1,7 +1,7 @@
 <template>
   <!--
     Rooms and Suites showcase: scroll-pinned stacked room panels on desktop,
-    with a readable vertical flow fallback for mobile and reduced motion.
+    with a tab-filtered single card for mobile and reduced motion.
   -->
   <BaseSection
     id="rooms"
@@ -51,6 +51,7 @@
             :id="`room-panel-${room.id}`"
             :key="room.id"
             :data-room-card="roomIndex"
+            :data-active="activeRoomId === room.id"
             :role="showTabs ? 'tabpanel' : undefined"
             :aria-labelledby="showTabs ? `room-tab-${room.id}` : undefined"
             :aria-label="showTabs ? undefined : room.name"
@@ -364,6 +365,9 @@ function handleRoomFocusOut(event: FocusEvent) {
 }
 
 function scrollToRoom(roomId: string) {
+  // Without the pinned track (phones, tablets, reduced motion) the tab filters
+  // the list instead: only the active room's card shows, so there is nowhere
+  // to scroll to
   if (!roomStackTrigger || prefersReducedMotion.value) {
     return;
   }
@@ -633,6 +637,20 @@ onMounted(async () => {
      never shifts the layout */
   grid-auto-rows: 1fr;
   gap: 1.5rem;
+}
+
+/* Where there is no pinned track, the tabs are a filter: only the selected
+   room's card is shown */
+@media (max-width: 1023px) {
+  .room-showcase-card[data-active="false"] {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .room-showcase-card[data-active="false"] {
+    display: none;
+  }
 }
 
 /* Phones read the cards as a plain list, so each is only as tall as its own

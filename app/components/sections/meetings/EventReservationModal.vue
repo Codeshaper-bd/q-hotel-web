@@ -21,7 +21,7 @@
     @close="emit('close')"
   >
     <div
-      data-lenis-prevent-wheel
+      data-lenis-prevent
       class="grid max-h-[90dvh] w-full max-sm:[scrollbar-width:none] overflow-y-auto bg-white lg:max-h-[94dvh] lg:grid-cols-[320px_1fr] lg:overflow-hidden xl:grid-cols-[460px_1fr]"
     >
       <!-- ========================= -->
