@@ -333,8 +333,18 @@
               name="earlyCheckInTime"
               label="Preferred check in time"
               required
+              :aria-describedby="earlyCheckInError ? 'early-check-in-error' : undefined"
+              @invalid="earlyCheckInError = 'Please select your preferred check in time.'"
             />
           </div>
+          <p
+            v-if="earlyCheckInError"
+            id="early-check-in-error"
+            role="alert"
+            class="mt-2 text-sm font-medium text-[#B3261E]"
+          >
+            {{ earlyCheckInError }}
+          </p>
         </div>
       </div>
 
@@ -393,12 +403,29 @@ const form = reactive({
   specialRequest: "",
 });
 
+// Shown under the time field when the parent form is submitted without it;
+// picking a time (or unticking early check-in) clears it
+const earlyCheckInError = ref("");
+watch(
+  () => form.earlyCheckInTime,
+  (time) => {
+    if (time) earlyCheckInError.value = "";
+  },
+);
+
 /** Ticked add-ons, mirrored to the summary card */
 const requested = defineModel<string[]>("requested", { default: () => [] });
 watch(
   () => [...form.additionalRequests],
   (values) => {
     requested.value = values;
+  },
+);
+
+watch(
+  () => form.additionalRequests.includes("early_check_in"),
+  (isChecked) => {
+    if (!isChecked) earlyCheckInError.value = "";
   },
 );
 
