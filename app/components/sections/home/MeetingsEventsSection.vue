@@ -2,7 +2,8 @@
   <!--
     Meetings & Events: one photograph per event hall. On hover or keyboard focus
     (large screens with a pointer) a card flips to reveal its name,
-    description and actions and stays open once the pointer moves on.
+    description and actions, and flips back to its photograph when the pointer
+    or focus leaves.
     Below lg (mobile and tablet) there is no flip: each venue is a plain
     card, photo on top and its details beneath.
   -->
@@ -28,7 +29,9 @@
           data-venue-card
           :class="['venue-card', { 'is-flipped': isVenueFlipped(venue.id) }]"
           @mouseenter="openVenue(venue.id)"
+          @mouseleave="closeVenue(venue.id)"
           @focusin="openVenue(venue.id)"
+          @focusout="onCardFocusOut(venue.id, $event)"
         >
           <article class="venue-card-inner" :aria-label="venue.name">
             <div class="venue-face relative aspect-[4/3] overflow-hidden bg-line/40 sm:aspect-[16/9] lg:aspect-auto">
@@ -118,13 +121,32 @@ const venuesRef = ref<HTMLElement | null>(null);
 useWaveReveal(venuesRef, "[data-venue-card]");
 
 // ─── Card flip ──────────────────────────────────────────────────────
-// Each card owns its flipped state: hovering or focusing a card opens it and it
-// stays open when the pointer moves on. The first card is rendered already
+// Each card owns its flipped state: hovering or focusing a card opens it, and
+// it closes again when the pointer or focus leaves. The first card is rendered already
 // showing its details (no flip on load).
 const flippedVenueIds = ref<Set<number>>(new Set([props.halls[0]!.id]));
 
 function isVenueFlipped(venueId: number): boolean {
   return flippedVenueIds.value.has(venueId);
+}
+
+function closeVenue(venueId: number) {
+  if (!flippedVenueIds.value.has(venueId)) {
+    return;
+  }
+
+  const next = new Set(flippedVenueIds.value);
+  next.delete(venueId);
+  flippedVenueIds.value = next;
+}
+
+/** Keyboard focus leaving the card (not just moving inside it) closes it */
+function onCardFocusOut(venueId: number, event: FocusEvent) {
+  const card = event.currentTarget as HTMLElement;
+  if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) {
+    return;
+  }
+  closeVenue(venueId);
 }
 
 function openVenue(venueId: number) {
@@ -178,12 +200,11 @@ async function handleBookFromDetails(hall: EventHall) {
   position: relative;
 }
 
-/* From lg up only the hovered or focused card flips. */
+/* From lg up only the hovered or focused card opens. */
 @media (min-width: 1024px) {
   .venue-card {
     height: 540px;
-    perspective: 1600px;
-    overflow: visible;
+    overflow: hidden;
     border: 0;
     background: transparent;
     box-shadow: none;
@@ -192,32 +213,41 @@ async function handleBookFromDetails(hall: EventHall) {
   .venue-card-inner {
     position: relative;
     height: 100%;
-    transform-style: preserve-3d;
-    /* Slow, symmetric ease-in-out: the premium ease front-loads its motion
-       and reads as a snap on a half-turn */
-    transition: transform 1100ms cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  .venue-card.is-flipped .venue-card-inner {
-    transform: rotateY(180deg);
   }
 
   .venue-face {
     position: absolute;
     inset: 0;
-    backface-visibility: hidden;
+  }
+
+  /* The photograph is a cover over the details. Opening slides it down out of
+     the way; closing lifts it back up from the bottom to cover them again.
+     Slow, symmetric ease-in-out reads as a smooth glide rather than a snap. */
+  .venue-face:not(.venue-face-back) {
+    z-index: 1;
+    transition: transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .venue-card.is-flipped .venue-face:not(.venue-face-back) {
+    transform: translateY(100%);
   }
 
   .venue-face-back {
     justify-content: space-between;
-    transform: rotateY(180deg);
   }
+
+  /* Lifting back over the details is slower than opening, so it eases over
+     rather than snapping shut */
+  .venue-card:not(.is-flipped) .venue-face:not(.venue-face-back) {
+    transition-duration: 1200ms;
+  }
+
 }
 
 /* Reduced motion keeps the flip's result but not its movement */
 @media (prefers-reduced-motion: reduce) {
-  .venue-card-inner {
-    transition: none;
+  .venue-face {
+    transition: none !important;
   }
 }
 </style>

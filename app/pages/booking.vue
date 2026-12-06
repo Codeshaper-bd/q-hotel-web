@@ -192,14 +192,18 @@ async function handleSubmit(event: Event) {
   // Custom date/time controls cancel native invalid popups. Validate here so
   // those controls cannot silently prevent the submit handler from running.
   if (!form.checkValidity()) {
+    // The early check-in time shows its own message under the field
     const invalidFields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:invalid, select:invalid'));
+    const summarizedFields = invalidFields.filter(field => field.name !== 'earlyCheckInTime');
     const names: Record<string, string> = {
       firstName: 'First name', lastName: 'Last name', email: 'Email address',
       phone: 'Phone number', country: 'Country / Region', airline: 'Airline',
       flightNumber: 'Flight number', arrivalDate: 'Arrival date',
       arrivalTime: 'Arrival time', earlyCheckInTime: 'Preferred check-in time',
     };
-    validationMessage.value = `Please complete or correct: ${invalidFields.map(field => names[field.name] ?? field.name).join(', ')}.`;
+    if (summarizedFields.length) {
+      validationMessage.value = `Please complete or correct: ${summarizedFields.map(field => names[field.name] ?? field.name).join(', ')}.`;
+    }
     const first = invalidFields[0];
     const control = first?.getAttribute('aria-hidden') === 'true'
       ? first.parentElement?.querySelector<HTMLButtonElement>('button')

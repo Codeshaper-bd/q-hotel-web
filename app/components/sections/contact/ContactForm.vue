@@ -71,10 +71,6 @@
       <p v-if="status === 'error'" role="alert" class="text-sm font-medium text-[#B3261E]">
         {{ errorMessage }}
       </p>
-      <!-- Always present, so screen readers announce the text when it arrives -->
-      <p role="status" class="text-sm font-medium text-moss">
-        {{ status === 'success' ? 'Thank you. Your message has been received and our team will contact you.' : '' }}
-      </p>
     </div>
 
     <BaseArrowCta variant="gold" :disabled="status === 'submitting'" @click="handleSubmitClick">
@@ -87,9 +83,17 @@
       </template>
     </BaseArrowCta>
   </form>
+
+  <BaseSuccessDialog
+    v-model="isSentOpen"
+    title="Message Delivered"
+    description="Thank you for reaching out. Your message has been received and our team will get back to you shortly."
+  />
 </template>
 
 <script setup lang="ts">
+import BaseSuccessDialog from '~/components/base/BaseSuccessDialog.vue'
+
 const labelClass = 'mb-2.5 block text-xs font-medium uppercase tracking-[0.06em] text-ink/60'
 const inputClass = 'h-[52px] w-full border border-ink/40 bg-transparent px-4 text-base text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean'
 const errorClass = 'mt-2 text-sm font-medium text-[#B3261E]'
@@ -122,6 +126,12 @@ const phoneCodeOptions = computed(() => phoneCodes.value.map(code => ({
   label: `${code.name} (${code.callingCode})`,
   display: code.callingCode
 })))
+
+// The confirmation is a dialog, opened each time a message goes through
+const isSentOpen = ref(false)
+watch(status, (value) => {
+  if (value === 'success') isSentOpen.value = true
+})
 
 const formRef = ref<HTMLFormElement | null>(null)
 

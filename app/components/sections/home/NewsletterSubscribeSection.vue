@@ -83,7 +83,6 @@
         :class="status === 'error' ? 'text-[#B3261E]' : 'text-moss'"
       >
         <span v-if="status === 'submitting'" class="sr-only">Sending</span>
-        <template v-else-if="status === 'success'">Thank you for subscribing.</template>
         <template v-else-if="status === 'error'">{{ errorMessage }}</template>
       </p>
       <p class="text-xs leading-5 text-ink/75">
@@ -92,10 +91,24 @@
       </p>
     </div>
   </section>
+
+  <BaseSuccessDialog
+    v-model="isSubscribedOpen"
+    title="You're Subscribed"
+    description="Thank you for subscribing. You will now be the first to hear about exclusive offers, the latest updates, and experiences at Q Hotel Dhaka."
+  />
 </template>
 
 <script setup lang="ts">
+import BaseSuccessDialog from '~/components/base/BaseSuccessDialog.vue'
+
 const { email, status, errorMessage, subscribe } = useNewsletterSubscription()
+
+// The confirmation is a dialog, opened each time a sign-up goes through
+const isSubscribedOpen = ref(false)
+watch(status, (value) => {
+  if (value === 'success') isSubscribedOpen.value = true
+})
 
 const sectionRef = ref<HTMLElement | null>(null)
 const titleRef = ref<HTMLElement | null>(null)
