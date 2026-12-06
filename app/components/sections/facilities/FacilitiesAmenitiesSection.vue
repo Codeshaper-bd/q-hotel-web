@@ -201,7 +201,7 @@ const firstFacilityIndexInFinalRow = facilities.length - 3;
             "
           >
             <article
-              class="group relative isolate aspect-[4/5] overflow-hidden text-paper"
+              class="animated-border group relative isolate aspect-[4/5] overflow-hidden text-paper"
             >
               <BaseImage
                 :src="facility.image"

@@ -30,16 +30,16 @@
 
     <FadeReveal direction="up" :distance="32" start="top 92%">
       <div class="mt-6 grid gap-4 md:grid-cols-2">
-        <!-- Left column: main image, fixed 740px on desktop -->
+        <!-- Left column: main image, fixed 480px on desktop -->
         <div class="col-span-2 md:col-span-1">
-          <div class="group isolate aspect-[4/3] overflow-hidden md:aspect-auto md:h-[560px] desktop:h-[740px]">
+          <div class="group isolate aspect-[4/3] overflow-hidden md:aspect-auto md:h-[440px] desktop:h-[480px]">
             <BaseImage
               :src="mainImage.src"
               :alt="mainImage.alt"
               :width="1480"
               :height="1440"
-              :quality="90"
-              sizes="xs:740px"
+              :quality="95"
+              sizes="xs:100vw md:50vw xl:860px"
               class="transition-transform duration-normal ease-premium group-hover:scale-105"
             />
           </div>
@@ -48,28 +48,28 @@
         <!-- Right column: top + bottom, combined height equals the main image -->
         <div class="col-span-2 flex flex-col gap-4 md:col-span-1">
           <FadeReveal direction="up" :distance="24" start="top 92%">
-            <div class="group isolate h-64 overflow-hidden sm:h-80 md:h-[272px] desktop:h-[362px]">
+            <div class="group isolate h-64 overflow-hidden sm:h-80 md:h-[212px] desktop:h-[232px]">
               <BaseImage
                 :src="topImage.src"
                 :alt="topImage.alt"
                 :width="1736"
                 :height="704"
-                :quality="90"
-                sizes="xs:868px"
+                :quality="95"
+                sizes="xs:100vw md:50vw xl:860px"
                 class="transition-transform duration-normal ease-premium group-hover:scale-105"
               />
             </div>
           </FadeReveal>
 
           <FadeReveal direction="up" :distance="24" start="top 92%">
-            <div class="group isolate h-64 overflow-hidden sm:h-80 md:h-[272px] desktop:h-[362px]">
+            <div class="group isolate h-64 overflow-hidden sm:h-80 md:h-[212px] desktop:h-[232px]">
               <BaseImage
                 :src="bottomImage.src"
                 :alt="bottomImage.alt"
                 :width="1736"
                 :height="704"
-                :quality="90"
-                sizes="xs:868px"
+                :quality="95"
+                sizes="xs:100vw md:50vw xl:860px"
                 class="transition-transform duration-normal ease-premium group-hover:scale-105"
               />
             </div>

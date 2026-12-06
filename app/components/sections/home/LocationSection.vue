@@ -12,10 +12,13 @@ useWordReveal(titleRef);
     the map. The map's fallback card keeps the address readable as real HTML
     when the map is still loading or fails.
   -->
+  <!-- -mt-px tucks the section 1px under the one above: on laptop screens with
+       fractional display scaling the two night surfaces otherwise leave a
+       sub-pixel seam where the page background shows through as a hairline -->
   <section
     id="location"
     aria-labelledby="location-title"
-    class="relative isolate overflow-hidden bg-night text-paper"
+    class="relative isolate -mt-px overflow-hidden bg-night text-paper"
   >
     <!-- Heading sits above the map on the section's own night colour; the
          map's top edge feathers into that same colour, so the two read as one

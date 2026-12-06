@@ -68,7 +68,7 @@ useWaveReveal(gridRef, "[data-tile]");
           :key="amenity.id"
           data-tile
           :class="[
-            'facility-tile group relative isolate flex h-[168px] flex-col items-center justify-center gap-1.5 overflow-hidden bg-paper px-3 text-center sm:h-[200px] lg:h-[240px]',
+            'facility-tile animated-border group relative isolate flex h-[168px] flex-col items-center justify-center gap-1.5 overflow-hidden bg-paper px-3 text-center sm:h-[200px] lg:h-[240px]',
             tileTintClass(amenityIndex),
           ]"
         >

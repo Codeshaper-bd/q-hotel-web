@@ -88,15 +88,15 @@
           </div>
           <div class="col-span-12 md:col-span-8">
             <div
-              class="flex flex-col gap-8 lg:border-l lg:border-gold/30 lg:pl-16"
+              class="flex flex-col gap-8 md:h-full lg:border-l lg:border-gold/30 lg:pl-8 xl:pl-16"
             >
               <div
-                class="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-2 xl:grid-cols-4"
+                class="grid grid-cols-2 gap-4 sm:grid-cols-4 md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-2 xl:grid-cols-4 xl:grid-rows-1"
               >
                 <div
                   v-for="photo in stripPhotos"
                   :key="photo.src"
-                  class="relative aspect-[238/330] overflow-hidden bg-line/40"
+                  class="relative aspect-[238/330] overflow-hidden bg-line/40 md:aspect-auto md:min-h-[160px]"
                 >
                   <BaseImage
                     :src="photo.src"
@@ -104,7 +104,7 @@
                     :width="238"
                     :height="330"
                     :quality="90"
-                    sizes="xs:240px"
+                    sizes="xs:50vw sm:25vw md:30vw xl:240px"
                     class="absolute inset-0 h-full w-full object-cover"
                   />
                 </div>

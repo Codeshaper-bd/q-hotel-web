@@ -15,7 +15,11 @@
         'relative mt-[var(--header-height)] flex items-center justify-center overflow-hidden',
         // The console moves inside on phones, so its panels must not be clipped
         hasInsetConsole ? 'max-md:overflow-visible' : '',
-        isCompact
+        heightClass
+          ? heightClass
+          : isFullScreen
+          ? 'h-[calc(100svh-var(--header-height))] min-h-[480px]'
+          : isCompact
           ? isFullScreenOnPhones
             ? 'h-[calc(100svh-var(--header-height))] min-h-[340px] md:h-[420px] lg:h-[480px]'
             : 'h-[340px] sm:h-[420px] lg:h-[480px]'
@@ -120,6 +124,12 @@ const props = withDefaults(defineProps<{
   isBrisk?: boolean
   /** Default variant only: shorter banner between the lg and xl breakpoints. */
   isShortOnLaptop?: boolean
+  /** The banner fills the screen under the header at every width, matching
+   *  the homepage hero's height. */
+  isFullScreen?: boolean
+  /** Replaces the banner's height classes entirely, for a page whose banner
+   *  height depends on what hangs below it (e.g. facilities' highlight cards). */
+  heightClass?: string
   /** Below md the banner fills the screen under the header. With a #console
    *  slot, that console moves inside the banner's foot. */
   isFullScreenOnPhones?: boolean
