@@ -10,8 +10,9 @@
     Composes <section> directly (not BaseSection) because the stage must bleed
     to both viewport edges while the copy stays on the xl container grid.
 
-    Mobile, reduced motion and no-JS get every outlet as a plain stacked
-    poster-and-copy panel: no pin, all copy still in the HTML.
+    Below lg (phones and tablets) the outlets are a horizontal swipe slider
+    with circular previous/next buttons: no pin, all copy still in the HTML.
+    Reduced-motion visitors on large screens get plain stacked panels.
   -->
   <section
     id="dining"
@@ -21,11 +22,17 @@
   >
     <h2 id="dining-title" class="sr-only">Dining at Q Hotel</h2>
 
-    <div ref="stageRef" class="dining-stage relative">
+    <!-- Wrapper holds the slider buttons, which must not scroll with the slides -->
+    <div class="relative">
+    <div
+      ref="stageRef"
+      class="dining-stage relative flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:block lg:snap-none lg:overflow-visible [&::-webkit-scrollbar]:hidden"
+      @scroll.passive="onStageScroll"
+    >
       <article
         v-for="(venue, venueIndex) in restaurants"
         :key="venue.id"
-        class="dining-slide relative min-h-[100svh] motion-safe:lg:absolute motion-safe:lg:inset-0 motion-safe:lg:min-h-0"
+        class="dining-slide relative min-h-[100svh] w-full shrink-0 snap-center lg:w-auto lg:shrink motion-safe:lg:absolute motion-safe:lg:inset-0 motion-safe:lg:min-h-0"
         :class="{ 'pointer-events-none': isSlideInert(venueIndex) }"
         :aria-hidden="isSlideInert(venueIndex) ? 'true' : undefined"
       >
@@ -121,6 +128,36 @@
           />
         </button>
       </div>
+    </div>
+
+    <!-- Slider controls, below lg only. Real buttons: keyboard-reachable -->
+    <div
+      v-if="restaurants.length > 1"
+      class="pointer-events-none absolute inset-x-3 top-[30%] z-20 flex justify-between lg:hidden"
+    >
+      <button
+        type="button"
+        class="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-paper/90 text-[#6C3E22] shadow-md transition-colors duration-fast hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFA558] disabled:pointer-events-none disabled:opacity-40"
+        aria-label="Previous restaurant"
+        :disabled="activeIndex === 0"
+        @click="slideBy(-1)"
+      >
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-paper/90 text-[#6C3E22] shadow-md transition-colors duration-fast hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFA558] disabled:pointer-events-none disabled:opacity-40"
+        aria-label="Next restaurant"
+        :disabled="activeIndex === restaurants.length - 1"
+        @click="slideBy(1)"
+      >
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
     </div>
   </section>
 </template>
@@ -238,6 +275,28 @@ function goToVenue(index: number) {
 
   window.scrollTo({
     top: targetScroll,
+    behavior: prefersReducedMotion.value ? "auto" : "smooth",
+  });
+}
+
+// ─── Slider (below lg) ──────────────────────────────────────────────
+/** Follows the swipe: the slide whose left edge is nearest the viewport's.
+ *  Does nothing at lg+, where the stage doesn't scroll sideways. */
+function onStageScroll() {
+  const stage = stageRef.value;
+  if (!stage || stage.scrollWidth <= stage.clientWidth + 1) {
+    return;
+  }
+  activeIndex.value = Math.round(stage.scrollLeft / stage.clientWidth);
+}
+
+function slideBy(direction: 1 | -1) {
+  const stage = stageRef.value;
+  if (!stage) {
+    return;
+  }
+  stage.scrollBy({
+    left: direction * stage.clientWidth,
     behavior: prefersReducedMotion.value ? "auto" : "smooth",
   });
 }

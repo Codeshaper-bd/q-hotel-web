@@ -101,13 +101,11 @@ const photo = computed(() => {
   if (!image) return FALLBACK_PHOTO;
   return {
     src: image.url,
-    width: image.width ?? 1920,
-    height: image.height ?? 1080,
-    // The same photograph uploaded in the admin keeps its tuned crop; any
-    // other picture simply covers the frame
-    class: image.url.endsWith(FALLBACK_PHOTO.src.slice(FALLBACK_PHOTO.src.lastIndexOf("/")))
-      ? FALLBACK_PHOTO.class
-      : "h-full w-full",
+    width: image.width ?? FALLBACK_PHOTO.width,
+    height: image.height ?? FALLBACK_PHOTO.height,
+    // The crop is tuned to this building photograph, which is what the admin
+    // serves (under its own storage filename, so the name can't be matched)
+    class: FALLBACK_PHOTO.class,
   };
 });
 
