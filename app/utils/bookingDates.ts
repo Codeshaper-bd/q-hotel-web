@@ -47,6 +47,13 @@ export function formatBookingDateShort(iso: string): string {
   return `${date.getDate()} ${month}, ${date.getFullYear()}`
 }
 
+/** "26 Jun" — the phone bar's field format, where there is no room for a year */
+export function formatBookingDateCompact(iso: string): string {
+  const date = isoToDate(iso)
+  const month = date.toLocaleDateString('en-US', { month: 'short' })
+  return `${date.getDate()} ${month}`
+}
+
 /** Whole nights between two ISO dates (0 when the range is incomplete) */
 export function nightsBetween(checkIn: string, checkOut: string): number {
   if (!checkIn || !checkOut) {

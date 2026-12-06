@@ -133,7 +133,7 @@
           <div class="reservation-scroll px-5 pb-3 pt-6 sm:px-7 sm:pt-7 lg:mt-16 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-8 lg:pt-1 xl:pl-[60px]">
             <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
               <div>
-                <label for="reservation-date" class="form-label">Date</label>
+                <label for="reservation-date" class="form-label">Date<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                 <BaseDatePicker
                   id="reservation-date"
                   v-model="form.date"
@@ -145,7 +145,7 @@
               </div>
 
               <div role="group" aria-labelledby="reservation-time">
-                <p id="reservation-time" class="form-label">Time</p>
+                <p id="reservation-time" class="form-label">Time<span class="text-[#FF0000]" aria-hidden="true"> *</span></p>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                       <label for="reservation-start" class="sr-only">Start time</label>
@@ -180,7 +180,7 @@
               </p>
 
               <div class="sm:col-span-2">
-                <label for="reservation-guests" class="form-label">Number of Guests</label>
+                <label for="reservation-guests" class="form-label">Number of Guests<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                 <input
                   id="reservation-guests"
                   v-model.number="form.guests"
@@ -197,7 +197,7 @@
               </div>
 
               <div>
-                <label for="reservation-name" class="form-label">Name</label>
+                <label for="reservation-name" class="form-label">Name<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                 <input
                   id="reservation-name"
                   v-model.trim="form.name"
@@ -213,7 +213,7 @@
               </div>
 
               <div>
-                <label for="reservation-phone" class="form-label">Phone Number</label>
+                <label for="reservation-phone" class="form-label">Phone Number<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                 <input
                   id="reservation-phone"
                   v-model.trim="form.phone"
@@ -229,7 +229,7 @@
               </div>
 
               <div class="sm:col-span-2">
-                <label for="reservation-email" class="form-label">Email Address</label>
+                <label for="reservation-email" class="form-label">Email Address<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                 <input
                   id="reservation-email"
                   v-model.trim="form.email"

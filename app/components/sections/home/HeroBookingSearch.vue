@@ -26,6 +26,9 @@
           @click="togglePanel('dates')"
         >
           <span :class="['hero-bar-label', labelClass]">Check-In</span>
+          <!-- Phones: the date row is hidden, so the picked date shows short
+               under the label -->
+          <span v-if="compact && checkIn" :class="['block text-xs font-medium leading-4 md:hidden', valueClass]">{{ formatBookingDateCompact(checkIn) }}</span>
           <span :class="valueRowClass">
             <svg :class="['h-4 w-4 shrink-0 -translate-y-[3px]', iconClass]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M5.33 1.336v2.667M10.667 1.336v2.667M12.667 2.664H3.333c-.736 0-1.333.597-1.333 1.333v9.334c0 .736.597 1.333 1.333 1.333h9.334c.736 0 1.333-.597 1.333-1.333V3.997c0-.736-.597-1.333-1.333-1.333z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
@@ -64,6 +67,7 @@
           @click="togglePanel('dates')"
         >
           <span :class="['hero-bar-label', labelClass]">Check-Out</span>
+          <span v-if="compact && checkOut" :class="['block text-xs font-medium leading-4 md:hidden', valueClass]">{{ formatBookingDateCompact(checkOut) }}</span>
           <span :class="valueRowClass">
             <svg :class="['h-4 w-4 shrink-0 -translate-y-[3px]', iconClass]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M5.33 1.336v2.667M10.667 1.336v2.667M12.667 2.664H3.333c-.736 0-1.333.597-1.333 1.333v9.334c0 .736.597 1.333 1.333 1.333h9.334c.736 0 1.333-.597 1.333-1.333V3.997c0-.736-.597-1.333-1.333-1.333z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
@@ -196,14 +200,24 @@
           :aria-expanded="openPanel === 'rates'"
           @click="togglePanel('rates')"
         >
-          <!-- The artwork is pale for the dark bar, so the light bar darkens it -->
-          <img
-            src="/images/icons/hero-coupon.svg"
-            alt=""
-            width="12"
-            height="14"
-            :class="['h-3.5 w-3', isLight ? 'brightness-0 opacity-70' : '']"
-          >
+          <!-- Label with the entered code beneath it; the coupon icon stands in
+               while there is no code. The artwork is pale for the dark bar, so
+               the light bar darkens it -->
+          <span class="flex flex-col items-center justify-center">
+            <span :class="['hero-bar-label !text-[10px] !tracking-tight', labelClass]">Rates</span>
+            <span
+              v-if="hasRateCode"
+              :class="['block max-w-[3.5rem] truncate text-xs font-medium leading-4', valueClass]"
+            >{{ promoCode }}</span>
+            <img
+              v-else
+              src="/images/icons/hero-coupon.svg"
+              alt=""
+              width="12"
+              height="14"
+              :class="['mt-0.5 h-3.5 w-3', isLight ? 'brightness-0 opacity-70' : '']"
+            >
+          </span>
         </button>
 
         <div
@@ -410,7 +424,7 @@ const ratesBorderClass = computed(() => props.compact
   : `border-t border-l lg:border-t-0 lg:border-l-0 ${dividerBorderClass.value}`)
 const fieldCompactClass = computed(() => props.compact ? 'hero-bar-field-compact' : '')
 const dividerClass = computed(() => ['hero-bar-divider', props.compact ? 'hero-bar-divider-compact' : ''])
-/** Date rows disappear on phones — only the Check-In / Check-Out labels remain */
+/** Date rows disappear on phones — the Check-In / Check-Out labels remain, with the picked date shown short beneath */
 const valueRowClass = computed(() => ['mt-3 flex items-center gap-2', props.compact ? 'max-md:hidden' : ''])
 /** The 140px floor keeps the empty-state placeholder readable on the stacked
  *  layouts; compact tablet fields are tight, so there the text just truncates */
@@ -435,6 +449,9 @@ const checkInValueClass = computed(() => checkIn.value
 const checkOutValueClass = computed(() => checkOut.value
   ? ['text-base', valueClass.value]
   : [props.placeholderClass || ['text-base', mutedValueClass.value]])
+
+/** The default "0" means no code was entered */
+const hasRateCode = computed(() => !!promoCode.value && promoCode.value !== '0')
 
 const totalGuests = computed(() => adults.value + children.value)
 

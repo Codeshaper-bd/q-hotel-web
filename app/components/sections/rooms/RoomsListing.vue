@@ -14,14 +14,16 @@
     </p>
 
     <div
-      class="xl:grid xl:grid-cols-[26rem_1fr] xl:items-start xl:gap-8"
+      class="flex flex-col xl:grid xl:grid-cols-[26rem_1fr] xl:items-start xl:gap-8"
       :class="hasQuery ? 'mt-8' : 'sm:mt-12'"
     >
-      <div class="xl:sticky xl:top-28">
+      <!-- Below xl the room list comes first and the hotel / contact information
+           follows it; from xl the sidebar sits to the left -->
+      <div class="order-2 mt-10 xl:order-1 xl:mt-0 xl:sticky xl:top-28">
         <RoomsSidebar />
       </div>
 
-      <div class="mt-10 flex flex-col gap-6 xl:mt-0">
+      <div class="order-1 flex flex-col gap-6 xl:order-2">
         <RoomListCard v-for="room in rooms" :key="room.id" :room="room" />
         <BaseEmptyState
           v-if="!rooms.length"

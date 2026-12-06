@@ -10,12 +10,12 @@
 
     <div class="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
       <div>
-        <label :class="labelClass" for="contact-name">Name</label>
+        <label :class="labelClass" for="contact-name">Name<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
         <input id="contact-name" v-model.trim="form.name" name="name" :class="inputClass" type="text" maxlength="150" autocomplete="name" placeholder="Your name" required>
         <p v-if="fieldErrors.name" role="alert" :class="errorClass">{{ fieldErrors.name }}</p>
       </div>
       <div>
-        <label :class="labelClass" for="contact-email">Email Address</label>
+        <label :class="labelClass" for="contact-email">Email Address<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
         <input id="contact-email" v-model.trim="form.email" name="email" :class="inputClass" type="email" maxlength="190" autocomplete="email" placeholder="Your email address" required>
         <p v-if="fieldErrors.email" role="alert" :class="errorClass">{{ fieldErrors.email }}</p>
       </div>
@@ -25,7 +25,7 @@
         <p v-if="fieldErrors.countryId" role="alert" :class="errorClass">{{ fieldErrors.countryId }}</p>
       </div>
       <div>
-        <label :class="labelClass" for="contact-phone">Phone Number</label>
+        <label :class="labelClass" for="contact-phone">Phone Number<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
         <div class="flex">
           <div class="flex shrink-0 border border-r-0 border-ink/40 bg-white">
             <BaseSelect v-model="phoneCountry" variant="inline" name="phoneCountry" :options="phoneCodeOptions" label="Phone country code" search-label="Search country or code" />
@@ -37,7 +37,7 @@
     </div>
 
     <div class="mt-6">
-      <label :class="labelClass" for="contact-message">Message</label>
+      <label :class="labelClass" for="contact-message">Message<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
       <textarea
         id="contact-message"
         v-model.trim="form.message"
@@ -59,6 +59,7 @@
         <NuxtLink to="/terms" class="underline underline-offset-2 hover:text-copper">Terms and Conditions</NuxtLink>
         and
         <NuxtLink to="/hotel-policy" class="underline underline-offset-2 hover:text-copper">Hotel Policy</NuxtLink>.
+        <span class="text-[#FF0000]" aria-hidden="true"> *</span>
       </label>
     </div>
 
