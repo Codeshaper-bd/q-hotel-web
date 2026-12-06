@@ -162,7 +162,7 @@
 
               <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
                 <div>
-                  <label :for="`event-date-${slot.key}`" class="form-label">Event Date</label>
+                  <label :for="`event-date-${slot.key}`" class="form-label">Event Date<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                   <BaseDatePicker
                     :id="`event-date-${slot.key}`"
                     v-model="slot.date"
@@ -172,7 +172,7 @@
                 </div>
 
                 <div role="group" :aria-labelledby="`event-time-${slot.key}`">
-                  <p :id="`event-time-${slot.key}`" class="form-label">Event Time</p>
+                  <p :id="`event-time-${slot.key}`" class="form-label">Event Time<span class="text-[#FF0000]" aria-hidden="true"> *</span></p>
                   <div class="grid grid-cols-2 gap-2">
                     <div>
                       <label :for="`event-start-${slot.key}`" class="sr-only">Start time</label>
@@ -200,7 +200,7 @@
                 </div>
 
                 <div>
-                  <label :for="`event-guests-${slot.key}`" class="form-label">Number of Guests</label>
+                  <label :for="`event-guests-${slot.key}`" class="form-label">Number of Guests<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                   <input
                     :id="`event-guests-${slot.key}`"
                     v-model.number="slot.guests"
@@ -215,7 +215,7 @@
                 </div>
 
                 <div v-if="slotIndex === 0">
-                  <label for="event-type" class="form-label">Event Type</label>
+                  <label for="event-type" class="form-label">Event Type<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                   <BaseSelect
                     id="event-type"
                     v-model="form.eventType"
@@ -245,7 +245,7 @@
 
             <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
               <div>
-                <label for="event-email" class="form-label">Email Address</label>
+                <label for="event-email" class="form-label">Email Address<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                 <input
                   id="event-email"
                   v-model.trim="form.email"
@@ -261,7 +261,7 @@
               </div>
 
               <div>
-                <label for="event-venue" class="form-label">Venue/ Space</label>
+                <label for="event-venue" class="form-label">Venue/ Space<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                 <BaseSelect
                   id="event-venue"
                   v-model="hallValue"
@@ -275,7 +275,7 @@
               </div>
 
               <div>
-                <label for="event-name" class="form-label">Name</label>
+                <label for="event-name" class="form-label">Name<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                 <input
                   id="event-name"
                   v-model.trim="form.name"
@@ -291,7 +291,7 @@
               </div>
 
               <div>
-                <label for="event-phone" class="form-label">Phone Number</label>
+                <label for="event-phone" class="form-label">Phone Number<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
                 <input
                   id="event-phone"
                   v-model.trim="form.phone"

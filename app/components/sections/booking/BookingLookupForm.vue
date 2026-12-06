@@ -12,7 +12,7 @@
 
     <form class="mt-8 flex flex-col gap-6" :aria-busy="isLoading" @submit.prevent="findBooking">
       <div>
-        <label :class="labelClass" for="lookup-code">Booking Code</label>
+        <label :class="labelClass" for="lookup-code">Booking Code<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
         <input
           id="lookup-code"
           v-model.trim="bookingCode"
@@ -26,7 +26,7 @@
         >
       </div>
       <div>
-        <label :class="labelClass" for="lookup-email">Email Address</label>
+        <label :class="labelClass" for="lookup-email">Email Address<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
         <input
           id="lookup-email"
           v-model.trim="email"
