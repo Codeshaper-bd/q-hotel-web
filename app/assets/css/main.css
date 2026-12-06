@@ -81,7 +81,7 @@
      is overridden at runtime to include the bar while it is visible. */
   --header-nav-height: 4.3125rem;
   --header-height: 4.5rem;
-  --promo-bar-height: 3.1875rem;
+  --promo-bar-height: 2.75rem;
 }
 
 /* Phones: a slimmer header and promo bar leave more of the screen to the page */
@@ -178,6 +178,63 @@ select {
    tint — `bg-paper/10` — which stays a Tailwind utility at the call site. */
 .surface-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+}
+
+/* Animated hover border: a gold light sweeps around the edge of the card. Needs
+   @property so the conic-gradient angle can be animated; the ring is a masked
+   pseudo-element, so only the border is painted and content is never covered.
+   Opt in with `.animated-border` on a `relative` element. */
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes border-orbit {
+  to {
+    --border-angle: 360deg;
+  }
+}
+
+.animated-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 0deg,
+    transparent 240deg,
+    rgb(var(--color-gold)) 300deg,
+    rgb(var(--color-champagne)) 340deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  transition: opacity var(--duration-normal) var(--ease-premium);
+}
+
+.animated-border:hover::after,
+.animated-border:focus-within::after {
+  opacity: 0.85;
+  animation: border-orbit 4.5s linear 200ms infinite;
+  transition-delay: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-border:hover::after,
+  .animated-border:focus-within::after {
+    animation: none;
+    background: rgb(var(--color-gold));
+  }
 }
 
 .page-enter-active,

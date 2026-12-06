@@ -1,6 +1,9 @@
 // Server-only; override with NUXT_API_BASE_URL
 const apiBaseUrl = process.env.NUXT_API_BASE_URL || 'http://127.0.0.1:8000/api/v1'
 
+// Only the serif comes from Google; the body face is self-hosted
+const fontStylesheet = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-05-15',
   devtools: { enabled: true },
@@ -25,8 +28,10 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap' }
-      ]
+        // Loaded without blocking the first paint: it applies once downloaded
+        { rel: 'stylesheet', href: fontStylesheet, media: 'print', onload: "this.media='all'" }
+      ],
+      noscript: [{ innerHTML: `<link rel="stylesheet" href="${fontStylesheet}">` }]
     },
     pageTransition: {
       name: 'page',

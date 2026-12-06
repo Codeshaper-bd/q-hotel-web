@@ -9,7 +9,8 @@
         { label: 'Dining' },
       ]"
       title-class="font-bold text-white"
-      description-class="max-w-[830px]"
+      description-class="max-w-[700px] text-balance"
+      is-full-screen
     >
     </PageBanner>
     <DiningVenues :restaurants="restaurants" />

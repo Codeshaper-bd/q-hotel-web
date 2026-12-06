@@ -258,7 +258,7 @@ const linkColumns = [
               href="https://codeshaper.net"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-white transition-colors duration-fast hover:text-champagne"
+              class="text-white underline underline-offset-2 transition-colors duration-fast hover:text-champagne"
               >Codeshaper</a
             >
           </p>

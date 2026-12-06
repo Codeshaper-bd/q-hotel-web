@@ -1,9 +1,8 @@
 <template>
   <!--
     Meetings & Events: one photograph per event hall. On hover or keyboard focus
-    (large screens with a pointer) one card flips to reveal its name,
-    description and actions while the others show their photographs. With
-    nothing active, the first card is the one showing its details.
+    (large screens with a pointer) a card flips to reveal its name,
+    description and actions and stays open once the pointer moves on.
     Below lg (mobile and tablet) there is no flip: each venue is a plain
     card, photo on top and its details beneath.
   -->
@@ -28,10 +27,8 @@
           :key="venue.id"
           data-venue-card
           :class="['venue-card', { 'is-flipped': isVenueFlipped(venue.id) }]"
-          @mouseenter="hoveredVenueId = venue.id"
-          @mouseleave="hoveredVenueId = null"
-          @focusin="focusedVenueId = venue.id"
-          @focusout="onCardFocusOut(venue.id, $event)"
+          @mouseenter="openVenue(venue.id)"
+          @focusin="openVenue(venue.id)"
         >
           <article class="venue-card-inner" :aria-label="venue.name">
             <div class="venue-face relative aspect-[4/3] overflow-hidden bg-line/40 sm:aspect-[16/9] lg:aspect-auto">
@@ -121,28 +118,20 @@ const venuesRef = ref<HTMLElement | null>(null);
 useWaveReveal(venuesRef, "[data-venue-card]");
 
 // ─── Card flip ──────────────────────────────────────────────────────
-// One card shows its details at a time: the hovered one, then the focused
-// one, otherwise the first card by default.
-const FIRST_VENUE_ID = props.halls[0]!.id;
-const hoveredVenueId = ref<number | null>(null);
-const focusedVenueId = ref<number | null>(null);
-const activeVenueId = computed(
-  () => hoveredVenueId.value ?? focusedVenueId.value ?? FIRST_VENUE_ID,
-);
+// Each card owns its flipped state: hovering or focusing a card opens it and it
+// stays open when the pointer moves on. The first card is rendered already
+// showing its details (no flip on load).
+const flippedVenueIds = ref<Set<number>>(new Set([props.halls[0]!.id]));
 
 function isVenueFlipped(venueId: number): boolean {
-  return activeVenueId.value === venueId;
+  return flippedVenueIds.value.has(venueId);
 }
 
-function onCardFocusOut(venueId: number, event: FocusEvent) {
-  const card = event.currentTarget as HTMLElement;
-  const nextTarget = event.relatedTarget;
-  if (nextTarget instanceof Node && card.contains(nextTarget)) {
+function openVenue(venueId: number) {
+  if (flippedVenueIds.value.has(venueId)) {
     return;
   }
-  if (focusedVenueId.value === venueId) {
-    focusedVenueId.value = null;
-  }
+  flippedVenueIds.value = new Set(flippedVenueIds.value).add(venueId);
 }
 
 // ─── Venue details popup ────────────────────────────────────────────
@@ -189,7 +178,7 @@ async function handleBookFromDetails(hall: EventHall) {
   position: relative;
 }
 
-/* From lg up only the active card flips; the first card is active by default. */
+/* From lg up only the hovered or focused card flips. */
 @media (min-width: 1024px) {
   .venue-card {
     height: 540px;

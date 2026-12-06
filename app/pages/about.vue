@@ -2,8 +2,7 @@
   <div>
     <PageBanner
       is-brisk
-      is-short-on-laptop
-      is-full-screen-on-phones
+      is-full-screen
       phone-image-class="max-md:!top-auto max-md:!bottom-0 max-md:!left-[-64vw] max-md:!right-auto max-md:!h-auto max-md:!w-[210vw] max-md:max-w-none max-md:[mask-image:linear-gradient(180deg,transparent,#000_18%)]"
       phone-backdrop-class="max-md:bg-[#2A3044]"
       title="Welcome To Q Hotel Dhaka"
