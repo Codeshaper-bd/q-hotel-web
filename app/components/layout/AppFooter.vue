@@ -154,7 +154,7 @@ const linkColumns = [
           :distance="20"
           start="top 95%"
         >
-          <div v-if="socialLinks.length">
+          <div v-if="socialLinks.length" class="sm:row-span-2 lg:row-span-1">
             <h2 class="text-base font-medium uppercase text-white">Follow us</h2>
             <ul
               class="mt-[28px] grid grid-cols-[repeat(2,2.5rem)] gap-4 sm:flex sm:items-center"
