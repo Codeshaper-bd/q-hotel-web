@@ -14,10 +14,13 @@ export function isIsoDate(value: unknown): value is string {
   return typeof value === 'string' && DATE_PATTERN.test(value)
 }
 
+export function isTime(value: unknown): value is string {
+  return typeof value === 'string' && TIME_PATTERN.test(value)
+}
+
 /** A start and end time, in order */
 export function isTimeRange(start: unknown, end: unknown): boolean {
-  return typeof start === 'string' && TIME_PATTERN.test(start)
-    && typeof end === 'string' && TIME_PATTERN.test(end) && end > start
+  return isTime(start) && isTime(end) && end > start
 }
 
 export function isGuestCount(value: unknown, max: number): value is number {

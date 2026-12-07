@@ -176,7 +176,7 @@
                 </div>
 
                 <div role="group" :aria-labelledby="`event-time-${slot.key}`">
-                  <p :id="`event-time-${slot.key}`" class="form-label">Event Time<span class="text-[#FF0000]" aria-hidden="true"> *</span></p>
+                  <p :id="`event-time-${slot.key}`" class="form-label">Event Time</p>
                   <div class="grid grid-cols-2 gap-2">
                     <div>
                       <label :for="`event-start-${slot.key}`" class="sr-only">Start time</label>
@@ -311,7 +311,7 @@
               </div>
 
               <div>
-                <label for="event-phone" class="form-label">Phone Number (optional)</label>
+                <label for="event-phone" class="form-label">Phone Number</label>
                 <input
                   id="event-phone"
                   v-model.trim="form.phone"
@@ -329,7 +329,7 @@
             </div>
 
             <div>
-              <label for="event-request" class="form-label">Special Request (Optional)</label>
+              <label for="event-request" class="form-label">Special Request</label>
               <textarea
                 id="event-request"
                 v-model.trim="form.note"
@@ -476,7 +476,7 @@ const eventTypeOptions = [
   "Other",
 ];
 
-type FormSlot = EventBookingSlot & { key: number };
+type FormSlot = EventBookingSlot & { key: number; startTime: string; endTime: string };
 
 let nextSlotKey = 0;
 
@@ -547,12 +547,7 @@ function validateForm(): FieldErrors {
     const label = multipleSlots ? ` for date ${index + 1}` : "";
 
     if (!slot.date) found[`slots.${index}.date`] = `Please choose a date${label}.`;
-    if (!slot.startTime) {
-      found[`slots.${index}.startTime`] = `Please choose a start time${label}.`;
-    }
-    if (!slot.endTime) {
-      found[`slots.${index}.endTime`] = `Please choose an end time${label}.`;
-    } else if (slot.startTime && slot.endTime <= slot.startTime) {
+    if (slot.startTime && slot.endTime && slot.endTime <= slot.startTime) {
       found[`slots.${index}.endTime`] = `The end time must be after the start time${label}.`;
     }
     if (!Number.isInteger(slot.guests) || slot.guests < 1 || slot.guests > 5000) {
@@ -663,8 +658,8 @@ function submitForm() {
     ...(phone.trim() ? { phone: phone.trim() } : {}),
     slots: form.slots.map(({ date, startTime, endTime, guests }) => ({
       date,
-      startTime,
-      endTime,
+      ...(startTime ? { startTime } : {}),
+      ...(endTime ? { endTime } : {}),
       guests,
     })),
   });

@@ -14,6 +14,14 @@ export function formatReservationTime(value: string): string {
   return `${hour}:${minutes} ${period}`
 }
 
+/** Label for a booking whose times are optional */
+export function formatReservationTimeRange(startTime?: string, endTime?: string): string {
+  if (startTime && endTime) return `${formatReservationTime(startTime)} – ${formatReservationTime(endTime)}`
+  if (startTime) return `From ${formatReservationTime(startTime)}`
+  if (endTime) return `Until ${formatReservationTime(endTime)}`
+  return 'To be confirmed'
+}
+
 /** Basic shape check; the backend remains the final validator. */
 export function isEmailAddress(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)

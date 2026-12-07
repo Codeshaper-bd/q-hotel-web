@@ -147,7 +147,7 @@
               </div>
 
               <div role="group" aria-labelledby="reservation-time">
-                <p id="reservation-time" class="form-label">Time<span class="text-[#FF0000]" aria-hidden="true"> *</span></p>
+                <p id="reservation-time" class="form-label">Time</p>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                       <label for="reservation-start" class="sr-only">Start time</label>
@@ -218,7 +218,7 @@
               </div>
 
               <div>
-                <label for="reservation-phone" class="form-label">Phone Number (optional)</label>
+                <label for="reservation-phone" class="form-label">Phone Number</label>
                 <input
                   id="reservation-phone"
                   v-model.trim="form.phone"
@@ -253,7 +253,7 @@
               </div>
 
               <div class="sm:col-span-2">
-                <label for="reservation-request" class="form-label">Special Request (Optional)</label>
+                <label for="reservation-request" class="form-label">Special Request</label>
                 <textarea
                   id="reservation-request"
                   v-model.trim="form.note"
@@ -474,8 +474,6 @@ function validateForm(): FieldErrors {
   const found: FieldErrors = {};
 
   if (!form.date) found.date = "Please choose a date for your reservation.";
-  if (!form.startTime) found.startTime = "Please choose a start time.";
-  if (!form.endTime) found.endTime = "Please choose an end time.";
   if (!Number.isInteger(form.guests) || form.guests < 1 || form.guests > 100) {
     found.guests = "Please enter between 1 and 100 guests.";
   }
@@ -563,10 +561,12 @@ function submitForm() {
   }
 
   if (!details.value) return;
-  const { phone, ...reservationDetails } = form;
+  const { phone, startTime, endTime, ...reservationDetails } = form;
   emit("submit", {
     restaurantId: details.value.id,
     ...reservationDetails,
+    ...(startTime ? { startTime } : {}),
+    ...(endTime ? { endTime } : {}),
     ...(phone.trim() ? { phone: phone.trim() } : {}),
   });
 }

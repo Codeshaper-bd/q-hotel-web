@@ -44,9 +44,9 @@ export interface TableReservationRequest {
   restaurantId: number
   /** ISO date (YYYY-MM-DD) */
   date: string
-  /** 24-hour "HH:MM" */
-  startTime: string
-  endTime: string
+  /** Optional 24-hour "HH:MM" */
+  startTime?: string
+  endTime?: string
   guests: number
   name: string
   phone?: string

@@ -45,9 +45,9 @@ export interface EventHallResponse {
 export interface EventBookingSlot {
   /** ISO date (YYYY-MM-DD) */
   date: string
-  /** 24-hour "HH:MM" */
-  startTime: string
-  endTime: string
+  /** Optional 24-hour "HH:MM" */
+  startTime?: string
+  endTime?: string
   guests: number
 }
 

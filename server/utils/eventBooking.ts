@@ -12,9 +12,21 @@ function toBookingSlot(value: unknown) {
   if (!isRecord(value)) return null
 
   const { date, startTime, endTime, guests } = value
-  if (!isIsoDate(date) || !isTimeRange(startTime, endTime) || !isGuestCount(guests, 5000)) return null
+  const hasStartTime = startTime !== undefined && startTime !== ''
+  const hasEndTime = endTime !== undefined && endTime !== ''
+  if (
+    !isIsoDate(date) || !isGuestCount(guests, 5000)
+    || (hasStartTime && !isTime(startTime))
+    || (hasEndTime && !isTime(endTime))
+    || (hasStartTime && hasEndTime && !isTimeRange(startTime, endTime))
+  ) return null
 
-  return { date, start_time: startTime, end_time: endTime, guests_count: guests }
+  return {
+    date,
+    ...(hasStartTime ? { start_time: startTime } : {}),
+    ...(hasEndTime ? { end_time: endTime } : {}),
+    guests_count: guests
+  }
 }
 
 /** The backend's request body built from known fields only; null when invalid. */

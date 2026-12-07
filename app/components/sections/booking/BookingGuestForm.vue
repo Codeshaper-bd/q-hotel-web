@@ -78,7 +78,7 @@
         <p v-if="guestErrors.email" id="guest-email-error" class="mt-2 text-sm text-red-600">{{ guestErrors.email }}</p>
       </div>
       <div>
-        <label :class="labelClass" for="guest-phone">Phone Number (optional)</label>
+        <label :class="labelClass" for="guest-phone">Phone Number</label>
         <div
           class="flex h-[52px] w-full border border-ink/40 bg-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-ocean"
         >
@@ -118,7 +118,7 @@
           v-model="form.country"
           name="country"
           :options="countryOptions"
-          placeholder="Select country"
+          placeholder="Select Country"
           search-label="Search country"
           required
           :invalid="Boolean(guestErrors.country)"
@@ -267,11 +267,6 @@
           class="font-display font-semibold text-2xl text-ink sm:text-[1.75rem]"
         >
           Flight Details
-          <span
-            class="ml-2 align-middle text-sm font-medium uppercase tracking-[0.06em] text-flame"
-          >
-            {{ airportPickupRequired ? "(Required)" : "(Optional)" }}
-          </span>
         </h2>
         <p class="mt-3 text-sm leading-6 text-[#505155]">
           Share your flight information to help us prepare for your arrival and
@@ -403,7 +398,7 @@
 
       <div class="mt-6">
         <label :class="labelClass" for="flight-note"
-          >Special Note (Optional)</label
+          >Special Note</label
         >
         <textarea
           id="flight-note"
@@ -487,18 +482,6 @@ const form = reactive({
   note: "",
 });
 
-// Bangladesh unless the guest picks another country
-watch(
-  countries,
-  (list) => {
-    if (!form.country) {
-      const fallback = list.find((country) => country.name === "Bangladesh") ?? list[0];
-      if (fallback) form.country = String(fallback.id);
-    }
-  },
-  { immediate: true },
-);
-
 // The calling code follows the country picked (it can still be changed after)
 watch(
   () => form.country,
@@ -509,7 +492,11 @@ watch(
 );
 
 const phoneCodeKey = computed({
-  get: () => form.phoneCodeKey || (phoneCodes.value[0]?.key ?? ""),
+  // Bangladesh's code until a country or code is picked
+  get: () =>
+    form.phoneCodeKey ||
+    (phoneCodes.value.find((code) => code.name === "Bangladesh") ?? phoneCodes.value[0])?.key ||
+    "",
   set: (key: string) => {
     form.phoneCodeKey = key;
   },
