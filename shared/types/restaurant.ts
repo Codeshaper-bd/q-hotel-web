@@ -49,7 +49,7 @@ export interface TableReservationRequest {
   endTime: string
   guests: number
   name: string
-  phone: string
+  phone?: string
   email: string
   note: string
 }

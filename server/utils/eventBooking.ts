@@ -25,15 +25,25 @@ export function toBackendBooking(body: unknown): Record<string, unknown> | null 
   const slots = body.slots.map(toBookingSlot)
   const eventType = toLimitedText(body.eventType, 150)
   const name = toLimitedText(body.name, 150)
-  const phone = toLimitedText(body.phone, 40)
+  const hasPhone = body.phone !== undefined && body.phone !== null
+    && (typeof body.phone !== 'string' || body.phone.trim() !== '')
+  const phone = hasPhone ? toLimitedText(body.phone, 40) : null
   const email = toLimitedText(body.email, 190)
   const note = toText(body.note)
 
   if (
     typeof body.hallId !== 'number' || !Number.isInteger(body.hallId)
-    || slots.includes(null) || !eventType || !name || !phone || !email
+    || slots.includes(null) || !eventType || !name || (hasPhone && !phone) || !email
     || (note && note.length > 1000)
   ) return null
 
-  return { event_hall_id: body.hallId, slots, event_type: eventType, name, phone, email, note }
+  return {
+    event_hall_id: body.hallId,
+    slots,
+    event_type: eventType,
+    name,
+    ...(phone ? { phone } : {}),
+    email,
+    note
+  }
 }

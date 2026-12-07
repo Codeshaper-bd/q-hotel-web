@@ -311,13 +311,12 @@
               </div>
 
               <div>
-                <label for="event-phone" class="form-label">Phone Number<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
+                <label for="event-phone" class="form-label">Phone Number (optional)</label>
                 <input
                   id="event-phone"
                   v-model.trim="form.phone"
                   name="phone"
                   type="tel"
-                  required
                   maxlength="40"
                   autocomplete="tel"
                   placeholder="+880 1XXXXXXXXX"
@@ -455,15 +454,6 @@ const emit = defineEmits<{
   close: [];
 }>();
 
-/** Shown only while the settings cannot be loaded */
-const FALLBACK_PHONE_NUMBER = "+88-01713377700";
-
-const settings = useSiteSettings();
-/** The admin's primary phone; null hides the call prompt when none is set */
-const phoneNumber = computed(() =>
-  settings.value ? settings.value.contact.phonePrimary : FALLBACK_PHONE_NUMBER,
-);
-
 /** Pass-through v-model so closing (Go Back / BaseModal close paths) syncs
  *  with the parent's bound state */
 const open = computed({
@@ -578,8 +568,6 @@ function validateForm(): FieldErrors {
     found.email = "Please enter a valid email address.";
   }
   if (!form.name) found.name = "Please enter your name.";
-  if (!form.phone) found.phone = "Please enter your phone number.";
-
   return found;
 }
 
@@ -606,6 +594,7 @@ const eventTypeChoices = eventTypeOptions.map((type) => ({ value: type, label: t
 const selectedHall = computed(
   () => props.halls.find((hall) => hall.id === form.hallId) ?? props.halls[0],
 );
+const phoneNumber = computed(() => selectedHall.value?.phone ?? null);
 
 /** This modal instance is shared across every hall's "Book Space" button, so
  *  the selection follows whichever one was clicked each time it opens */
@@ -668,8 +657,10 @@ function submitForm() {
     return;
   }
 
+  const { phone, ...bookingDetails } = form;
   emit("submit", {
-    ...form,
+    ...bookingDetails,
+    ...(phone.trim() ? { phone: phone.trim() } : {}),
     slots: form.slots.map(({ date, startTime, endTime, guests }) => ({
       date,
       startTime,

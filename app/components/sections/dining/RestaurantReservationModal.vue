@@ -218,7 +218,7 @@
               </div>
 
               <div>
-                <label for="reservation-phone" class="form-label">Phone Number<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
+                <label for="reservation-phone" class="form-label">Phone Number (optional)</label>
                 <input
                   id="reservation-phone"
                   v-model.trim="form.phone"
@@ -227,7 +227,6 @@
                   maxlength="40"
                   autocomplete="tel"
                   placeholder="+880 1XXXXXXXXX"
-                  required
                   :aria-invalid="errors.phone ? 'true' : undefined"
                   :aria-describedby="errors.phone ? 'reservation-phone-error' : undefined"
                   class="form-input"
@@ -481,7 +480,6 @@ function validateForm(): FieldErrors {
     found.guests = "Please enter between 1 and 100 guests.";
   }
   if (!form.name) found.name = "Please enter your name.";
-  if (!form.phone) found.phone = "Please enter your phone number.";
   if (!form.email) {
     found.email = "Please enter your email address.";
   } else if (!isEmailAddress(form.email)) {
@@ -565,7 +563,12 @@ function submitForm() {
   }
 
   if (!details.value) return;
-  emit("submit", { restaurantId: details.value.id, ...form });
+  const { phone, ...reservationDetails } = form;
+  emit("submit", {
+    restaurantId: details.value.id,
+    ...reservationDetails,
+    ...(phone.trim() ? { phone: phone.trim() } : {}),
+  });
 }
 </script>
 

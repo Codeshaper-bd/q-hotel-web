@@ -22,6 +22,7 @@ export interface EventHall {
   name: string
   /** Plain text; paragraphs are separated by newlines */
   description: string
+  phone: string | null
   /** Never empty: a placeholder stands in when none is uploaded */
   images: EventHallImage[]
   seatingStyle: string | null
@@ -55,7 +56,7 @@ export interface EventBookingRequest {
   slots: EventBookingSlot[]
   eventType: string
   name: string
-  phone: string
+  phone?: string
   email: string
   note: string
 }

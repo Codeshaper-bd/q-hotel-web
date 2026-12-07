@@ -74,6 +74,7 @@ export function toEventHall(value: unknown): EventHall | null {
     slug,
     name,
     description: toPlainText(value.description),
+    phone: toText(value.phone),
     images: toHallImages(value.images, name),
     seatingStyle: toText(value.seating_style),
     capacity: typeof value.capacity === 'number' ? value.capacity : null,

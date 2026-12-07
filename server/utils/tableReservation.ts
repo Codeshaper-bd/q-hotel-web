@@ -12,14 +12,16 @@ export function toBackendReservation(body: unknown): Record<string, unknown> | n
 
   const { restaurantId, date, startTime, endTime, guests } = body
   const name = toLimitedText(body.name, 150)
-  const phone = toLimitedText(body.phone, 40)
+  const hasPhone = body.phone !== undefined && body.phone !== null
+    && (typeof body.phone !== 'string' || body.phone.trim() !== '')
+  const phone = hasPhone ? toLimitedText(body.phone, 40) : null
   const email = toLimitedText(body.email, 190)
   const note = toText(body.note)
 
   if (
     typeof restaurantId !== 'number' || !Number.isInteger(restaurantId)
     || !isIsoDate(date) || !isTimeRange(startTime, endTime) || !isGuestCount(guests, 100)
-    || !name || !phone || !email || (note && note.length > 1000)
+    || !name || (hasPhone && !phone) || !email || (note && note.length > 1000)
   ) return null
 
   return {
@@ -29,7 +31,7 @@ export function toBackendReservation(body: unknown): Record<string, unknown> | n
     end_time: endTime,
     guests_count: guests,
     name,
-    phone,
+    ...(phone ? { phone } : {}),
     email,
     note
   }

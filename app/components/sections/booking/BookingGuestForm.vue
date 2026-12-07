@@ -67,19 +67,18 @@
           name="email"
           :aria-invalid="Boolean(guestErrors.email)"
           aria-describedby="guest-email-error"
-          @blur="validateGuestField('email')"
-          @input="clearGuestError('email')"
-          @invalid.prevent="validateGuestField('email')"
+          @blur="validateEmailField"
+          @input="clearEmailError"
+          @invalid.prevent="validateEmailField"
           :class="inputClass"
           type="email"
           autocomplete="email"
-          placeholder="someone@gmail.com"
           required
         />
         <p v-if="guestErrors.email" id="guest-email-error" class="mt-2 text-sm text-red-600">{{ guestErrors.email }}</p>
       </div>
       <div>
-        <label :class="labelClass" for="guest-phone">Phone Number <span class="text-[#FF0000]">*</span></label>
+        <label :class="labelClass" for="guest-phone">Phone Number (optional)</label>
         <div
           class="flex h-[52px] w-full border border-ink/40 bg-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-ocean"
         >
@@ -104,7 +103,6 @@
             @invalid.prevent="validateGuestField('phone')"
             type="tel"
             autocomplete="tel"
-            required
             placeholder="Phone number"
             class="h-full min-w-0 flex-1 bg-transparent px-4 text-base text-ink placeholder:text-[#A3A3A3] focus-visible:outline-none"
           />
@@ -540,7 +538,9 @@ function validateGuestField(fieldName: GuestFieldName) {
   const value = form[fieldName].trim();
 
   if (!value) {
-    guestErrors[fieldName] = `${guestFieldLabels[fieldName]} is required.`;
+    guestErrors[fieldName] = fieldName === "phone"
+      ? ""
+      : `${guestFieldLabels[fieldName]} is required.`;
     return;
   }
 
@@ -548,6 +548,21 @@ function validateGuestField(fieldName: GuestFieldName) {
     fieldName === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
       ? "Enter a valid email address."
       : "";
+}
+
+function syncEmailInput(event: Event) {
+  const input = event.currentTarget;
+  if (input instanceof HTMLInputElement) form.email = input.value.trim();
+}
+
+function validateEmailField(event: Event) {
+  syncEmailInput(event);
+  validateGuestField("email");
+}
+
+function clearEmailError(event: Event) {
+  syncEmailInput(event);
+  clearGuestError("email");
 }
 
 function clearGuestError(fieldName: GuestFieldName) {
