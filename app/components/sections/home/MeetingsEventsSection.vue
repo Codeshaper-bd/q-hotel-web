@@ -89,7 +89,7 @@
     @book="handleBookFromDetails"
   />
 
-  <!-- "Book Space" opens this modal with the clicked hall selected -->
+  <!-- "Book Space" opens this modal locked to the clicked hall -->
   <EventReservationModal
     v-model="isReservationOpen"
     :halls="halls"

@@ -13,6 +13,8 @@
       class="picker-trigger"
       :aria-expanded="open"
       aria-haspopup="listbox"
+      :aria-invalid="invalid || undefined"
+      :aria-describedby="describedBy"
       @click="toggle"
     >
       <span :class="modelValue ? 'text-[#272727]' : 'text-[#373737]'">
@@ -84,12 +86,17 @@ const props = withDefaults(
     end?: string
     /** Minutes between slots */
     stepMinutes?: number
+    /** Marks the trigger as invalid for assistive tech */
+    invalid?: boolean
+    /** id of the message that explains the invalid value */
+    describedBy?: string
   }>(),
   {
     placeholder: "Select time",
     start: "10:00",
     end: "23:30",
     stepMinutes: 30,
+    invalid: false,
   },
 )
 

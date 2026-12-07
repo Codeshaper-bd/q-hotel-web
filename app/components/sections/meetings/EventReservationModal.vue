@@ -133,6 +133,7 @@
         <form
           ref="formRef"
           class="reservation-form flex flex-col lg:min-h-0 lg:flex-1"
+          novalidate
           :aria-busy="submitting"
           @submit.prevent="submitForm"
         >
@@ -168,7 +169,10 @@
                     v-model="slot.date"
                     class="compact-picker"
                     placeholder="Select date"
+                    :invalid="Boolean(slotError(slotIndex, 'date'))"
+                    :described-by="slotError(slotIndex, 'date') ? `event-date-${slot.key}-error` : undefined"
                   />
+                  <p v-if="slotError(slotIndex, 'date')" :id="`event-date-${slot.key}-error`" role="alert" class="form-error">{{ slotError(slotIndex, 'date') }}</p>
                 </div>
 
                 <div role="group" :aria-labelledby="`event-time-${slot.key}`">
@@ -183,7 +187,10 @@
                         placeholder="Start"
                         start="08:00"
                         end="23:00"
+                        :invalid="Boolean(slotError(slotIndex, 'startTime'))"
+                        :described-by="slotError(slotIndex, 'startTime') ? `event-start-${slot.key}-error` : undefined"
                       />
+                      <p v-if="slotError(slotIndex, 'startTime')" :id="`event-start-${slot.key}-error`" role="alert" class="form-error">{{ slotError(slotIndex, 'startTime') }}</p>
                     </div>
                     <div>
                       <label :for="`event-end-${slot.key}`" class="sr-only">End time</label>
@@ -194,7 +201,10 @@
                         placeholder="End"
                         start="08:30"
                         end="23:30"
+                        :invalid="Boolean(slotError(slotIndex, 'endTime'))"
+                        :described-by="slotError(slotIndex, 'endTime') ? `event-end-${slot.key}-error` : undefined"
                       />
+                      <p v-if="slotError(slotIndex, 'endTime')" :id="`event-end-${slot.key}-error`" role="alert" class="form-error">{{ slotError(slotIndex, 'endTime') }}</p>
                     </div>
                   </div>
                 </div>
@@ -210,8 +220,11 @@
                     max="5000"
                     step="1"
                     required
+                    :aria-invalid="slotError(slotIndex, 'guests') ? 'true' : undefined"
+                    :aria-describedby="slotError(slotIndex, 'guests') ? `event-guests-${slot.key}-error` : undefined"
                     class="form-input"
                   />
+                  <p v-if="slotError(slotIndex, 'guests')" :id="`event-guests-${slot.key}-error`" role="alert" class="form-error">{{ slotError(slotIndex, 'guests') }}</p>
                 </div>
 
                 <div v-if="slotIndex === 0">
@@ -224,8 +237,10 @@
                     search-label="Search event type"
                     required
                     compact
+                    :invalid="Boolean(errors.eventType)"
+                    :described-by="errors.eventType ? 'event-type-error' : undefined"
                   />
-                  <p v-if="fieldErrors.eventType" role="alert" class="form-error">{{ fieldErrors.eventType }}</p>
+                  <p v-if="errors.eventType" id="event-type-error" role="alert" class="form-error">{{ errors.eventType }}</p>
                 </div>
               </div>
 
@@ -255,23 +270,26 @@
                   maxlength="190"
                   autocomplete="email"
                   placeholder="Someone@gmail.com"
+                  :aria-invalid="errors.email ? 'true' : undefined"
+                  :aria-describedby="errors.email ? 'event-email-error' : undefined"
                   class="form-input"
                 />
-                <p v-if="fieldErrors.email" role="alert" class="form-error">{{ fieldErrors.email }}</p>
+                <p v-if="errors.email" id="event-email-error" role="alert" class="form-error">{{ errors.email }}</p>
               </div>
 
               <div>
                 <label for="event-venue" class="form-label">Venue/ Space<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
-                <BaseSelect
+                <input
                   id="event-venue"
-                  v-model="hallValue"
-                  name="hallId"
-                  :options="hallOptions"
-                  search-label="Search venue"
-                  required
-                  compact
+                  :value="selectedHall?.name ?? ''"
+                  type="text"
+                  readonly
+                  aria-readonly="true"
+                  :aria-invalid="errors.hallId ? 'true' : undefined"
+                  :aria-describedby="errors.hallId ? 'event-venue-error' : undefined"
+                  class="form-input cursor-default"
                 />
-                <p v-if="fieldErrors.hallId" role="alert" class="form-error">{{ fieldErrors.hallId }}</p>
+                <p v-if="errors.hallId" id="event-venue-error" role="alert" class="form-error">{{ errors.hallId }}</p>
               </div>
 
               <div>
@@ -285,9 +303,11 @@
                   maxlength="150"
                   autocomplete="name"
                   placeholder="Your name"
+                  :aria-invalid="errors.name ? 'true' : undefined"
+                  :aria-describedby="errors.name ? 'event-name-error' : undefined"
                   class="form-input"
                 />
-                <p v-if="fieldErrors.name" role="alert" class="form-error">{{ fieldErrors.name }}</p>
+                <p v-if="errors.name" id="event-name-error" role="alert" class="form-error">{{ errors.name }}</p>
               </div>
 
               <div>
@@ -301,9 +321,11 @@
                   maxlength="40"
                   autocomplete="tel"
                   placeholder="+880 1XXXXXXXXX"
+                  :aria-invalid="errors.phone ? 'true' : undefined"
+                  :aria-describedby="errors.phone ? 'event-phone-error' : undefined"
                   class="form-input"
                 />
-                <p v-if="fieldErrors.phone" role="alert" class="form-error">{{ fieldErrors.phone }}</p>
+                <p v-if="errors.phone" id="event-phone-error" role="alert" class="form-error">{{ errors.phone }}</p>
               </div>
             </div>
 
@@ -315,9 +337,11 @@
                 name="note"
                 maxlength="1000"
                 placeholder="Add special request"
+                :aria-invalid="errors.note ? 'true' : undefined"
+                :aria-describedby="errors.note ? 'event-request-error' : undefined"
                 class="form-input !h-[88px] resize-none py-3"
               />
-              <p v-if="fieldErrors.note" role="alert" class="form-error">{{ fieldErrors.note }}</p>
+              <p v-if="errors.note" id="event-request-error" role="alert" class="form-error">{{ errors.note }}</p>
             </div>
           </div>
 
@@ -358,11 +382,12 @@
           </div>
 
           <!-- The dialog's footer: below the scrolling fields from lg, pinned to
-               the bottom of the scrolling panel on smaller screens. Errors sit
-               with it so they are seen from anywhere in the form -->
+               the bottom of the scrolling panel on smaller screens. General
+               submission errors sit with it so they are seen from anywhere in
+               the form -->
           <div class="sticky bottom-0 z-20 shrink-0 bg-white px-5 py-3 sm:py-4 shadow-[0_-6px_14px_-8px_rgba(15,15,16,0.08)] sm:px-7 lg:static lg:px-8 xl:pl-[60px]">
-            <p v-if="validationError || errorMessage" role="alert" class="form-error !mb-3 !mt-0">
-              {{ validationError || errorMessage }}
+            <p v-if="errorMessage" role="alert" class="form-error !mb-3 !mt-0">
+              {{ errorMessage }}
             </p>
             <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <BaseArrowCta
@@ -371,7 +396,7 @@
               background-class="!bg-[#E9C588] group-hover:!bg-gold"
               class="w-full !gap-1 max-sm:[&_.arrow-cta-icon]:hidden"
               :disabled="submitting"
-              @click="handleBookClick"
+              @click="submitForm"
             >
               {{ submitting ? "Booking…" : "Book Space" }}
             </BaseArrowCta>
@@ -483,19 +508,101 @@ function createForm() {
 
 const form = reactive(createForm());
 
-// BaseSelect works with strings; the booking API takes a numeric hall id
-const hallValue = computed({
-  get: () => String(form.hallId),
-  set: (value: string) => {
-    form.hallId = Number(value);
-  },
-});
-const hallOptions = computed(() =>
-  props.halls.map((hall) => ({ value: String(hall.id), label: hall.name })),
-);
+/** Local messages from the last submit attempt, keyed by field */
+const clientErrors = ref<FieldErrors>({});
+
+/** Messages shown under the fields: client checks, then server replies */
+const errors = computed<FieldErrors>(() => ({
+  ...clientErrors.value,
+  ...props.fieldErrors,
+}));
+
+/** Fields of one date-and-time block */
+type SlotField = "date" | "startTime" | "endTime" | "guests";
+
+/** A slot field's message, shown under that control */
+function slotError(index: number, field: SlotField): string | undefined {
+  return errors.value[`slots.${index}.${field}`];
+}
+
+/** A message that covers a whole slot, shown under its block */
+function slotErrors(index: number): string[] {
+  const message = errors.value[`slots.${index}`];
+  return message ? [message] : [];
+}
+
+/** Ids of the controls that receive focus, in validation order */
+const FIELD_IDS: Record<string, string> = {
+  eventType: "event-type",
+  hallId: "event-venue",
+  name: "event-name",
+  phone: "event-phone",
+  email: "event-email",
+  note: "event-request",
+};
+
+const SLOT_FIELD_PREFIXES: Record<string, string> = {
+  date: "event-date",
+  startTime: "event-start",
+  endTime: "event-end",
+  guests: "event-guests",
+};
+
+/** Checks every field at once, so one submit shows all messages together */
+function validateForm(): FieldErrors {
+  const found: FieldErrors = {};
+  const multipleSlots = form.slots.length > 1;
+
+  form.slots.forEach((slot, index) => {
+    const label = multipleSlots ? ` for date ${index + 1}` : "";
+
+    if (!slot.date) found[`slots.${index}.date`] = `Please choose a date${label}.`;
+    if (!slot.startTime) {
+      found[`slots.${index}.startTime`] = `Please choose a start time${label}.`;
+    }
+    if (!slot.endTime) {
+      found[`slots.${index}.endTime`] = `Please choose an end time${label}.`;
+    } else if (slot.startTime && slot.endTime <= slot.startTime) {
+      found[`slots.${index}.endTime`] = `The end time must be after the start time${label}.`;
+    }
+    if (!Number.isInteger(slot.guests) || slot.guests < 1 || slot.guests > 5000) {
+      found[`slots.${index}.guests`] = `Please enter between 1 and 5,000 guests${label}.`;
+    }
+  });
+
+  if (!form.eventType) found.eventType = "Please choose an event type.";
+  if (!Number.isInteger(form.hallId)) found.hallId = "Please choose a venue.";
+  if (!form.email) {
+    found.email = "Please enter your email address.";
+  } else if (!isEmailAddress(form.email)) {
+    found.email = "Please enter a valid email address.";
+  }
+  if (!form.name) found.name = "Please enter your name.";
+  if (!form.phone) found.phone = "Please enter your phone number.";
+
+  return found;
+}
+
+/** Focuses the first field with a message, which also scrolls it into view */
+function focusFirstError() {
+  const firstField = Object.keys(clientErrors.value)[0];
+  if (!firstField) return;
+
+  const slotMatch = /^slots\.(\d+)\.(\w+)$/.exec(firstField);
+  let targetId = FIELD_IDS[firstField];
+
+  if (slotMatch) {
+    const slot = form.slots[Number(slotMatch[1])];
+    const prefix = SLOT_FIELD_PREFIXES[slotMatch[2] ?? ""];
+    if (slot && prefix) targetId = `${prefix}-${slot.key}`;
+  }
+
+  if (targetId) document.getElementById(targetId)?.focus();
+}
+
 const eventTypeChoices = eventTypeOptions.map((type) => ({ value: type, label: type }));
 
-/** The venue being booked: the one clicked, then whatever the form selects */
+/** The venue being booked: whichever card's "Book Space" opened the modal */
 const selectedHall = computed(
   () => props.halls.find((hall) => hall.id === form.hallId) ?? props.halls[0],
 );
@@ -505,13 +612,33 @@ const selectedHall = computed(
 watch(open, (isOpen) => {
   if (isOpen) {
     form.hallId = props.hallId;
-    validationError.value = "";
+    clientErrors.value = {};
   }
 });
 
 watch(
   () => props.submissionCount,
-  () => Object.assign(form, createForm()),
+  () => {
+    Object.assign(form, createForm());
+    clientErrors.value = {};
+  },
+);
+
+/** Drops each field's message as soon as its value is fixed */
+watch(
+  form,
+  () => {
+    const shownFields = Object.keys(clientErrors.value);
+    if (!shownFields.length) return;
+
+    const remaining = validateForm();
+    const next: FieldErrors = {};
+    for (const field of shownFields) {
+      if (remaining[field]) next[field] = remaining[field];
+    }
+    clientErrors.value = next;
+  },
+  { deep: true },
 );
 
 async function addSlot() {
@@ -524,44 +651,22 @@ async function addSlot() {
 
 function removeSlot(index: number) {
   form.slots.splice(index, 1);
-}
-
-function slotErrors(index: number): string[] {
-  return Object.entries(props.fieldErrors)
-    .filter(([field]) => field === `slots.${index}` || field.startsWith(`slots.${index}.`))
-    .map(([, message]) => message);
+  // Re-key any visible messages to the slots' new positions
+  if (Object.keys(clientErrors.value).length) {
+    clientErrors.value = validateForm();
+  }
 }
 
 const formRef = ref<HTMLFormElement | null>(null);
 
-/** Custom pickers are buttons, so native required validation no longer
- *  applies; the missing-field message is surfaced inline instead */
-const validationError = ref("");
-
-function findSlotProblem(): string {
-  for (const [index, slot] of form.slots.entries()) {
-    const label = form.slots.length > 1 ? ` for date ${index + 1}` : "";
-    if (!slot.date) return `Please choose a date${label}.`;
-    if (!slot.startTime) return `Please choose a start time${label}.`;
-    if (!slot.endTime) return `Please choose an end time${label}.`;
-    if (slot.endTime <= slot.startTime) return `The end time must be after the start time${label}.`;
-  }
-  return "";
-}
-
-/** BaseArrowCta renders a plain button, so native validation is triggered
- *  through requestSubmit instead of a type="submit" click */
-function handleBookClick() {
-  validationError.value = findSlotProblem();
-  if (!validationError.value) {
-    formRef.value?.requestSubmit();
-  }
-}
-
 function submitForm() {
-  // Enter in a text field submits without the button's check
-  validationError.value = findSlotProblem();
-  if (props.submitting || validationError.value) return;
+  if (props.submitting) return;
+
+  clientErrors.value = validateForm();
+  if (Object.keys(clientErrors.value).length) {
+    focusFirstError();
+    return;
+  }
 
   emit("submit", {
     ...form,

@@ -124,8 +124,8 @@
         class="flex flex-col bg-white lg:h-[min(752px,94dvh)] lg:min-h-0 lg:overflow-hidden"
       >
         <form
-          ref="formRef"
           class="reservation-form flex flex-col lg:min-h-0 lg:flex-1"
+          novalidate
           :aria-busy="submitting"
           @submit.prevent="submitForm"
         >
@@ -140,8 +140,10 @@
                   :max="latestDate"
                   placeholder="Select date"
                   class="compact-picker"
+                  :invalid="Boolean(errors.date)"
+                  :described-by="errors.date ? 'reservation-date-error' : undefined"
                 />
-                <p v-if="fieldErrors.date" role="alert" class="form-error">{{ fieldErrors.date }}</p>
+                <p v-if="errors.date" id="reservation-date-error" role="alert" class="form-error">{{ errors.date }}</p>
               </div>
 
               <div role="group" aria-labelledby="reservation-time">
@@ -156,7 +158,10 @@
                         :end="startRange.last"
                         placeholder="Start"
                         class="compact-picker"
+                        :invalid="Boolean(errors.startTime)"
+                        :described-by="errors.startTime ? 'reservation-start-error' : undefined"
                       />
+                      <p v-if="errors.startTime" id="reservation-start-error" role="alert" class="form-error">{{ errors.startTime }}</p>
                     </div>
                     <div>
                       <label for="reservation-end" class="sr-only">End time</label>
@@ -167,17 +172,13 @@
                         :end="endRange.last"
                         placeholder="End"
                         class="compact-picker"
+                        :invalid="Boolean(errors.endTime)"
+                        :described-by="errors.endTime ? 'reservation-end-error' : undefined"
                       />
+                      <p v-if="errors.endTime" id="reservation-end-error" role="alert" class="form-error">{{ errors.endTime }}</p>
                     </div>
                 </div>
-                <p v-if="fieldErrors.startTime || fieldErrors.endTime" role="alert" class="form-error">
-                  {{ fieldErrors.startTime || fieldErrors.endTime }}
-                </p>
               </div>
-
-              <p v-if="details?.openingHours" class="-mt-3 text-sm text-[#505155] sm:col-span-2">
-                Open {{ details.openingHours }}. A table can be held for 30 minutes to 4 hours.
-              </p>
 
               <div class="sm:col-span-2">
                 <label for="reservation-guests" class="form-label">Number of Guests<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
@@ -191,9 +192,11 @@
                   max="100"
                   step="1"
                   required
+                  :aria-invalid="errors.guests ? 'true' : undefined"
+                  :aria-describedby="errors.guests ? 'reservation-guests-error' : undefined"
                   class="form-input"
                 />
-                <p v-if="fieldErrors.guests" role="alert" class="form-error">{{ fieldErrors.guests }}</p>
+                <p v-if="errors.guests" id="reservation-guests-error" role="alert" class="form-error">{{ errors.guests }}</p>
               </div>
 
               <div>
@@ -207,9 +210,11 @@
                   autocomplete="name"
                   placeholder="Your name"
                   required
+                  :aria-invalid="errors.name ? 'true' : undefined"
+                  :aria-describedby="errors.name ? 'reservation-name-error' : undefined"
                   class="form-input"
                 />
-                <p v-if="fieldErrors.name" role="alert" class="form-error">{{ fieldErrors.name }}</p>
+                <p v-if="errors.name" id="reservation-name-error" role="alert" class="form-error">{{ errors.name }}</p>
               </div>
 
               <div>
@@ -223,9 +228,11 @@
                   autocomplete="tel"
                   placeholder="+880 1XXXXXXXXX"
                   required
+                  :aria-invalid="errors.phone ? 'true' : undefined"
+                  :aria-describedby="errors.phone ? 'reservation-phone-error' : undefined"
                   class="form-input"
                 />
-                <p v-if="fieldErrors.phone" role="alert" class="form-error">{{ fieldErrors.phone }}</p>
+                <p v-if="errors.phone" id="reservation-phone-error" role="alert" class="form-error">{{ errors.phone }}</p>
               </div>
 
               <div class="sm:col-span-2">
@@ -239,9 +246,11 @@
                   autocomplete="email"
                   placeholder="Someone@gmail.com"
                   required
+                  :aria-invalid="errors.email ? 'true' : undefined"
+                  :aria-describedby="errors.email ? 'reservation-email-error' : undefined"
                   class="form-input"
                 />
-                <p v-if="fieldErrors.email" role="alert" class="form-error">{{ fieldErrors.email }}</p>
+                <p v-if="errors.email" id="reservation-email-error" role="alert" class="form-error">{{ errors.email }}</p>
               </div>
 
               <div class="sm:col-span-2">
@@ -252,9 +261,11 @@
                   name="note"
                   maxlength="1000"
                   placeholder="Add special request"
+                  :aria-invalid="errors.note ? 'true' : undefined"
+                  :aria-describedby="errors.note ? 'reservation-note-error' : undefined"
                   class="form-input !h-[88px] resize-none py-3"
                 />
-                <p v-if="fieldErrors.note" role="alert" class="form-error">{{ fieldErrors.note }}</p>
+                <p v-if="errors.note" id="reservation-note-error" role="alert" class="form-error">{{ errors.note }}</p>
               </div>
             </div>
 
@@ -296,11 +307,12 @@
           </div>
 
           <!-- The dialog's footer: below the scrolling fields from lg, pinned to
-               the bottom of the scrolling panel on smaller screens. Errors sit
-               with it so they are seen from anywhere in the form -->
+               the bottom of the scrolling panel on smaller screens. General
+               submission errors sit with it so they are seen from anywhere in
+               the form -->
           <div class="sticky bottom-0 z-20 shrink-0 bg-white px-5 py-3 sm:py-4 shadow-[0_-6px_14px_-8px_rgba(15,15,16,0.08)] sm:px-7 lg:static lg:px-8 xl:pl-[60px]">
-            <p v-if="validationError || errorMessage" role="alert" class="form-error !mb-3 !mt-0">
-              {{ validationError || errorMessage }}
+            <p v-if="errorMessage" role="alert" class="form-error !mb-3 !mt-0">
+              {{ errorMessage }}
             </p>
             <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <BaseArrowCta
@@ -309,7 +321,7 @@
               background-class="!bg-[#E9C588] group-hover:!bg-gold"
               class="w-full !gap-1 max-sm:[&_.arrow-cta-icon]:hidden"
               :disabled="submitting"
-              @click="handleBookClick"
+              @click="submitForm"
             >
               {{ submitting ? "Booking…" : "Book A Table" }}
             </BaseArrowCta>
@@ -437,6 +449,55 @@ function createForm() {
   };
 }
 
+/** Local messages from the last submit attempt, keyed by field */
+const clientErrors = ref<FieldErrors>({});
+
+/** Messages shown under the fields: client checks, then server replies */
+const errors = computed<FieldErrors>(() => ({
+  ...clientErrors.value,
+  ...props.fieldErrors,
+}));
+
+/** Ids of the focusable controls, in the order messages are checked */
+const FIELD_IDS: Record<string, string> = {
+  date: "reservation-date",
+  startTime: "reservation-start",
+  endTime: "reservation-end",
+  guests: "reservation-guests",
+  name: "reservation-name",
+  phone: "reservation-phone",
+  email: "reservation-email",
+  note: "reservation-request",
+};
+
+/** Checks every field at once, so one submit shows all messages together */
+function validateForm(): FieldErrors {
+  const found: FieldErrors = {};
+
+  if (!form.date) found.date = "Please choose a date for your reservation.";
+  if (!form.startTime) found.startTime = "Please choose a start time.";
+  if (!form.endTime) found.endTime = "Please choose an end time.";
+  if (!Number.isInteger(form.guests) || form.guests < 1 || form.guests > 100) {
+    found.guests = "Please enter between 1 and 100 guests.";
+  }
+  if (!form.name) found.name = "Please enter your name.";
+  if (!form.phone) found.phone = "Please enter your phone number.";
+  if (!form.email) {
+    found.email = "Please enter your email address.";
+  } else if (!isEmailAddress(form.email)) {
+    found.email = "Please enter a valid email address.";
+  }
+
+  return found;
+}
+
+/** Focuses the first field with a message, which also scrolls it into view */
+function focusFirstError() {
+  const firstField = Object.keys(clientErrors.value)[0];
+  const targetId = firstField ? FIELD_IDS[firstField] : undefined;
+  if (targetId) document.getElementById(targetId)?.focus();
+}
+
 const startRange = computed(() => ({
   first: toTime(hours.value.opens),
   last: toTime(hours.value.closes - MIN_STAY_MINUTES),
@@ -467,40 +528,43 @@ watch([startRange, endRange], () => {
 
 watch(
   () => props.submissionCount,
-  () => Object.assign(form, createForm()),
+  () => {
+    Object.assign(form, createForm());
+    clientErrors.value = {};
+  },
 );
 
-const formRef = ref<HTMLFormElement | null>(null);
+/** Drops each field's message as soon as its value is fixed */
+watch(
+  form,
+  () => {
+    const shownFields = Object.keys(clientErrors.value);
+    if (!shownFields.length) return;
 
-/** Custom pickers are buttons, so native required validation no longer
- *  applies; the missing-field message is surfaced inline instead */
-const validationError = ref("");
+    const remaining = validateForm();
+    const next: FieldErrors = {};
+    for (const field of shownFields) {
+      if (remaining[field]) next[field] = remaining[field];
+    }
+    clientErrors.value = next;
+  },
+  { deep: true },
+);
 
 watch(open, (isOpen) => {
-  if (isOpen) validationError.value = "";
+  if (isOpen) clientErrors.value = {};
 });
 
-function findTimeProblem(): string {
-  if (!form.date) return "Please choose a date for your reservation.";
-  if (!form.startTime) return "Please choose a start time.";
-  if (!form.endTime) return "Please choose an end time.";
-  return "";
-}
-
-/** BaseArrowCta renders a plain button, so native validation is triggered
- *  through requestSubmit instead of a type="submit" click */
-function handleBookClick() {
-  validationError.value = findTimeProblem();
-  if (!validationError.value) {
-    formRef.value?.requestSubmit();
-  }
-}
-
 function submitForm() {
-  // Enter in a text field submits without the button's check
-  validationError.value = findTimeProblem();
-  if (props.submitting || validationError.value || !details.value) return;
+  if (props.submitting) return;
 
+  clientErrors.value = validateForm();
+  if (Object.keys(clientErrors.value).length) {
+    focusFirstError();
+    return;
+  }
+
+  if (!details.value) return;
   emit("submit", { restaurantId: details.value.id, ...form });
 }
 </script>
