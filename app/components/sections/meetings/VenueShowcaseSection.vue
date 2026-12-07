@@ -49,8 +49,8 @@ const {
   zoom. Tablet collapses to 2 columns; mobile stacks in the editorial order:
   feature, content, image, panel, image.
 
-  Every venue's "Book Space" opens the same reservation modal, pre-filled
-  with that venue's name and photo.
+  Every venue's "Book Space" opens the same reservation modal, with that
+  venue's name and photo fixed as the booking's venue.
 -->
 <template>
   <section
