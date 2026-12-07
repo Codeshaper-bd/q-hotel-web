@@ -43,7 +43,7 @@ export function useEventReservation(halls: () => EventHall[]) {
 
       submittedDetails.value = {
         date: request.slots.map(slot => formatReservationDate(slot.date)).join('\n'),
-        time: request.slots.map(slot => `${formatReservationTime(slot.startTime)} – ${formatReservationTime(slot.endTime)}`).join('\n'),
+        time: request.slots.map(slot => formatReservationTimeRange(slot.startTime, slot.endTime)).join('\n'),
         guests: request.slots.map(slot => `${slot.guests} Guests`).join('\n'),
         venue: halls().find(hall => hall.id === request.hallId)?.name ?? '',
         eventType: request.eventType,

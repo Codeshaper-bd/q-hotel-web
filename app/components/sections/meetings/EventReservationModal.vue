@@ -176,7 +176,7 @@
                 </div>
 
                 <div role="group" :aria-labelledby="`event-time-${slot.key}`">
-                  <p :id="`event-time-${slot.key}`" class="form-label">Event Time<span class="text-[#FF0000]" aria-hidden="true"> *</span></p>
+                  <p :id="`event-time-${slot.key}`" class="form-label">Event Time</p>
                   <div class="grid grid-cols-2 gap-2">
                     <div>
                       <label :for="`event-start-${slot.key}`" class="sr-only">Start time</label>
@@ -311,13 +311,12 @@
               </div>
 
               <div>
-                <label for="event-phone" class="form-label">Phone Number<span class="text-[#FF0000]" aria-hidden="true"> *</span></label>
+                <label for="event-phone" class="form-label">Phone Number</label>
                 <input
                   id="event-phone"
                   v-model.trim="form.phone"
                   name="phone"
                   type="tel"
-                  required
                   maxlength="40"
                   autocomplete="tel"
                   placeholder="+880 1XXXXXXXXX"
@@ -330,7 +329,7 @@
             </div>
 
             <div>
-              <label for="event-request" class="form-label">Special Request (Optional)</label>
+              <label for="event-request" class="form-label">Special Request</label>
               <textarea
                 id="event-request"
                 v-model.trim="form.note"
@@ -455,15 +454,6 @@ const emit = defineEmits<{
   close: [];
 }>();
 
-/** Shown only while the settings cannot be loaded */
-const FALLBACK_PHONE_NUMBER = "+88-01713377700";
-
-const settings = useSiteSettings();
-/** The admin's primary phone; null hides the call prompt when none is set */
-const phoneNumber = computed(() =>
-  settings.value ? settings.value.contact.phonePrimary : FALLBACK_PHONE_NUMBER,
-);
-
 /** Pass-through v-model so closing (Go Back / BaseModal close paths) syncs
  *  with the parent's bound state */
 const open = computed({
@@ -486,7 +476,7 @@ const eventTypeOptions = [
   "Other",
 ];
 
-type FormSlot = EventBookingSlot & { key: number };
+type FormSlot = EventBookingSlot & { key: number; startTime: string; endTime: string };
 
 let nextSlotKey = 0;
 
@@ -557,12 +547,7 @@ function validateForm(): FieldErrors {
     const label = multipleSlots ? ` for date ${index + 1}` : "";
 
     if (!slot.date) found[`slots.${index}.date`] = `Please choose a date${label}.`;
-    if (!slot.startTime) {
-      found[`slots.${index}.startTime`] = `Please choose a start time${label}.`;
-    }
-    if (!slot.endTime) {
-      found[`slots.${index}.endTime`] = `Please choose an end time${label}.`;
-    } else if (slot.startTime && slot.endTime <= slot.startTime) {
+    if (slot.startTime && slot.endTime && slot.endTime <= slot.startTime) {
       found[`slots.${index}.endTime`] = `The end time must be after the start time${label}.`;
     }
     if (!Number.isInteger(slot.guests) || slot.guests < 1 || slot.guests > 5000) {
@@ -578,8 +563,6 @@ function validateForm(): FieldErrors {
     found.email = "Please enter a valid email address.";
   }
   if (!form.name) found.name = "Please enter your name.";
-  if (!form.phone) found.phone = "Please enter your phone number.";
-
   return found;
 }
 
@@ -606,6 +589,7 @@ const eventTypeChoices = eventTypeOptions.map((type) => ({ value: type, label: t
 const selectedHall = computed(
   () => props.halls.find((hall) => hall.id === form.hallId) ?? props.halls[0],
 );
+const phoneNumber = computed(() => selectedHall.value?.phone ?? null);
 
 /** This modal instance is shared across every hall's "Book Space" button, so
  *  the selection follows whichever one was clicked each time it opens */
@@ -668,12 +652,14 @@ function submitForm() {
     return;
   }
 
+  const { phone, ...bookingDetails } = form;
   emit("submit", {
-    ...form,
+    ...bookingDetails,
+    ...(phone.trim() ? { phone: phone.trim() } : {}),
     slots: form.slots.map(({ date, startTime, endTime, guests }) => ({
       date,
-      startTime,
-      endTime,
+      ...(startTime ? { startTime } : {}),
+      ...(endTime ? { endTime } : {}),
       guests,
     })),
   });

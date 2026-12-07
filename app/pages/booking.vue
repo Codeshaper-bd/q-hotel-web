@@ -220,12 +220,16 @@ async function handleSubmit(event: Event) {
   const note = [readField("note"), readField("specialRequest")]
     .filter(Boolean)
     .join("\n\n");
+  const phoneNumber = readField("phone").replace(/[().]/g, " ").replace(/\s+/g, " ").trim();
+  const phone = phoneNumber
+    ? `${readField("phoneCountryCode")} ${phoneNumber}`.trim()
+    : undefined;
 
   const created = await booking.submit({
     first_name: readField("firstName"),
     last_name: readField("lastName"),
     email: readField("email"),
-    phone: `${readField("phoneCountryCode")} ${readField("phone").replace(/[().]/g, " ").replace(/\s+/g, " ").trim()}`.trim(),
+    ...(phone ? { phone } : {}),
     country_id: Number(readField("country")),
     smoking_preference: readField("smokingPreference") || "non_smoking",
     needs_accessible_room: picked.includes("accessible_room"),

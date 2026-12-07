@@ -67,6 +67,12 @@ export interface RoomBookingLookup {
   currency?: string
 }
 
+export interface RoomBookingCodeLookup {
+  booking_code: string
+  email?: string
+  currency?: string
+}
+
 export interface RoomBookingCreated {
   booking_code: string
   status: string

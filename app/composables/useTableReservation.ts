@@ -42,7 +42,7 @@ export function useTableReservation() {
 
       submittedDetails.value = {
         date: formatReservationDate(request.date),
-        time: `${formatReservationTime(request.startTime)} – ${formatReservationTime(request.endTime)}`,
+        time: formatReservationTimeRange(request.startTime, request.endTime),
         guests: `${request.guests} ${request.guests === 1 ? 'Guest' : 'Guests'}`,
         restaurant: selectedRestaurant.value?.name ?? '',
         referenceId: reservationCode

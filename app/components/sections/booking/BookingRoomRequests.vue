@@ -350,7 +350,7 @@
 
       <div class="mt-6">
         <h3 class=" font-display text-2xl font-semibold text-[#0F0F10]">
-          Special Request (Optional)
+          Special Request
         </h3>
         <textarea
           id="special-request"
