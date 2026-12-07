@@ -1,10 +1,31 @@
-import type { RoomBookingCreated, RoomBookingLookup } from '#shared/types/roomBooking'
+import type { RoomBookingCodeLookup, RoomBookingCreated } from '#shared/types/roomBooking'
 
 /** A fresh lookup on each visit/query change; credentials stay in POST bodies for API calls. */
 export function useBookingLookup() {
   const route = useRoute()
-  const confirmation = ref<RoomBookingCreated | null>(null)
-  const loading = ref(true)
+  const bookingLookupHandoff = useState<RoomBookingCreated | null>('booking-lookup-handoff', () => null)
+  const credentials = computed<RoomBookingCodeLookup | null>(() => {
+    const code = route.query.booking_code
+    const email = route.query.email
+    const currency = route.query.currency
+    if (typeof code !== 'string' || !code.trim()) return null
+    return {
+      booking_code: code.trim(),
+      ...(typeof email === 'string' && email.trim() ? { email: email.trim() } : {}),
+      ...(typeof currency === 'string' && currency ? { currency } : {})
+    }
+  })
+  const initialCredentials = credentials.value
+  const initialHandoff = bookingLookupHandoff.value
+  let hasInitialHandoff = Boolean(
+    initialHandoff
+    && initialCredentials
+    && !initialCredentials.email
+    && !initialCredentials.currency
+    && initialHandoff.booking_code.trim().toUpperCase() === initialCredentials.booking_code.trim().toUpperCase()
+  )
+  const confirmation = ref<RoomBookingCreated | null>(hasInitialHandoff ? initialHandoff : null)
+  const loading = ref(Boolean(initialCredentials && !hasInitialHandoff))
   const lookupError = ref('')
   const downloadingInvoice = ref(false)
   const invoiceError = ref('')
@@ -12,18 +33,12 @@ export function useBookingLookup() {
   let invoiceController: AbortController | undefined
   let stopWatching: (() => void) | undefined
   let requestId = 0
-  const credentials = computed<RoomBookingLookup | null>(() => {
-    const code = route.query.booking_code
-    const email = route.query.email
-    const currency = route.query.currency
-    if (typeof code !== 'string' || !code.trim() || typeof email !== 'string' || !email.trim()) return null
-    return { booking_code: code.trim(), email: email.trim(), ...(typeof currency === 'string' && currency ? { currency } : {}) }
-  })
+  bookingLookupHandoff.value = null
 
   function errorMessage(error: unknown, fallback: string): string {
     const status = (error as { statusCode?: number })?.statusCode
-    if (status === 404) return 'No booking matches this booking code and email. Please check your booking link.'
-    if (status === 422) return 'Please check the booking code, email and currency in your booking link.'
+    if (status === 404) return 'No booking matches this booking code. Please check your booking link.'
+    if (status === 422) return 'Please check the booking code and currency in your booking link.'
     if (status === 429) return 'Too many requests. Please wait a minute and try again.'
     return fallback
   }
@@ -33,13 +48,20 @@ export function useBookingLookup() {
     lookupController?.abort()
     invoiceController?.abort()
     const body = credentials.value
-    confirmation.value = null
     invoiceError.value = ''
     lookupError.value = ''
-    loading.value = false
-    if (!body) return
-    lookupController = new AbortController()
+    if (!body) {
+      confirmation.value = null
+      loading.value = false
+      return
+    }
+    if (hasInitialHandoff) {
+      hasInitialHandoff = false
+      return
+    }
+    confirmation.value = null
     loading.value = true
+    lookupController = new AbortController()
     try {
       const result = await $fetch<RoomBookingCreated>('/api/room-bookings/lookup', {
         method: 'POST', body, signal: lookupController.signal, timeout: 15000, retry: 0,

@@ -53,11 +53,17 @@
       </div>
     </BaseSection>
   </div>
-  <BaseSection v-else container-size="xl" tone="paper" spacing="md" class="mt-[--header-height]">
-    <h1 class="mb-6 font-display text-4xl text-ink">{{ loading && credentials ? 'Loading your booking' : 'Booking details unavailable' }}</h1>
-    <p v-if="loading && credentials" role="status" class="text-muted">Please wait while we load your latest reservation details.</p>
+  <BaseSection v-else container-size="xl" tone="paper" spacing="md" class="mt-[--header-height] min-h-[calc(100svh-var(--header-height))]">
+    <div v-if="loading && credentials" class="flex min-h-[calc(100svh-var(--header-height))] flex-col items-center justify-center gap-4 text-center" role="status" aria-live="polite">
+      <BaseSpinner class="h-8 w-8 text-copper" />
+      <div>
+        <h1 class="mb-2 font-display text-4xl text-ink">Loading your booking</h1>
+        <p class="text-muted">Please wait while we load your latest reservation details.</p>
+      </div>
+    </div>
     <template v-else>
-      <p role="alert" class="text-muted">{{ lookupError || 'Open the booking link containing your booking code and email, or contact the hotel for help.' }}</p>
+      <h1 class="mb-6 font-display text-4xl text-ink">Booking details unavailable</h1>
+      <p role="alert" class="text-muted">{{ lookupError || 'Open the booking link containing your booking code, or contact the hotel for help.' }}</p>
       <div class="mt-6 flex flex-wrap gap-4">
         <button v-if="credentials" type="button" class="border border-line bg-white px-6 py-3 text-ink hover:border-copper" @click="load">Try Again</button>
         <BaseArrowCta to="/contact" variant="gold">Contact Hotel</BaseArrowCta>

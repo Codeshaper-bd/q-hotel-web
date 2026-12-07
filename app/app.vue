@@ -2,13 +2,14 @@
   <div>
     <AppPreloader />
     <NuxtLayout>
-      <NuxtPage :transition="{ onAfterLeave: resetScroll }" />
+      <NuxtPage :transition="pageTransition" />
     </NuxtLayout>
   </div>
 </template>
 
 <script setup lang="ts">
 const { $lenis } = useNuxtApp()
+const route = useRoute()
 
 /**
  * Jumps to the top between the old page leaving and the new one revealing.
@@ -24,4 +25,9 @@ function resetScroll() {
 
   window.scrollTo({ top: 0, behavior: 'instant' })
 }
+
+const pageTransition = computed(() => ({
+  name: route.path === '/booking-confirmed' ? 'booking-confirmation' : 'page',
+  onAfterLeave: resetScroll
+}))
 </script>
