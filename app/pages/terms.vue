@@ -16,7 +16,7 @@
 useSeoMetaData({
   title: "Terms & Conditions",
   description:
-    "Read the Terms & Conditions of Q Hotel Dhaka — reservations, room rates, taxes, payment, cancellation, check-in and check-out, policies, and guest conduct.",
+    "Read the Terms & Conditions of Q Dhaka — reservations, room rates, taxes, payment, cancellation, check-in and check-out, policies, and guest conduct.",
   path: "/terms",
 });
 </script>

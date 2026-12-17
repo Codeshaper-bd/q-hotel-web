@@ -43,7 +43,7 @@
 <script setup lang="ts">
 const settings = useSiteSettings()
 
-const siteName = computed(() => settings.value?.siteName ?? 'Q Hotel Dhaka')
+const siteName = computed(() => settings.value?.siteName ?? 'Q Dhaka')
 
 /** The header sits on paper, so it always takes the dark logo */
 const uploadedLogo = computed(() => settings.value?.branding.logoDark ?? null)

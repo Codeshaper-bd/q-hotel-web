@@ -6,6 +6,18 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+function replaceLegacyBrandName(value: unknown): unknown {
+  if (typeof value === 'string') return value.replaceAll('Q Hotel Dhaka', 'Q Dhaka')
+  if (Array.isArray(value)) return value.map(replaceLegacyBrandName)
+  if (isRecord(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, replaceLegacyBrandName(entry)])
+    )
+  }
+
+  return value
+}
+
 /** GET from the backend API. The payload is unknown until the caller validates it. */
 export function fetchFromBackend(event: H3Event, path: string): Promise<unknown> {
   const { apiBaseUrl } = useRuntimeConfig(event)
@@ -14,7 +26,7 @@ export function fetchFromBackend(event: H3Event, path: string): Promise<unknown>
     baseURL: apiBaseUrl,
     headers: { Accept: 'application/json' },
     timeout: UPSTREAM_TIMEOUT_MS
-  })
+  }).then(replaceLegacyBrandName)
 }
 
 /** Logs the upstream failure and returns an error that is safe for the browser. */

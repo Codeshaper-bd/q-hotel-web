@@ -56,7 +56,7 @@ useHead({
 })
 useSeoMetaData({
   title: 'Payment Unsuccessful',
-  description: 'We could not complete your payment at Q Hotel Dhaka. No amount has been charged.',
+  description: 'We could not complete your payment at Q Dhaka. No amount has been charged.',
   path: '/payment-failed',
 })
 

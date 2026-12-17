@@ -47,7 +47,7 @@
         <span ref="markerRingRef" class="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-champagne/70" />
         <span class="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-champagne shadow-[0_0_18px_4px_rgb(var(--color-champagne)/0.55)]" />
         <span class="absolute left-1/2 top-7 -translate-x-1/2 whitespace-nowrap text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-paper/90">
-          Q Hotel Dhaka
+          Q Dhaka
         </span>
       </div>
     </div>

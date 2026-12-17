@@ -15,7 +15,7 @@
 useSeoMetaData({
   title: "Hotel Policy",
   description:
-    "Read the guest policies of Q Hotel Dhaka — check-in and check-out times, reservation, cancellation, payment, smoking, pet, and house rules.",
+    "Read the guest policies of Q Dhaka — check-in and check-out times, reservation, cancellation, payment, smoking, pet, and house rules.",
   path: "/hotel-policy",
 });
 </script>

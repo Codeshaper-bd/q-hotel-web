@@ -21,7 +21,7 @@
 <script setup lang="ts">
 useSeoMetaData({
   title: 'Dining',
-  description: 'From international favorites to local delicacies, Q Hotel Dhaka restaurants and lounges offer exceptional dining experiences in elegant settings.',
+  description: 'From international favorites to local delicacies, Q Dhaka restaurants and lounges offer exceptional dining experiences in elegant settings.',
   path: '/dining',
 })
 

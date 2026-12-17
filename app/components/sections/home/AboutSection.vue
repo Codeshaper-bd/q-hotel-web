@@ -20,7 +20,7 @@
             <span class="h-0.5 bg-[#C9752D] w-6"></span>
           </div>
           <p class="mt-5 font-display text-2xl font-semibold leading-9 text-ink sm:text-4xl sm:leading-[2.75rem]">
-            Q Hotel Dhaka is a premier hospitality destination in Dhaka, offering refined comfort, exceptional service,
+            Q Dhaka is a premier hospitality destination in Dhaka, offering refined comfort, exceptional service,
             and effortless access to the city's key business, shopping, and cultural attractions, crafted for discerning
             travelers and memorable stays.
           </p>

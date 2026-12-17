@@ -18,7 +18,7 @@ const props = defineProps<{
 
 useSeoMetaData({
   title: props.error.status === 404 ? 'Page Not Found' : 'Something Went Wrong',
-  description: 'The page you are looking for could not be found. Return to Q Hotel Dhaka and continue exploring our rooms, dining, and amenities.',
+  description: 'The page you are looking for could not be found. Return to Q Dhaka and continue exploring our rooms, dining, and amenities.',
   path: '/404'
 })
 

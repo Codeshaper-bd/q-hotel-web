@@ -88,7 +88,7 @@ useHead({
 useSeoMetaData({
   title: "Complete Your Booking",
   description:
-    "Review your stay details and complete your reservation at Q Hotel Dhaka.",
+    "Review your stay details and complete your reservation at Q Dhaka.",
   path: "/booking",
 });
 

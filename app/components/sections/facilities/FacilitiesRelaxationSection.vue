@@ -43,15 +43,15 @@ interface RelaxationImage {
 const relaxationImages: RelaxationImage[] = [
   {
     src: '/images/facilities/pool-1.png',
-    alt: 'Poolside loungers beside the swimming pool at Q Hotel Dhaka',
+    alt: 'Poolside loungers beside the swimming pool at Q Dhaka',
   },
   {
     src: '/images/facilities/pool-2.png',
-    alt: 'Outdoor swimming pool at night at Q Hotel Dhaka',
+    alt: 'Outdoor swimming pool at night at Q Dhaka',
   },
   {
     src: '/images/facilities/pool-3.png',
-    alt: 'Poolside lounge and bar at Q Hotel Dhaka',
+    alt: 'Poolside lounge and bar at Q Dhaka',
   },
 ]
 </script>

@@ -8,7 +8,7 @@ export const useNearbyAttractions = () => {
    * best-fit placeholders until dedicated location photography lands.
    */
   const hotel: HotelLocation = {
-    name: "Q Hotel Dhaka",
+    name: "Q Dhaka",
     address: "Uttara, Dhaka, Bangladesh",
     coordinates: [23.8377208, 90.4572272],
     directionsUrl: "https://maps.app.goo.gl/KAggvEKj6dWVGrQE9",

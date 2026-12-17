@@ -5,7 +5,7 @@
       is-full-screen
       phone-image-class="max-md:!top-auto max-md:!bottom-0 max-md:!left-[-64vw] max-md:!right-auto max-md:!h-auto max-md:!w-[210vw] max-md:max-w-none max-md:[mask-image:linear-gradient(180deg,transparent,#000_18%)]"
       phone-backdrop-class="max-md:bg-[#2A3044]"
-      title="Welcome To Q Hotel Dhaka"
+      title="Welcome To Q Dhaka"
       image="/images/about/about-us.png"
       title-class="max-w-[600px] font-bold"
     >
@@ -27,7 +27,7 @@
 <script setup lang="ts">
 useSeoMetaData({
   title: 'About Us',
-  description: 'Discover the story behind Q Hotel Dhaka — refined comfort, warm hospitality, and personalized service in the heart of the city.',
+  description: 'Discover the story behind Q Dhaka — refined comfort, warm hospitality, and personalized service in the heart of the city.',
   path: '/about'
 })
 </script>

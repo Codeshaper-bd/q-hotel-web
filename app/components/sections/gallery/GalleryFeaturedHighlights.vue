@@ -24,7 +24,7 @@
             <div class="flex flex-col items-center gap-4 sm:flex-row">
               <GalleryPhoto
                 src="/images/gallery/feature-01.jpg"
-                alt="Elegant hotel room with a city view at Q Hotel Dhaka"
+                alt="Elegant hotel room with a city view at Q Dhaka"
                 :width="476"
                 :height="297"
                 aspect-class="aspect-[476/297] w-full"
@@ -36,7 +36,7 @@
               <GalleryCaption title="Relax and unwind in luxury" subtitle="Recharge your body and mind" basis-class="sm:basis-[31.3%]" />
               <GalleryPhoto
                 src="/images/gallery/feature-02.jpg"
-                alt="Outdoor swimming pool at night at Q Hotel Dhaka"
+                alt="Outdoor swimming pool at night at Q Dhaka"
                 :width="481"
                 :height="245"
                 aspect-class="aspect-[481/245] w-full"
@@ -49,7 +49,7 @@
           <div class="flex flex-col gap-4 sm:flex-row lg:basis-[55.98%]">
             <GalleryPhoto
               src="/images/gallery/feature-03.jpg"
-              alt="Q Hotel Dhaka building exterior"
+              alt="Q Dhaka building exterior"
               :width="421"
               :height="557"
               aspect-class="aspect-[421/557] w-full"
@@ -59,7 +59,7 @@
               <div class="flex flex-col items-center gap-4 sm:flex-row">
                 <GalleryPhoto
                   src="/images/gallery/feature-04.jpg"
-                  alt="Fine dining room at Q Hotel Dhaka"
+                  alt="Fine dining room at Q Dhaka"
                   :width="300"
                   :height="296"
                   aspect-class="aspect-[300/296] w-full"
@@ -70,14 +70,14 @@
               <div class="flex gap-4">
                 <GalleryPhoto
                   src="/images/gallery/feature-05.jpg"
-                  alt="Modern bathroom suite at Q Hotel Dhaka"
+                  alt="Modern bathroom suite at Q Dhaka"
                   :width="257"
                   :height="248"
                   aspect-class="aspect-[257/248] w-1/2"
                 />
                 <GalleryPhoto
                   src="/images/gallery/feature-06.jpg"
-                  alt="Fitness center at Q Hotel Dhaka"
+                  alt="Fitness center at Q Dhaka"
                   :width="253"
                   :height="248"
                   aspect-class="aspect-[253/248] w-1/2"
@@ -91,7 +91,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap lg:flex-nowrap">
           <GalleryPhoto
             src="/images/gallery/feature-07.jpg"
-            alt="Lobby lounge seating at Q Hotel Dhaka"
+            alt="Lobby lounge seating at Q Dhaka"
             :width="210"
             :height="261"
             aspect-class="aspect-[210/261] w-full"
@@ -99,7 +99,7 @@
           />
           <GalleryPhoto
             src="/images/gallery/feature-08.jpg"
-            alt="Private dining room at Q Hotel Dhaka"
+            alt="Private dining room at Q Dhaka"
             :width="217"
             :height="261"
             aspect-class="aspect-[217/261] w-full"
@@ -107,7 +107,7 @@
           />
           <GalleryPhoto
             src="/images/gallery/feature-09.jpg"
-            alt="Coffee counter at Q Hotel Dhaka"
+            alt="Coffee counter at Q Dhaka"
             :width="298"
             :height="261"
             aspect-class="aspect-[298/261] w-full"
@@ -120,7 +120,7 @@
           />
           <GalleryPhoto
             src="/images/gallery/feature-10.jpg"
-            alt="Spa treatment room at Q Hotel Dhaka"
+            alt="Spa treatment room at Q Dhaka"
             :width="306"
             :height="261"
             aspect-class="aspect-[306/261] w-full"
@@ -128,7 +128,7 @@
           />
           <GalleryPhoto
             src="/images/gallery/feature-11.jpg"
-            alt="Grand lobby with a water feature at Q Hotel Dhaka"
+            alt="Grand lobby with a water feature at Q Dhaka"
             :width="331"
             :height="261"
             aspect-class="aspect-[331/261] w-full"

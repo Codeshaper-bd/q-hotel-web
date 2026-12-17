@@ -27,7 +27,7 @@
         </p>
 
         <p class="mt-8 text-base font-normal leading-[1.7] text-[#373737] sm:mt-12">
-          At Q Hotel Dhaka, operated by Quality Hospitality Limited, we respect
+          At Q Dhaka, operated by Quality Hospitality Limited, we respect
           your privacy and are committed to protecting the personal information
           you share with us. This Privacy Policy explains how we collect, use,
           store, disclose, and protect your information when you visit our
@@ -220,7 +220,7 @@ const policySections: PolicySection[] = [
           'Billing information',
           'Payment confirmation or transaction reference',
         ],
-        note: 'Where payments are processed through an external payment provider, payment-card details may be collected and processed directly by that provider rather than stored by Q Hotel Dhaka.',
+        note: 'Where payments are processed through an external payment provider, payment-card details may be collected and processed directly by that provider rather than stored by Q Dhaka.',
       },
       {
         title: 'Dining and Event Information',
@@ -287,9 +287,9 @@ const policySections: PolicySection[] = [
     number: '4',
     title: 'Reservations Made Through Third-Party Platforms',
     paragraphs: [
-      'You may reserve Q Hotel Dhaka through third-party booking platforms such as online travel agencies. Those platforms may independently collect and process your information according to their own privacy policies.',
-      'When they provide reservation information to Q Hotel Dhaka, we use that information to manage your booking, provide your stay, communicate with you, and fulfill related hospitality services.',
-      'Third-party booking providers operate independently from Q Hotel Dhaka, and we encourage you to review their privacy policies before providing personal information.',
+      'You may reserve Q Dhaka through third-party booking platforms such as online travel agencies. Those platforms may independently collect and process your information according to their own privacy policies.',
+      'When they provide reservation information to Q Dhaka, we use that information to manage your booking, provide your stay, communicate with you, and fulfill related hospitality services.',
+      'Third-party booking providers operate independently from Q Dhaka, and we encourage you to review their privacy policies before providing personal information.',
     ],
   },
   {
@@ -308,7 +308,7 @@ const policySections: PolicySection[] = [
       'Authentication information',
     ],
     closingParagraphs: [
-      'Q Hotel Dhaka does not necessarily receive or retain complete payment-card information processed directly by external payment providers.',
+      'Q Dhaka does not necessarily receive or retain complete payment-card information processed directly by external payment providers.',
       'Payment providers are responsible for handling payment information according to their own security and privacy requirements.',
     ],
   },
@@ -358,7 +358,7 @@ const policySections: PolicySection[] = [
     number: '8',
     title: 'Marketing Communications',
     paragraphs: [
-      'If you subscribe to Q Hotel Dhaka offers, promotions, newsletters, or other marketing communications, we may use your contact details to send relevant updates.',
+      'If you subscribe to Q Dhaka offers, promotions, newsletters, or other marketing communications, we may use your contact details to send relevant updates.',
     ],
     leadIn: 'You may unsubscribe at any time by:',
     bullets: ['Using the unsubscribe option included in marketing emails, or', 'Contacting us directly'],
@@ -418,7 +418,7 @@ const policySections: PolicySection[] = [
     number: '12',
     title: 'International Data Transfers',
     paragraphs: [
-      'Some service providers used by Q Hotel Dhaka may operate or store information outside Bangladesh.',
+      'Some service providers used by Q Dhaka may operate or store information outside Bangladesh.',
       'Where personal information is transferred internationally, we seek to use appropriate safeguards and reputable service providers in accordance with applicable requirements.',
     ],
   },
@@ -455,7 +455,7 @@ const policySections: PolicySection[] = [
     title: 'Third-Party Websites',
     paragraphs: [
       'Our website may contain links to third-party websites, maps, booking platforms, payment providers, social-media services, or other external services.',
-      'Q Hotel Dhaka is not responsible for the privacy practices, security, or content of third-party websites.',
+      'Q Dhaka is not responsible for the privacy practices, security, or content of third-party websites.',
       'Please review the privacy policy of any third-party service before providing personal information.',
     ],
   },
@@ -484,7 +484,7 @@ const policySections: PolicySection[] = [
       'If you have questions, concerns, or requests relating to this Privacy Policy or your personal information, please contact:',
     ],
     contact: {
-      name: 'Q Hotel Dhaka',
+      name: 'Q Dhaka',
       address:
         'Plot C-11, Road – Swadesh Avenue, Block A, Shornali Abashon, Swadesh, Purbachal Expressway, Barua, Khilkhet, Dhaka 1229, Bangladesh.',
       addressNote:

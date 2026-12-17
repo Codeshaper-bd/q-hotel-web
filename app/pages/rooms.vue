@@ -36,7 +36,7 @@ import { parseBookingRouteQuery, toBookingRouteQuery } from "#imports";
 useSeoMetaData({
   title: "Rooms & Suites",
   description:
-    "Browse every room and suite at Q Hotel Dhaka — elegant accommodations with modern comforts, sophisticated interiors, and everything you need for a relaxing stay.",
+    "Browse every room and suite at Q Dhaka — elegant accommodations with modern comforts, sophisticated interiors, and everything you need for a relaxing stay.",
   path: "/rooms",
 });
 

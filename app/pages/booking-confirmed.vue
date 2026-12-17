@@ -74,7 +74,7 @@
 
 <script setup lang="ts">
 useHead({ meta: [{ name: 'robots', content: 'noindex, nofollow' }, { name: 'referrer', content: 'no-referrer' }] })
-useSeoMetaData({ title: 'Booking Details', description: 'Your booking request and reservation details at Q Hotel Dhaka.', path: '/booking-confirmed' })
+useSeoMetaData({ title: 'Booking Details', description: 'Your booking request and reservation details at Q Dhaka.', path: '/booking-confirmed' })
 const { confirmation, loading, lookupError, credentials, load, downloadingInvoice, invoiceError, downloadInvoice } = useBookingLookup()
 const view = computed(() => confirmation.value ? bookingConfirmationView(confirmation.value) : null)
 const pinnedCurrency = useState<string | null>('currency-pinned', () => null)

@@ -84,7 +84,7 @@
       v-if="!missingFinal"
       data-b-lights
       :src="FINAL_RENDER_SRC"
-      alt="Exterior view of Q Hotel Dhaka illuminated at night."
+      alt="Exterior view of Q Dhaka illuminated at night."
       width="1390"
       height="1132"
       loading="lazy"

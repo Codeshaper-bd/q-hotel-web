@@ -2,7 +2,7 @@
   <div>
     <PageBanner
       title="Stay Close to Where Business Happens"
-      description="Discover key business districts, convention centers, corporate destinations, and essential locations conveniently accessible from Q Hotel Dhaka."
+      description="Discover key business districts, convention centers, corporate destinations, and essential locations conveniently accessible from Q Dhaka."
       :breadcrumb="[
         { label: 'Home', to: '/' },
         { label: 'Nearby Locations' },
@@ -34,7 +34,7 @@
 useSeoMetaData({
   title: "Nearby Attractions",
   description:
-    "Key business districts, convention centers, and corporate destinations conveniently accessible from Q Hotel Dhaka — Hazrat Shahjalal Airport, ICCB, BCFCC, and Adamjee EPZ.",
+    "Key business districts, convention centers, and corporate destinations conveniently accessible from Q Dhaka — Hazrat Shahjalal Airport, ICCB, BCFCC, and Adamjee EPZ.",
   path: "/nearby-locations",
 });
 </script>

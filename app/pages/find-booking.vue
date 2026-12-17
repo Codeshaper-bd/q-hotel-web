@@ -32,7 +32,7 @@
 <script setup lang="ts">
 useSeoMetaData({
   title: 'Find My Booking',
-  description: 'View your Q Hotel Dhaka reservation using your booking code.',
+  description: 'View your Q Dhaka reservation using your booking code.',
   path: '/find-booking'
 })
 </script>

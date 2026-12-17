@@ -28,9 +28,9 @@
       </p>
 
       <p class="mt-8 text-base text-ink/70">
-        Welcome to Q Hotel Dhaka. These Terms & Conditions govern your use of our
+        Welcome to Q Dhaka. These Terms & Conditions govern your use of our
         website and the booking, accommodation, dining, event, and other
-        hospitality services provided by Q Hotel Dhaka, operated by Quality
+        hospitality services provided by Q Dhaka, operated by Quality
         Hospitality Limited.
       </p>
 
@@ -138,7 +138,7 @@ const policySections: PolicySection[] = [
     number: "1",
     title: "Reservations & Bookings",
     paragraphs: [
-      "All reservations are subject to room availability and confirmation by Q Hotel Dhaka.",
+      "All reservations are subject to room availability and confirmation by Q Dhaka.",
       "When making a reservation, guests must provide accurate and complete information, including their name, contact information, stay dates, number of guests, and any other information requested during the booking process.",
       "A reservation is considered confirmed only after a valid booking confirmation or reservation reference has been issued.",
       "Rates, room availability, packages, promotions, and booking conditions may change depending on the selected dates and rate plan.",
@@ -188,11 +188,11 @@ const policySections: PolicySection[] = [
       "Depending on the selected rate or booking option, guests may be offered:",
     bullets: [
       "Pay Now: Payment is collected during the online reservation process using an available payment method.",
-      "Pay at Property: Where available, payment may be made directly at Q Hotel Dhaka according to the conditions associated with the selected reservation.",
+      "Pay at Property: Where available, payment may be made directly at Q Dhaka according to the conditions associated with the selected reservation.",
     ],
     closingParagraphs: [
       "Some promotional, advance-purchase, or special rates may require full or partial prepayment.",
-      "Q Hotel Dhaka reserves the right to request payment authorization, advance payment, or a security deposit where applicable.",
+      "Q Dhaka reserves the right to request payment authorization, advance payment, or a security deposit where applicable.",
     ],
   },
   {
@@ -211,7 +211,7 @@ const policySections: PolicySection[] = [
       "The payment provider cannot complete the transaction",
     ],
     closingParagraphs: [
-      "If a payment fails, guests may attempt the payment again using an available payment method or contact Q Hotel Dhaka for assistance.",
+      "If a payment fails, guests may attempt the payment again using an available payment method or contact Q Dhaka for assistance.",
     ],
   },
   {
@@ -231,7 +231,7 @@ const policySections: PolicySection[] = [
       "Early check-in may be requested during the booking process or by contacting the hotel.",
       "Early check-in is subject to room availability and is not guaranteed.",
       "Additional charges may apply depending on the requested arrival time. Where an early check-in charge applies during online booking, the applicable amount will be included in the booking price breakdown.",
-      "Guests are encouraged to contact Q Hotel Dhaka in advance to confirm availability and applicable charges.",
+      "Guests are encouraged to contact Q Dhaka in advance to confirm availability and applicable charges.",
     ],
   },
   {
@@ -298,7 +298,7 @@ const policySections: PolicySection[] = [
     number: "13",
     title: "Accessibility Requests",
     paragraphs: [
-      "Q Hotel Dhaka aims to accommodate guests requiring accessible rooms or additional assistance.",
+      "Q Dhaka aims to accommodate guests requiring accessible rooms or additional assistance.",
       "Accessible rooms and facilities are subject to availability.",
       "Guests with specific accessibility requirements are encouraged to provide details during booking or contact the hotel in advance so appropriate arrangements can be discussed.",
     ],
@@ -356,7 +356,7 @@ const policySections: PolicySection[] = [
     title: "Special Requests",
     paragraphs: [
       "Guests may submit special requests during the reservation process.",
-      "We will make reasonable efforts to accommodate such requests; however, special requests are not guaranteed unless specifically confirmed by Q Hotel Dhaka.",
+      "We will make reasonable efforts to accommodate such requests; however, special requests are not guaranteed unless specifically confirmed by Q Dhaka.",
       "Some requests may involve additional fees.",
     ],
   },
@@ -396,7 +396,7 @@ const policySections: PolicySection[] = [
       "Public areas or facilities",
     ],
     closingParagraphs: [
-      "Q Hotel Dhaka reserves the right to charge the guest for verified repair, replacement, or additional cleaning costs.",
+      "Q Dhaka reserves the right to charge the guest for verified repair, replacement, or additional cleaning costs.",
     ],
   },
   {
@@ -412,7 +412,7 @@ const policySections: PolicySection[] = [
     number: "22",
     title: "Pets",
     paragraphs: [
-      "Pets are not permitted at Q Hotel Dhaka, unless otherwise specifically authorized by hotel management or required under applicable accessibility laws.",
+      "Pets are not permitted at Q Dhaka, unless otherwise specifically authorized by hotel management or required under applicable accessibility laws.",
       "Guests requiring assistance relating to a service animal should contact the hotel before arrival.",
     ],
   },
@@ -451,7 +451,7 @@ const policySections: PolicySection[] = [
     number: "25",
     title: "Website Information",
     paragraphs: [
-      "Q Hotel Dhaka aims to ensure that information presented on its website is accurate and current.",
+      "Q Dhaka aims to ensure that information presented on its website is accurate and current.",
       "However, hotel information—including room availability, photographs, amenities, menus, pricing, operating hours, and other content—may occasionally change.",
       "Images are provided for general representation. Individual rooms, views, furnishings, layouts, and facilities may vary.",
     ],
@@ -489,7 +489,7 @@ const policySections: PolicySection[] = [
     ],
     closingParagraphs: [
       "These services may be governed by their own terms and policies.",
-      "Q Hotel Dhaka is not responsible for the independent terms, privacy practices, availability, or performance of third-party services.",
+      "Q Dhaka is not responsible for the independent terms, privacy practices, availability, or performance of third-party services.",
     ],
   },
   {
@@ -505,7 +505,7 @@ const policySections: PolicySection[] = [
     number: "29",
     title: "Limitation of Liability",
     paragraphs: [
-      "To the extent permitted by applicable law, Q Hotel Dhaka will not be responsible for losses resulting from circumstances beyond its reasonable control.",
+      "To the extent permitted by applicable law, Q Dhaka will not be responsible for losses resulting from circumstances beyond its reasonable control.",
       "Such circumstances may include severe weather, natural disasters, government restrictions, transportation disruption, utility outages, civil emergencies, telecommunications failures, or other force majeure events.",
       "Nothing in these Terms & Conditions is intended to exclude rights or liabilities that cannot legally be excluded.",
     ],
@@ -514,7 +514,7 @@ const policySections: PolicySection[] = [
     number: "30",
     title: "Changes to These Terms",
     paragraphs: [
-      "Q Hotel Dhaka may update these Terms & Conditions periodically to reflect changes to hotel services, booking procedures, policies, technology, or applicable requirements.",
+      "Q Dhaka may update these Terms & Conditions periodically to reflect changes to hotel services, booking procedures, policies, technology, or applicable requirements.",
       "The latest version will be published on this page with an updated revision date.",
       "Terms applicable to an existing confirmed reservation will generally be those communicated or accepted in connection with that reservation, subject to applicable law.",
     ],
@@ -526,7 +526,7 @@ const policySections: PolicySection[] = [
       "If you have questions about a reservation, payment, hotel policy, or these Terms & Conditions, our team will be happy to assist you.",
     ],
     contact: {
-      name: "Q Hotel Dhaka",
+      name: "Q Dhaka",
       address:
         "Plot C-11, Block A, Sector 1, Purbachal Road, Dhaka 1229, Bangladesh",
       phone: "+88-01713377700",
