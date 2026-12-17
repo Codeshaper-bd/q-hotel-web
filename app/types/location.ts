@@ -21,4 +21,10 @@ export interface HotelLocation {
   coordinates: LatLngTuple
   /** Deep link to the hotel's Google Maps place page */
   directionsUrl: string
+  /** Static airport-to-hotel route shown on the location map */
+  airportRoute?: {
+    originName: string
+    distanceText: string
+    coordinates: LatLngTuple[]
+  }
 }

@@ -9,9 +9,29 @@ export const useNearbyAttractions = () => {
    */
   const hotel: HotelLocation = {
     name: "Q Dhaka",
-    address: "Uttara, Dhaka, Bangladesh",
-    coordinates: [23.8377208, 90.4572272],
-    directionsUrl: "https://maps.app.goo.gl/KAggvEKj6dWVGrQE9",
+    address: "Block A, Swadesh Purbachal Express, Swarnili Abason, Plot C-11, Road Swadesh Avenue, Dhaka 1229",
+    coordinates: [23.8375278, 90.4576389],
+    directionsUrl: "https://www.google.com/maps/dir/?api=1&origin=Hazrat+Shahjalal+International+Airport&destination=23.8375278%2C90.4576389&travelmode=driving",
+    airportRoute: {
+      originName: "Hazrat Shahjalal International Airport",
+      distanceText: "Approx. 8 km by road",
+      // Static route follows Airport Road to Kuril, then Purbachal Expressway.
+      // Coordinates are [latitude, longitude], matching the map pin convention.
+      coordinates: [
+        [23.8433472, 90.3977833],
+        [23.8408, 90.4032],
+        [23.8374, 90.4095],
+        [23.8338, 90.4148],
+        [23.8295, 90.4189],
+        [23.825, 90.4204],
+        [23.8252, 90.4243],
+        [23.8274, 90.43],
+        [23.8301, 90.437],
+        [23.833, 90.444],
+        [23.836, 90.451],
+        [23.8375278, 90.4576389],
+      ],
+    },
   };
 
   const attractions: NearbyAttraction[] = [
