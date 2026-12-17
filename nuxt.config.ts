@@ -41,7 +41,13 @@ export default defineNuxtConfig({
   image: {
     // Lets uploaded media be resized and converted. Add further media hosts
     // with NUXT_IMAGE_DOMAINS
-    domains: [new URL(apiBaseUrl).host],
+    domains: [
+      new URL(apiBaseUrl).host,
+      'images.unsplash.com',
+      'cdn.prod.website-files.com',
+      'static.wixstatic.com',
+      'images.ctfassets.net'
+    ],
     format: ['avif', 'webp'],
     screens: {
       xs: 320,

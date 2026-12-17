@@ -16,6 +16,7 @@
       title="Meetings & Events"
       description="Our event venues will appear here soon. Contact us to plan your event."
     />
+    <CateringSection title="Catering Service" title-placement="section" />
     <DiningSection v-if="restaurants.length" :restaurants="restaurants" />
     <BaseEmptySection
       v-else
