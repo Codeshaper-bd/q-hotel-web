@@ -226,15 +226,15 @@ interface SlideImage {
 const slideImages: [SlideImage, ...SlideImage[]] = [
   {
     src: "/images/rooms/long-stays.png",
-    alt: "Spacious bedroom prepared for a long stay at Q Hotel Dhaka",
+    alt: "Spacious bedroom prepared for a long stay at Q Dhaka",
   },
   {
     src: "/images/rooms/presidential-suite-1.jpg",
-    alt: "Presidential Suite living area at Q Hotel Dhaka",
+    alt: "Presidential Suite living area at Q Dhaka",
   },
   {
     src: "/images/rooms/executive-1.jpg",
-    alt: "Executive Suite bedroom at Q Hotel Dhaka",
+    alt: "Executive Suite bedroom at Q Dhaka",
   },
 ];
 

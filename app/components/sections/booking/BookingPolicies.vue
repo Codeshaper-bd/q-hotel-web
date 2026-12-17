@@ -145,22 +145,6 @@
         my reservation.
       </p>
 
-      <p
-        class="mt-8 flex items-center justify-center gap-2 text-center text-lg font-medium text-[#008000]"
-      >
-        <svg
-          class="h-4 w-4 shrink-0"
-          viewBox="0 0 16 16"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            d="M8 1.333A6.667 6.667 0 1014.667 8 6.674 6.674 0 008 1.333zm3.53 5.137l-4 4a.667.667 0 01-.943 0l-2-2a.667.667 0 11.943-.943L7 9.057l3.53-3.53a.667.667 0 01.943.943z"
-          />
-        </svg>
-        Book now and lock in this great deal. Prices may increase if you wait.
-      </p>
-
       <!-- Payment is at the property: the request is saved as pending and
            staff confirm it, so the button says "confirm", not "pay" -->
       <p v-if="submitMessage" role="alert" class="mt-6 text-center text-base font-medium text-[#B3261E]">

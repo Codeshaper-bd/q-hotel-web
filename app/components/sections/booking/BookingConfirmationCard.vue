@@ -10,7 +10,7 @@
         <svg class="h-4 w-4 text-copper" viewBox="0 0 51 50" fill="currentColor" aria-hidden="true">
           <path v-for="(markPath, index) in qHotelLogoPaths" :key="index" :d="markPath" />
         </svg>
-        Q Hotel Dhaka
+        Q Dhaka
       </p>
       <h2 class="mt-2 font-display text-2xl text-ink">{{ room.name }}</h2>
       <p class="mt-1 text-sm text-ink/60">Plot C-11, Block A, Sector 1, Purbachal Road, Dhaka 1229</p>

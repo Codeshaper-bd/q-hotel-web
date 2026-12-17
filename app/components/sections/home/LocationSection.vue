@@ -29,7 +29,7 @@ useWordReveal(titleRef);
         ref="titleRef"
         class="section-title text-center text-paper"
       >
-        Explore Q Hotel Dhaka
+        Explore Q Dhaka
       </h2>
     </BaseContainer>
 

@@ -105,7 +105,7 @@
             <circle cx="12" cy="12" r="3.25" />
             <path stroke-linecap="round" d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
           </svg>
-          QHOTEL
+          QDhaka
         </button>
 
         <!-- Zoom. Real buttons: keyboard-reachable. -->
@@ -209,9 +209,8 @@ const PALETTE = {
   park: '#10301f',
   building: '#0b1420',
   roadMinor: '#18222f',
-  roadMajor: '#6b4f20',
-  roadMajorSubtle: '#3d3018',
-  motorway: '#e0a23c',
+  roadMajor: '#26313e',
+  roadMajorSubtle: '#1d2834',
   casing: '#070e17',
   rail: '#162231',
   label: '#cdd2da',
@@ -240,7 +239,7 @@ const PAINT_BY_LAYER: Record<string, PaintOverrides> = {
   'highway_major_inner': { 'line-color': PALETTE.roadMajor },
   'highway_major_subtle': { 'line-color': PALETTE.roadMajorSubtle },
   'highway_motorway_casing': { 'line-color': PALETTE.casing },
-  'highway_motorway_inner': { 'line-color': PALETTE.motorway },
+  'highway_motorway_inner': { 'line-color': PALETTE.roadMajor },
   'highway_motorway_subtle': { 'line-color': PALETTE.roadMajorSubtle },
   'railway': { 'line-color': PALETTE.rail },
   'railway_minor': { 'line-color': PALETTE.rail },
@@ -301,6 +300,14 @@ function createPinElement(label: string, isHotel: boolean) {
 
   svg.append(path, dot)
   button.append(svg)
+
+  if (isHotel) {
+    const hotelBadge = document.createElement('span')
+    hotelBadge.className = 'map-hotel-badge'
+    hotelBadge.textContent = 'QDhaka'
+    button.append(hotelBadge)
+  }
+
   return button
 }
 
@@ -374,7 +381,9 @@ function scheduleHide(id: string) {
   if (pinnedId === id) {
     return
   }
-  hideTimer = setTimeout(() => card?.remove(), HIDE_DELAY_MS)
+  hideTimer = setTimeout(() => {
+    card?.remove()
+  }, HIDE_DELAY_MS)
 }
 
 function showCard(coordinates: LatLngTuple, content: HTMLElement) {
@@ -441,6 +450,110 @@ function addMarkers() {
     markers.push(
       new maplibre.Marker({ element: pin, anchor: 'bottom' })
         .setLngLat(lngLat(attraction.coordinates))
+        .addTo(map),
+    )
+  }
+}
+
+function addAttractionRoutes() {
+  if (!map) {
+    return
+  }
+
+  const routes = props.attractions
+    .filter(attraction => attraction.id !== 'hazrat-shahjalal-airport')
+    .map(attraction => ({
+      type: 'Feature' as const,
+      properties: { id: attraction.id },
+      geometry: {
+        type: 'LineString' as const,
+        coordinates: [
+          lngLat(attraction.coordinates),
+          lngLat(props.hotel.coordinates),
+        ],
+      },
+    }))
+
+  if (!routes.length) {
+    return
+  }
+
+  map.addSource('attraction-routes', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: routes },
+  })
+  map.addLayer({
+    id: 'attraction-routes-lines',
+    type: 'line',
+    source: 'attraction-routes',
+    layout: {
+      'line-cap': 'round',
+      'line-join': 'round',
+    },
+    paint: {
+      'line-color': '#EED4A3',
+      'line-width': 1.5,
+      'line-opacity': 0.24,
+      'line-dasharray': [1, 4],
+    },
+  })
+}
+
+function addAirportRoute() {
+  const route = props.hotel.airportRoute
+  if (!map || !route || map.getSource('airport-route')) {
+    return
+  }
+
+  map.addSource('airport-route', {
+    type: 'geojson',
+    data: {
+      type: 'Feature',
+      properties: {},
+      geometry: {
+        type: 'LineString',
+        coordinates: route.coordinates.map(point => lngLat(point)),
+      },
+    },
+  })
+  map.addLayer({
+    id: 'airport-route-line',
+    type: 'line',
+    source: 'airport-route',
+    layout: {
+      'line-cap': 'round',
+      'line-join': 'round',
+    },
+    paint: {
+      'line-color': '#E0A23C',
+      'line-width': 5,
+      'line-opacity': 0.9,
+      'line-blur': 0.3,
+    },
+  })
+
+  const routeBadge = document.createElement('div')
+  routeBadge.className = 'map-route-badge'
+  routeBadge.setAttribute('role', 'note')
+  routeBadge.setAttribute(
+    'aria-label',
+    `${route.originName} to ${props.hotel.name}: ${route.distanceText}`,
+  )
+  const routeOrigin = document.createElement('span')
+  routeOrigin.className = 'map-route-badge-origin'
+  routeOrigin.textContent = 'Hazrat Shahjalal Airport'
+
+  const routeDistance = document.createElement('span')
+  routeDistance.className = 'map-route-badge-distance'
+  routeDistance.textContent = route.distanceText
+
+  routeBadge.append(routeOrigin, routeDistance)
+
+  const airportPoint = route.coordinates[0]
+  if (maplibre && airportPoint) {
+    markers.push(
+      new maplibre.Marker({ element: routeBadge, anchor: 'bottom', offset: [0, -42] })
+        .setLngLat(lngLat(airportPoint))
         .addTo(map),
     )
   }
@@ -533,6 +646,8 @@ async function initMap() {
     })
 
     map.once('load', () => {
+      addAttractionRoutes()
+      addAirportRoute()
       addMarkers()
       isMapReady.value = true
       frameEverything(false)
@@ -719,11 +834,64 @@ onBeforeUnmount(() => {
 
 .location-map :deep(.map-pin-hotel) {
   color: #e0a23c;
+  position: relative;
+  z-index: 25 !important;
+}
+
+.location-map :deep(.map-hotel-badge) {
+  background: #02070d;
+  border: 1px solid #e9c588;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.7);
+  color: #ffe0a8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  left: calc(100% + 0.25rem);
+  line-height: 1rem;
+  padding: 0.2rem 0.45rem;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.location-map :deep(.map-route-badge) {
+  align-items: flex-start;
+  background: #02070d;
+  border: 2px solid #e9c588;
+  border-radius: 9999px;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 0.75);
+  color: #ffe0a8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0.75rem;
+  pointer-events: none;
+  white-space: nowrap;
+  /* MapLibre writes each marker's z-index inline; keep this label above the
+     decorative map fade and tint overlays. */
+  z-index: 30 !important;
+}
+
+.location-map :deep(.map-route-badge-origin) {
+  color: rgb(var(--color-paper) / 0.8);
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 0.8rem;
+  text-transform: uppercase;
+}
+
+.location-map :deep(.map-route-badge-distance) {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1rem;
 }
 
 /* Above the edge feather and top overlay, so the card is never dimmed */
 .location-map :deep(.map-card) {
-  z-index: 10;
+  z-index: 40 !important;
 }
 
 /* Hover/click card, per the design: a 378px night panel with 24px padding.

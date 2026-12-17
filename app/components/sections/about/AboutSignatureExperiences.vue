@@ -115,7 +115,7 @@ const stories: Story[] = [
     ],
     image: {
       src: "/images/about/story-1.png",
-      alt: "Q Hotel Dhaka story photograph — heritage and core values",
+      alt: "Q Dhaka story photograph — heritage and core values",
     },
   },
   {
@@ -127,7 +127,7 @@ const stories: Story[] = [
     ],
     image: {
       src: "/images/about/story-2.png",
-      alt: "Q Hotel Dhaka story photograph — company strategy",
+      alt: "Q Dhaka story photograph — company strategy",
     },
   },
   {
@@ -138,7 +138,7 @@ const stories: Story[] = [
     ],
     image: {
       src: "/images/about/story-3.png",
-      alt: "Q Hotel Dhaka story photograph — peaceful and comfortable stays",
+      alt: "Q Dhaka story photograph — peaceful and comfortable stays",
     },
   },
   {
@@ -149,7 +149,7 @@ const stories: Story[] = [
     ],
     image: {
       src: "/images/about/story-4.png",
-      alt: "Q Hotel Dhaka story photograph — celebrations and special moments",
+      alt: "Q Dhaka story photograph — celebrations and special moments",
     },
   },
 ];

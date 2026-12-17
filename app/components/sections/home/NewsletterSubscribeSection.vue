@@ -19,7 +19,7 @@
       >
         Be the first to receive exclusive offers, the latest updates, and
         <br class="hidden sm:block">
-        unforgettable experiences at Q Hotel Dhaka.
+        unforgettable experiences at Q Dhaka.
       </h2>
 
       <form
@@ -95,7 +95,7 @@
   <BaseSuccessDialog
     v-model="isSubscribedOpen"
     title="You're Subscribed"
-    description="Thank you for subscribing. You will now be the first to hear about exclusive offers, the latest updates, and experiences at Q Hotel Dhaka."
+    description="Thank you for subscribing. You will now be the first to hear about exclusive offers, the latest updates, and experiences at Q Dhaka."
   />
 </template>
 

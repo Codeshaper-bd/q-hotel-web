@@ -1,6 +1,6 @@
 # QWEN.md — Q Hotel Web
 
-Premium hotel website for **Q Hotel Dhaka** — a boutique property in Uttara, Dhaka. Built as a fast, accessible, SEO-optimized public-facing site with refined motion and cinematic visual design.
+Premium hotel website for **Q Dhaka** — a boutique property in Uttara, Dhaka. Built as a fast, accessible, SEO-optimized public-facing site with refined motion and cinematic visual design.
 
 ## Tech Stack
 

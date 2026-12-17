@@ -14,6 +14,7 @@
     >
     </PageBanner>
     <VenueShowcaseSection :halls="halls" />
+    <CateringSection />
     <FaqSection :faqs="faqs" is-tight-top />
     <div class="hidden desktop:block desktop:h-[50px]" aria-hidden="true" />
   </div>
@@ -29,7 +30,7 @@ function handleSearch(query: BookingSearchQuery) {
 
 useSeoMetaData({
   title: 'Meetings & Events',
-  description: 'Meetings and events at Q Hotel Dhaka — versatile venues, dedicated planning, and catering for conferences, weddings, and private celebrations.',
+  description: 'Meetings and events at Q Dhaka — versatile venues, dedicated planning, and catering for conferences, weddings, and private celebrations.',
   path: '/meetings-events',
 })
 

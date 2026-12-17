@@ -41,7 +41,13 @@ export default defineNuxtConfig({
   image: {
     // Lets uploaded media be resized and converted. Add further media hosts
     // with NUXT_IMAGE_DOMAINS
-    domains: [new URL(apiBaseUrl).host],
+    domains: [
+      new URL(apiBaseUrl).host,
+      'images.unsplash.com',
+      'cdn.prod.website-files.com',
+      'static.wixstatic.com',
+      'images.ctfassets.net'
+    ],
     format: ['avif', 'webp'],
     screens: {
       xs: 320,
@@ -53,9 +59,9 @@ export default defineNuxtConfig({
     }
   },
   routeRules: {
-    // Cached and re-rendered in the background, so admin edits to the hero
-    // appear within about a minute without a rebuild
-    '/': { swr: 60 },
+    // Homepage content and branding come from the backend; do not let an
+    // edge-cached SSR snapshot keep an outdated logo after admin updates.
+    '/': { headers: { 'Cache-Control': 'no-store, max-age=0, must-revalidate' } },
     '/booking-confirmed': { headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } },
     '/api/room-bookings/lookup': { headers: { 'Cache-Control': 'private, no-store' } },
     '/api/room-bookings/invoice': { headers: { 'Cache-Control': 'private, no-store' } }

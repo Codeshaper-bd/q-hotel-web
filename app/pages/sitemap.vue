@@ -42,7 +42,7 @@ const helpAndSupport = [
 
 useSeoMetaData({
   title: 'Site Map',
-  description: 'Every page of Q Hotel Dhaka in one place — rooms and suites, dining, offers, meetings and events, facilities, policies, and support.',
+  description: 'Every page of Q Dhaka in one place — rooms and suites, dining, offers, meetings and events, facilities, policies, and support.',
   path: '/sitemap',
 })
 </script>

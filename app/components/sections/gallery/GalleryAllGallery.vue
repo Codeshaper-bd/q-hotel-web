@@ -102,7 +102,7 @@
     <BaseLightbox
       v-model:index="lightboxIndex"
       :images="images"
-      label="Q Hotel Dhaka gallery"
+      label="Q Dhaka gallery"
     />
   </BaseSection>
 </template>

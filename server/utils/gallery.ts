@@ -1,6 +1,6 @@
 import type { GalleryCategory, GalleryImage } from '#shared/types/gallery'
 
-const FALLBACK_ALT = 'Q Hotel Dhaka gallery photo'
+const FALLBACK_ALT = 'Q Dhaka gallery photo'
 
 /** Returns null for an entry without a photo to show. */
 export function toGalleryImage(value: unknown): GalleryImage | null {

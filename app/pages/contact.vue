@@ -17,7 +17,7 @@
 <script setup lang="ts">
 useSeoMetaData({
   title: 'Contact Us',
-  description: 'Get in touch with Q Hotel Dhaka — request information, find our address and contact details, or get directions to the hotel.',
+  description: 'Get in touch with Q Dhaka — request information, find our address and contact details, or get directions to the hotel.',
   path: '/contact'
 })
 </script>

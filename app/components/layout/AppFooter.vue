@@ -85,7 +85,7 @@ const linkColumns = [
   {
     title: "Overview",
     links: [
-      { label: "Q Hotel Dhaka", to: "/" },
+      { label: "Q Dhaka", to: "/" },
       { label: "About Us", to: "/about" },
       { label: "Rooms & Suites", to: "/rooms" },
       { label: "Dining", to: "/dining" },
@@ -257,7 +257,7 @@ const linkColumns = [
         >
           <p>
             © {{ copyrightYear }}
-            <span class="text-white">Q Hotel Dhaka.</span> All Rights Reserved
+            <span class="text-white">Q Dhaka.</span> All Rights Reserved
           </p>
           <p>
             Designed &amp; Developed by

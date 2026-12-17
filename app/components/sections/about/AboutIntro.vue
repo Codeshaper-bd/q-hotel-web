@@ -27,9 +27,9 @@
           data-reveal-item
           class="mt-6 text-base leading-7 sm:text-lg font-medium text-[#505155] max-w-[961px]"
         >
-          Welcome to Q Hotel Dhaka, where modern comfort meets warm hospitality in
-          the new heart of the city. Designed for both business and leisure
-          travelers, Q Hotel offers a seamless blend of contemporary style,
+          Welcome to Q Dhaka, where modern comfort meets warm hospitality in the
+          new heart of the city. Designed for both business and leisure
+          travelers, Q Dhaka offers a seamless blend of contemporary style,
           personalized service, and exceptional convenience to ensure every guest
           enjoys a memorable stay.
         </p>
@@ -37,7 +37,7 @@
           data-reveal-item
           class="mt-5 text-base leading-7 text-[#505155] sm:text-lg font-medium max-w-[961px]"
         >
-          At Q Hotel Dhaka, we are committed to creating a relaxing and welcoming
+          At Q Dhaka, we are committed to creating a relaxing and welcoming
           experience from the moment you arrive. Our thoughtfully designed rooms
           and suites feature elegant interiors, modern amenities, and everything
           you need for a comfortable stay. Whether you're visiting for a business
@@ -58,7 +58,7 @@
       >
         <BaseImage
           src="/images/about/about-us-main.png"
-          alt="Q Hotel Dhaka lounge and dining area with warm ambient lighting"
+          alt="Q Dhaka lounge and dining area with warm ambient lighting"
           :width="1138"
           :height="700"
           :quality="90"
@@ -72,7 +72,7 @@
       >
         <BaseImage
           src="/images/about/about-us-sidebar.png"
-          alt="Q Hotel Dhaka dining room with stone feature wall and warm lighting"
+          alt="Q Dhaka dining room with stone feature wall and warm lighting"
           :width="558"
           :height="700"
           :quality="90"

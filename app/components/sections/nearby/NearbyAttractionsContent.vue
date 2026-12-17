@@ -26,7 +26,7 @@
         />
       </div>
       <h2 id="nearby-map-title" class="sr-only">
-        Map of Q Hotel Dhaka and nearby attractions
+        Map of Q Dhaka and nearby attractions
       </h2>
       <h3
         id="explore-nearby-title"

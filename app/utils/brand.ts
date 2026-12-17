@@ -1,5 +1,5 @@
 /**
- * Full Q Hotel Dhaka lockup — mark + "HOTEL" + "DHAKA" as outlines
+ * Full Q Dhaka lockup — mark + "HOTEL" + "DHAKA" as outlines
  * (viewBox 0 0 240 43). Ordered mark → HOTEL → DHAKA so a staggered
  * stroke-draw reads left-to-right the way the logo is read.
  */

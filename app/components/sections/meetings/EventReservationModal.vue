@@ -33,7 +33,7 @@
       <aside class="relative flex flex-col overflow-hidden bg-[#F9F0DB]">
         <BaseImage
           :src="selectedHall?.images[0]?.src ?? '/images/meetings/banquet-hall-1.png'"
-          :alt="`${selectedHall?.name ?? 'Event venue'} at Q Hotel Dhaka`"
+          :alt="`${selectedHall?.name ?? 'Event venue'} at Q Dhaka`"
           :width="600"
           :height="1100"
           sizes="lg:600px"

@@ -44,13 +44,13 @@
                 id="gallery-connect-title"
                 class="section-title mt-8 max-w-[464px]"
               >
-                Stay up to date with Q Hotel Dhaka
+                Stay up to date with Q Dhaka
               </h2>
               <hr class="mt-6 w-[3.75rem] border-t-2 border-gold" />
               <p class="mt-6 max-w-md text-base leading-6 text-[#373737]">
                 Follow us on social media and be the first to know about
                 exclusive offers, special events, and memorable moments at Q
-                Hotel Dhaka.
+                Dhaka.
               </p>
               <div class="mt-4 grid grid-cols-1 gap-7 pt-4 sm:mt-auto sm:grid-cols-3 sm:gap-4">
                 <div
@@ -183,19 +183,19 @@
 const stripPhotos = [
   {
     src: "/images/gallery/feature-07.jpg",
-    alt: "Lobby lounge seating at Q Hotel Dhaka",
+    alt: "Lobby lounge seating at Q Dhaka",
   },
   {
     src: "/images/gallery/feature-08.jpg",
-    alt: "Private dining room at Q Hotel Dhaka",
+    alt: "Private dining room at Q Dhaka",
   },
   {
     src: "/images/gallery/newsletter-01.jpg",
-    alt: "Fine dining hall at Q Hotel Dhaka",
+    alt: "Fine dining hall at Q Dhaka",
   },
   {
     src: "/images/gallery/newsletter-02.jpg",
-    alt: "Courtyard pool at Q Hotel Dhaka",
+    alt: "Courtyard pool at Q Dhaka",
   },
 ];
 

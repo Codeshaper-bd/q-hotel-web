@@ -16,7 +16,7 @@ function toRestaurantImages(value: unknown, restaurantName: string): RestaurantI
 
   return urls.map((src, index) => ({
     src,
-    alt: index === 0 ? `${restaurantName} at Q Hotel Dhaka` : `${restaurantName}, photo ${index + 1}`
+    alt: index === 0 ? `${restaurantName} at Q Dhaka` : `${restaurantName}, photo ${index + 1}`
   }))
 }
 

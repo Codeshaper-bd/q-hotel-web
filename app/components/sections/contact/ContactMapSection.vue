@@ -23,7 +23,7 @@
 import type { HotelLocation } from "~/types/location";
 
 const hotel: HotelLocation = {
-  name: "Q Hotel Dhaka",
+  name: "Q Dhaka",
   address: "Plot C-11, Block A, Sector 1, Purbachal Road, Dhaka 1229",
   coordinates: [23.8377208, 90.4572272],
   directionsUrl: "https://maps.app.goo.gl/KAggvEKj6dWVGrQE9",

@@ -33,7 +33,7 @@
       <FadeReveal>
         <div class="relative flex flex-col items-center text-center">
           <h2 id="experience-title" class="section-title">
-            Experience Q Hotel Dhaka
+            Experience Q Dhaka
           </h2>
           <BaseArrowCta
             to="https://www.facebook.com"
@@ -109,7 +109,7 @@
     <BaseLightbox
       v-model:index="lightboxIndex"
       :images="instagramMoments.map(moment => moment.image)"
-      label="Q Hotel Dhaka guest moments"
+      label="Q Dhaka guest moments"
     />
 
     <!--

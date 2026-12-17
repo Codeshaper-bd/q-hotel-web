@@ -34,7 +34,7 @@
         <!-- col 1-2, row 1: lounge/bar photo -->
         <BentoPhoto
           src="/images/hero/lobby-interior.jpg"
-          alt="Lounge and bar at Q Hotel Dhaka"
+          alt="Lounge and bar at Q Dhaka"
           :width="1136"
           :height="380"
           sizes="xs:100vw sm:100vw lg:64vw"
@@ -188,7 +188,7 @@
              of its two rows on desktop so it never leaves a gap beneath -->
         <BentoPhoto
           src="/images/dining/bbq-restaurant.jpg"
-          alt="Café and restaurant seating at Q Hotel Dhaka"
+          alt="Café and restaurant seating at Q Dhaka"
           :width="568"
           :height="560"
           sizes="xs:100vw sm:50vw lg:28vw"
@@ -199,7 +199,7 @@
         <!-- col 3-4, row 3: reception/lobby photo -->
         <BentoPhoto
           src="/images/hero/lounge-suite.jpg"
-          alt="Reception and lobby at Q Hotel Dhaka"
+          alt="Reception and lobby at Q Dhaka"
           :width="852"
           :height="380"
           sizes="xs:100vw sm:100vw lg:42vw"

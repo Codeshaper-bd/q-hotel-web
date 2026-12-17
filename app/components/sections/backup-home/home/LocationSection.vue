@@ -25,7 +25,7 @@
       <FadeReveal>
         <div class="pointer-events-auto flex flex-col items-center text-center">
           <h2 id="location-title" class="font-display text-4xl text-paper sm:text-5xl">
-            Explore Q Hotel Dhaka
+            Explore Q Dhaka
           </h2>
         </div>
       </FadeReveal>
@@ -98,7 +98,7 @@
 import type { HotelLocation, NearbyAttraction } from '~/types/location'
 
 const hotel: HotelLocation = {
-  name: 'Q Hotel Dhaka',
+  name: 'Q Dhaka',
   address: 'Uttara, Dhaka, Bangladesh',
   coordinates: [23.8377208, 90.4572272],
   directionsUrl: 'https://maps.app.goo.gl/KAggvEKj6dWVGrQE9',

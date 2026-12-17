@@ -44,27 +44,27 @@ import type { FaqItem } from '~/types/faq'
 
 const faqs: FaqItem[] = [
   {
-    question: 'What are the check-in and check-out times at Q Hotel Dhaka?',
+    question: 'What are the check-in and check-out times at Q Dhaka?',
     answer: 'Check-in begins at 2:00 PM and check-out is until 12:00 noon. Early check-in and late check-out can be arranged on request, subject to availability.',
   },
   {
-    question: 'Does Q Hotel Dhaka have in-room Wi-Fi?',
+    question: 'Does Q Dhaka have in-room Wi-Fi?',
     answer: 'Yes. Complimentary high-speed Wi-Fi is available throughout the hotel — in every guest room and across all public areas — for all guests at no additional charge.',
   },
   {
-    question: 'What is the closest airport near Q Hotel Dhaka?',
+    question: 'What is the closest airport near Q Dhaka?',
     answer: 'Hazrat Shahjalal International Airport (DAC) is the nearest airport, roughly 30 to 45 minutes away by car depending on traffic conditions.',
   },
   {
-    question: 'What property amenities are available at Q Hotel Dhaka?',
+    question: 'What property amenities are available at Q Dhaka?',
     answer: 'Guests enjoy an outdoor swimming pool, a fitness centre and spa, multiple dining venues, 24-hour room service, and dedicated meeting and event spaces.',
   },
   {
-    question: 'Does Q Hotel Dhaka have an airport shuttle to Hazrat Shahjalal International Airport (DAC)?',
+    question: 'Does Q Dhaka have an airport shuttle to Hazrat Shahjalal International Airport (DAC)?',
     answer: 'Yes. A private airport shuttle to and from Hazrat Shahjalal International Airport can be arranged. Please contact our concierge in advance to schedule your transfer.',
   },
   {
-    question: 'What are the parking options at Q Hotel Dhaka?',
+    question: 'What are the parking options at Q Dhaka?',
     answer: 'Complimentary on-site parking is available for all guests, with 24-hour security and valet service offered on request.',
   },
 ]
