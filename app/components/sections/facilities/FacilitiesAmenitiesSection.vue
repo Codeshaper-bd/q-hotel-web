@@ -25,7 +25,7 @@ interface Facility {
 
 const facilities: Facility[] = [
   {
-    title: "Airport Shuttle",
+    title: "Airport Transfers",
     description:
       "Travel comfortably with convenient airport transfers designed to make your journey smooth and hassle-free.",
     image: "/images/facilities/airport-shuttle.png",
@@ -53,7 +53,7 @@ const facilities: Facility[] = [
     icon: SwimmingPool,
   },
   {
-    title: "Wellness",
+    title: "Gym & Wellness",
     description:
       "Take a refreshing swim, unwind by the poolside, and enjoy a peaceful escape after a busy day of exploring or work.",
     image: "/images/facilities/wellness.png",
@@ -81,7 +81,7 @@ const facilities: Facility[] = [
   //   icon: Dining,
   // },
   {
-    title: "24hrs Room Service",
+    title: "24hr Room Service",
     description:
       "Experience comfort and convenience with our 24-hour room service, ensuring your needs are taken care of anytime during your stay.",
     image: "/images/facilities/24hrs-room-service.png",
@@ -95,9 +95,9 @@ const facilities: Facility[] = [
     icon: Wifi,
   },
   {
-    title: "IP TV & Personal Assistance",
+    title: "Smart TV & Personal Assistance",
     description:
-      "Access personalized hotel assistance and in-room entertainment through IP TV, making your stay more convenient, connected, and enjoyable.",
+      "Access personalized hotel assistance and in-room entertainment through Smart TV, making your stay more convenient, connected, and enjoyable.",
     image: "/images/facilities/iptv.png",
     icon: Iptv,
   },
