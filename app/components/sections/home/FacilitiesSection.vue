@@ -13,13 +13,13 @@ interface FacilityAmenity {
 }
 
 const amenities: FacilityAmenity[] = [
-  { id: "airport-shuttle", label: "Airport Shuttle", composite: true },
+  { id: "airport-shuttle", label: "Airport Transfers", composite: true },
   { id: "parking", label: "Parking" },
   { id: "dining", label: "Dining", composite: true },
   { id: "swimming-pool", label: "Swimming Pool" },
-  { id: "wellness", label: "Wellness" },
-  { id: "room-service", label: "24hrs Room Service" },
-  { id: "ip-tv", label: "IP TV" },
+  { id: "wellness", label: "Gym & Wellness" },
+  { id: "room-service", label: "24hr Room Service" },
+  { id: "ip-tv", label: "Smart TV" },
   { id: "security", label: "24 Hours Security" },
   { id: "mini-bar", label: "Mini Bar", composite: true },
   { id: "valet-laundry", label: "Valet Laundry", composite: true },

@@ -34,7 +34,7 @@
 
     <BaseContainer size="xl" class="relative w-full !px-4 pb-10 pt-32 md:!px-8 xl:pb-[68px] [@media(max-height:600px)]:!pb-4 [@media(max-height:600px)]:pt-0">
       <div class="relative grid grid-cols-12 gap-3">
-        <div ref="textRef" class="col-span-12 xl:col-span-5 2xl:col-span-6 text-center xl:text-left xl:mb-[94px] xl:w-[700px]">
+        <div ref="textRef" class="col-span-12 xl:col-span-5 2xl:col-span-6 text-center xl:text-left xl:mb-[44px] xl:w-[700px]">
           <div class="overflow-hidden pb-2">
             <h1
               id="home-title"
@@ -51,6 +51,23 @@
           >
             {{ subtitle }}
           </p>
+          <!-- Figma: translucent navy-gradient pill (the photo shows through) with
+               no fixed border, only a champagne light orbiting its edge -->
+          <address
+            ref="locationRef"
+            class="animated-border-loop relative mt-4 inline-flex max-w-full items-center gap-1.5 rounded-full bg-[linear-gradient(98deg,rgba(6,12,20,0.5)_-6.74%,rgba(19,51,93,0.5)_110.78%)] px-4 py-2 text-left text-sm font-[350] not-italic leading-5 text-sand md:h-12 md:py-0 md:text-base md:leading-6 xl:mt-3.5 [@media(max-height:600px)]:hidden"
+          >
+            <span class="flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+              <img
+                src="/images/icons/hero-location.svg"
+                alt=""
+                width="13"
+                height="16"
+                class="h-4 w-[13px]"
+              >
+            </span>
+            <span>{{ HOTEL_ADDRESS }}</span>
+          </address>
         </div>
 
         <div
@@ -83,6 +100,8 @@ const FALLBACK_TITLE =
   "A new hospitality destination where glamour meets tranquility";
 const FALLBACK_SUBTITLE =
   "A refined stay for today’s business traveler, combining effortless convenience, exceptional comfort, and thoughtful services for work and relaxation";
+const HOTEL_ADDRESS =
+  "300 Feet Purbachal Road, Shornali Abashon Prokolpo, Dhaka 1229";
 /** The crop classes are tuned to where the building sits in this photograph */
 const FALLBACK_PHOTO = {
   src: "/images/hero/q-hotel-hero-v3.jpg",
@@ -114,6 +133,7 @@ const bgRef = ref<HTMLElement | null>(null);
 const headlineRef = ref<HTMLElement | null>(null);
 const leadRef = ref<HTMLElement | null>(null);
 const consoleRef = ref<HTMLElement | null>(null);
+const locationRef = ref<HTMLElement | null>(null);
 const { gsap, createContext, prefersReducedMotion } = useGsap();
 /** Flips true as the preloader's curtains open (see AppPreloader) */
 const isPreloaderComplete = useState("preloader-complete", () => false);
@@ -162,6 +182,7 @@ onMounted(() => {
   // covers the page), so nothing flashes before the entrance plays.
   gsap.set(bgRef.value, { scale: 1.12 });
   gsap.set(consoleRef.value, { autoAlpha: 0, y: 32 });
+  if (locationRef.value) gsap.set(locationRef.value, { autoAlpha: 0, y: 12 });
   gsap.set(headlineWords, { yPercent: 110, autoAlpha: 0 });
   if (leadWords.length) gsap.set(leadWords, { autoAlpha: 0, y: 14 });
 
@@ -176,6 +197,9 @@ onMounted(() => {
     // subtle Ken Burns settle that keeps the first frame cinematic.
     tl.to(bgRef.value, { scale: 1, duration: 2.4, ease: "power2.out" }, 0);
     tl.to(consoleRef.value, { autoAlpha: 1, y: 0, duration: 1 }, 1);
+    if (locationRef.value) {
+      tl.to(locationRef.value, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.2);
+    }
 
     // The words replay every time the hero returns to the viewport (the
     // same restart/reset pattern as the About brand mark), so the entrance
