@@ -64,22 +64,7 @@
           :class="['flex flex-col items-center gap-3.5', highlight.widthClass]"
         >
           <FadeReveal :distance="20" :delay="index * 0.06" class="flex flex-col items-center gap-3.5">
-            <!-- Icon placement follows each Figma icon frame (insets are
-                 percentages, so the 80px phone size keeps the geometry) -->
-            <div class="relative size-20 overflow-hidden md:size-[100px]">
-              <div :class="['absolute', highlight.icon.frameClass]">
-                <div :class="['absolute', highlight.icon.artClass]">
-                  <img
-                    :src="highlight.icon.src"
-                    alt=""
-                    :width="highlight.icon.width"
-                    :height="highlight.icon.height"
-                    loading="lazy"
-                    class="block size-full max-w-none"
-                  >
-                </div>
-              </div>
-            </div>
+            <CateringIcon :icon="highlight.icon" class="size-20 md:size-[100px]" />
             <p class="text-lg font-[350] leading-7 text-[#0F0F10] md:text-xl md:leading-[1.875rem]">
               {{ highlight.label }}
             </p>
@@ -88,7 +73,7 @@
       </ul>
 
       <BaseArrowCta
-        to="/contact"
+        to="/meetings-events#catering"
         variant="gold"
         label-class="text-sm !font-medium leading-5"
         class="mt-12"
@@ -102,6 +87,7 @@
 
 <script setup lang="ts">
 import type { ScrollTrigger as ScrollTriggerType } from 'gsap/ScrollTrigger'
+import type { CateringIconAsset } from './CateringIcon.vue'
 
 withDefaults(defineProps<{
   title?: string
@@ -109,23 +95,11 @@ withDefaults(defineProps<{
   title: 'Catering',
 })
 
-/**
- * Line icons from Figma (6674:2820). `frameClass` places the artwork group in
- * its 100px icon frame, `artClass` lets the stroke overhang that group, and
- * width/height are the SVG's own root size.
- */
-interface CateringIcon {
-  src: string
-  width: number
-  height: number
-  frameClass: string
-  artClass: string
-}
-
+/** Line icons from Figma (6674:2820), placed as in their 100px icon frames */
 const ICON_DIR = '/images/meetings/catering'
 
 /** Label widths follow the Figma frames so each label breaks onto two lines */
-const highlights: { label: string, icon: CateringIcon, widthClass: string }[] = [
+const highlights: { label: string, icon: CateringIconAsset, widthClass: string }[] = [
   {
     label: 'Tailored Menus',
     icon: { src: `${ICON_DIR}/icon-tailored-menus.svg`, width: 100, height: 100, frameClass: 'inset-0', artClass: 'inset-0' },
