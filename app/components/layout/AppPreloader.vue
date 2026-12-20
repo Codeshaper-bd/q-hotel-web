@@ -3,7 +3,7 @@
     v-if="isVisible"
     class="app-preloader fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
     role="status"
-    aria-label="Preparing your stay at Q Hotel"
+    aria-label="Preparing your stay at Q Dhaka"
   >
     <!-- Curtain doors: split apart on exit, gold seam on their meeting edges -->
     <div ref="curtainTopRef" class="absolute inset-x-0 top-0 h-1/2 bg-night">

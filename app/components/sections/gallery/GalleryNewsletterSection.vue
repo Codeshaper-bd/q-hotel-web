@@ -126,7 +126,7 @@
 
                 <ul
                   class="flex w-full items-center gap-2 sm:w-auto sm:gap-2.5"
-                  aria-label="Q Hotel on social media"
+                  aria-label="Q Dhaka on social media"
                 >
                   <li
                     v-for="social in socialLinks"
@@ -138,7 +138,7 @@
                       :target="social.url === '#' ? undefined : '_blank'"
                       rel="noopener noreferrer"
                       class="flex aspect-square w-full max-w-[3.75rem] items-center sm:w-[3.75rem] justify-center bg-cream text-ink transition-colors duration-fast hover:text-copper"
-                      :aria-label="`Q Hotel on ${social.label}`"
+                      :aria-label="`Q Dhaka on ${social.label}`"
                     >
                       <svg
                         class="h-6 w-6"
@@ -223,7 +223,7 @@ const blurbs: FeatureBlurb[] = [
   },
   {
     title: "Memorable Moments",
-    subtitle: "Captured at Q Hotel",
+    subtitle: "Captured at Q Dhaka",
     iconPaths: [
       "M4 8a2 2 0 012-2h2l1.5-2h5L16 6h2a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V8z",
       "M12 17a4 4 0 100-8 4 4 0 000 8z",

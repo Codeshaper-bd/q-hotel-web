@@ -22,6 +22,7 @@
         :description="description"
         :ideal-for="idealFor"
         :images="images"
+        :image-quality="90"
       >
         <template #cta>
           <BaseArrowCta to="/contact" variant="gold" class="self-start">
@@ -162,8 +163,8 @@ const idealFor = ['Corporate Meetings', 'Conferences', 'Private Events', 'Celebr
 
 const images = {
   feature: {
-    src: '/images/meetings/catering/catering-hall.jpg',
-    alt: 'An elegant banquet hall at Q Dhaka set with dining tables under coffered ceilings',
+    src: '/images/all/catering.png',
+    alt: 'A chef plating seared salmon with asparagus and edible flowers, wearing a Q Dhaka apron',
   },
   lounge: {
     src: `${ASSET_DIR}/catering-chefs.jpg`,

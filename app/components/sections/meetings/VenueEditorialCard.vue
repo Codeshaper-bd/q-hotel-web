@@ -22,6 +22,7 @@
           :alt="images.feature.alt"
           :width="1200"
           :height="900"
+          :quality="imageQuality"
           sizes="xs:100vw sm:100vw md:50vw lg:50vw"
           class="transition-transform duration-[1200ms] ease-premium group-hover:scale-[1.02]"
         />
@@ -62,6 +63,7 @@
           :alt="images.lounge.alt"
           :width="800"
           :height="600"
+          :quality="imageQuality"
           sizes="xs:100vw sm:100vw md:50vw lg:24vw"
           class="transition-transform duration-[1200ms] ease-premium group-hover:scale-[1.02]"
         />
@@ -112,7 +114,9 @@
               />
             </svg>
 
-            <span class="text-base text-[#505155]">{{ item }}</span>
+            <!-- Avenir's glyphs sit high in the line box, so the label is
+                 nudged down to optically centre it on the checkbox -->
+            <span class="translate-y-0.5 text-base font-[350] leading-6 text-[#505155]">{{ item }}</span>
           </li>
         </ul>
 
@@ -133,6 +137,7 @@
           :alt="images.architectural.alt"
           :width="800"
           :height="600"
+          :quality="imageQuality"
           sizes="xs:100vw sm:100vw md:50vw lg:26vw"
           class="transition-transform duration-[1200ms] ease-premium group-hover:scale-[1.02]"
         />
@@ -157,6 +162,8 @@ withDefaults(defineProps<{
     lounge: EventHallImage
     architectural: EventHallImage
   }
+  /** Compression quality (0–100) for the photographs; unset uses the provider default */
+  imageQuality?: number
 }>(), {
   titleTag: 'h3',
 })

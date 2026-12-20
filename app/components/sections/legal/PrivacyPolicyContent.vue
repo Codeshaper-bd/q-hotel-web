@@ -488,7 +488,7 @@ const policySections: PolicySection[] = [
       address:
         'Plot C-11, Road – Swadesh Avenue, Block A, Shornali Abashon, Swadesh, Purbachal Expressway, Barua, Khilkhet, Dhaka 1229, Bangladesh.',
       addressNote:
-        "Q Hotel's current corporate material lists the hotel complex at this Purbachal location and identifies Quality Hospitality Limited as the associated hospitality company.",
+        "Q Dhaka's current corporate material lists the hotel complex at this Purbachal location and identifies Quality Hospitality Limited as the associated hospitality company.",
       phone: '+88-01713377700',
       email: 'info@qhl.com.bd',
     },

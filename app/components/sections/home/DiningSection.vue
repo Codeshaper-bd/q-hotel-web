@@ -20,7 +20,7 @@
     aria-labelledby="dining-title"
     class="relative isolate overflow-hidden bg-night text-paper"
   >
-    <h2 id="dining-title" class="sr-only">Dining at Q Hotel</h2>
+    <h2 id="dining-title" class="sr-only">Dining at Q Dhaka</h2>
 
     <!-- Wrapper holds the slider buttons, which must not scroll with the slides -->
     <div class="relative">

@@ -165,7 +165,7 @@ const linkColumns = [
             <h2 class="text-base font-medium uppercase text-white">Follow us</h2>
             <ul
               class="mt-[28px] grid grid-cols-[repeat(2,2.5rem)] gap-4 sm:flex sm:items-center"
-              aria-label="Q Hotel on social media"
+              aria-label="Q Dhaka on social media"
             >
               <li v-for="social in socialLinks" :key="social.label">
                 <a
@@ -173,7 +173,7 @@ const linkColumns = [
                   :target="social.url === '#' ? undefined : '_blank'"
                   rel="noopener noreferrer"
                   class="flex size-10 items-center justify-center border border-[#373737] text-[#ACACAC] transition-colors duration-fast hover:border-champagne hover:text-champagne focus-visible:border-champagne focus-visible:text-champagne"
-                  :aria-label="`Q Hotel on ${social.label}`"
+                  :aria-label="`Q Dhaka on ${social.label}`"
                 >
                   <svg
                     class="size-[18px]"

@@ -87,11 +87,11 @@
             Booking with a debit card?
           </p>
           <p class="mt-2 text-base text-[#505155]">
-            Most Q Hotel properties place a hold on a debit card when it is
+            Most Q Dhaka properties place a hold on a debit card when it is
             presented at check-in. The hold amount varies depending on the rate
             type booked and can include the entire price of the stay, plus
             taxes, fees, and a deposit for incidental purchases. These holds are
-            separate from, and in addition to, your billable charges. Q Hotel
+            separate from, and in addition to, your billable charges. Q Dhaka
             typically releases the hold within 5 days of check-out once final
             payment has been received. Depending on your financial institution,
             funds may take up to 14 days or longer to be back in your account. Q

@@ -533,7 +533,7 @@ const PLACEHOLDER_ROWS: AmenityCategory[][] = [
         "Phones: 2",
         "Cordless phone, and Speaker phone",
         "Wireless internet, complimentary",
-        "Wi-Fi is always free for Q Hotel members",
+        "Wi-Fi is always free for Q Dhaka members",
       ],
     },
     {

@@ -36,10 +36,10 @@
                square or softer source would visibly upscale. object-cover
                crops it into the square slot once settled. -->
           <BaseImage
-            src="/images/meetings/catering/catering-hall.jpg"
-            alt="An elegant banquet hall at Q Dhaka set with dining tables under coffered ceilings"
-            :width="2993"
-            :height="1637"
+            src="/images/all/catering.png"
+            alt="A chef plating seared salmon with asparagus and edible flowers, wearing a Q Dhaka apron"
+            :width="1604"
+            :height="981"
             :quality="90"
             sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw xxl:100vw"
           />
