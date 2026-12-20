@@ -14,7 +14,7 @@
     >
     </PageBanner>
     <VenueShowcaseSection :halls="halls" />
-    <CateringSection />
+    <MeetingsCateringSection />
     <FaqSection :faqs="faqs" is-tight-top />
     <div class="hidden desktop:block desktop:h-[50px]" aria-hidden="true" />
   </div>

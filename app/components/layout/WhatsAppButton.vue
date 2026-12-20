@@ -10,7 +10,7 @@
       href="https://wa.me/8801713377700"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with Q Hotel on WhatsApp"
+      aria-label="Chat with Q Dhaka on WhatsApp"
       :class="[
         'fixed bottom-6 right-6 z-30 transition-[opacity,visibility] duration-normal ease-premium motion-reduce:transition-none',
         isHeroInView ? 'invisible opacity-0' : 'visible opacity-100',

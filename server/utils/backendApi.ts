@@ -7,7 +7,8 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function replaceLegacyBrandName(value: unknown): unknown {
-  if (typeof value === 'string') return value.replaceAll('Q Hotel Dhaka', 'Q Dhaka')
+  // Admin content may still say "Q Hotel Dhaka" or "Q Hotel"; the brand is "Q Dhaka"
+  if (typeof value === 'string') return value.replace(/Q Hotel(?: Dhaka)?/g, 'Q Dhaka')
   if (Array.isArray(value)) return value.map(replaceLegacyBrandName)
   if (isRecord(value)) {
     return Object.fromEntries(

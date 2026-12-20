@@ -374,7 +374,7 @@ const checkOut = ref(props.initialQuery?.checkOut ?? (startEmpty ? '' : addDaysI
 const rooms = ref(props.initialQuery?.rooms ?? 1)
 const adults = ref(props.initialQuery?.adults ?? props.defaultAdults)
 const children = ref(props.initialQuery?.children ?? 0)
-const promoCode = ref(props.initialQuery?.promoCode || '0')
+const promoCode = ref(props.initialQuery?.promoCode ?? '')
 
 /** The guests field shows placeholders until the guest makes a selection */
 const placeholders = ref(startEmpty)
@@ -451,7 +451,7 @@ const checkOutValueClass = computed(() => checkOut.value
   : [props.placeholderClass || ['text-base', mutedValueClass.value]])
 
 /** The default "0" means no code was entered */
-const hasRateCode = computed(() => !!promoCode.value && promoCode.value !== '0')
+const hasRateCode = computed(() => !!promoCode.value)
 
 const totalGuests = computed(() => adults.value + children.value)
 

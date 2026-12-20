@@ -166,10 +166,10 @@ const reviews: GuestReview[] = [
 ]
 
 const guestAvatars: ImageAsset[] = [
-  { src: '/images/reviews/guest-avatar-1.jpg', alt: 'Q Hotel guest portrait' },
-  { src: '/images/reviews/guest-avatar-2.jpg', alt: 'Q Hotel guest portrait' },
-  { src: '/images/reviews/guest-avatar-3.jpg', alt: 'Q Hotel guest portrait' },
-  { src: '/images/reviews/guest-avatar-4.jpg', alt: 'Q Hotel guest portrait' },
+  { src: '/images/reviews/guest-avatar-1.jpg', alt: 'Q Dhaka guest portrait' },
+  { src: '/images/reviews/guest-avatar-2.jpg', alt: 'Q Dhaka guest portrait' },
+  { src: '/images/reviews/guest-avatar-3.jpg', alt: 'Q Dhaka guest portrait' },
+  { src: '/images/reviews/guest-avatar-4.jpg', alt: 'Q Dhaka guest portrait' },
 ]
 
 const carouselViewportRef = ref<HTMLElement | null>(null)

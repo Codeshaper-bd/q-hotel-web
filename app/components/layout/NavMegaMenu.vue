@@ -125,7 +125,7 @@
         >
           <BaseImage
             :src="data.imageSrc"
-            :alt="data.imageAlt ?? 'Q Hotel'"
+            :alt="data.imageAlt ?? 'Q Dhaka'"
             :width="300"
             :height="420"
             sizes="300px"

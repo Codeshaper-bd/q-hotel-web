@@ -82,7 +82,7 @@ export default defineNuxtConfig({
     apiBaseUrl,
     public: {
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://example.com',
-      siteName: 'Q Hotel'
+      siteName: 'Q Dhaka'
     }
   }
 })

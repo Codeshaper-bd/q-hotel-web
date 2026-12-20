@@ -196,7 +196,8 @@ select {
   }
 }
 
-.animated-border::after {
+.animated-border::after,
+.animated-border-loop::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -229,11 +230,35 @@ select {
   transition-delay: 200ms;
 }
 
+/* Always-on variant, used instead of .animated-border (so hover never restarts
+   the orbit): the host has no border of its own; a champagne light, brightest
+   at its head and fading away on both sides, keeps circling its edge. The ring
+   follows the host's corner radius, so it also suits pills. */
+.animated-border-loop::after {
+  padding: 1px;
+  border-radius: inherit;
+  opacity: 1;
+  background: conic-gradient(
+    from var(--border-angle),
+    rgb(var(--color-champagne)) 0deg,
+    transparent 70deg,
+    transparent 290deg,
+    rgb(var(--color-champagne)) 360deg
+  );
+  animation: border-orbit 5s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animated-border:hover::after,
   .animated-border:focus-within::after {
     animation: none;
     background: rgb(var(--color-gold));
+  }
+
+  /* No orbit: the light rests on the leading (left) edge, as in the design */
+  .animated-border-loop::after {
+    --border-angle: 270deg;
+    animation: none;
   }
 }
 

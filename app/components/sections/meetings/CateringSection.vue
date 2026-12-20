@@ -1,16 +1,17 @@
 <template>
   <!--
-    Catering (Figma 6606:3): centered title, a square photograph, a copper
+    Catering (Figma 6674:2820): centered title, a square photograph, a copper
     tagline, intro copy, five service highlights and a CTA.
 
-    Scroll motion ("window shrink"): the photograph first appears as a wide
-    landscape window beneath the title, then shrinks smoothly into its square
-    slot while the image inside settles from a slight zoom. The frame is
-    scaled non-uniformly and the image inside is counter-scaled, so the
-    picture never stretches. From md up the section pins once the photograph
-    reaches the top of the viewport (the title scrolls away normally); below
-    md it is an unpinned scrub. Transforms only, so layout never shifts.
-    Reduced-motion visitors get the settled layout with no motion.
+    Scroll motion ("window shrink"): the photograph first appears as a
+    screen-wide window raised to the section's top edge, so it covers the
+    section's top spacing and the (hidden) title, then shrinks smoothly into
+    its square slot while the image inside settles from a slight zoom; the
+    top spacing opens up and the title fades in as it settles. The frame is scaled non-uniformly and the image inside is
+    counter-scaled, so the picture never stretches. From md up the section
+    pins once its top edge reaches the header; below md it is an
+    unpinned scrub. Transforms only, so layout never shifts. Reduced-motion
+    visitors get the settled layout, title included, with no motion.
   -->
   <section
     ref="sectionRef"
@@ -18,21 +19,29 @@
     class="relative overflow-hidden bg-cream py-16 md:py-20 desktop:py-[100px]"
   >
     <BaseContainer size="xl" class="flex flex-col items-center text-center">
-      <BaseTitle id="catering-title">
-        {{ title }}
-      </BaseTitle>
+      <!-- Hidden (by the scroll motion only) until the photograph settles -->
+      <div ref="titleRef">
+        <BaseTitle id="catering-title">
+          {{ title }}
+        </BaseTitle>
+      </div>
 
       <div
         ref="mediaRef"
         class="relative z-10 mt-8 size-[220px] overflow-hidden will-change-transform md:mt-10 md:size-[280px]"
       >
         <div ref="mediaImageRef" class="size-full will-change-transform">
+          <!-- Requested at the photograph's native landscape size and high
+               quality: it starts screen-wide (and slightly zoomed), so a
+               square or softer source would visibly upscale. object-cover
+               crops it into the square slot once settled. -->
           <BaseImage
-            src="/images/meetings/catering/catering-hall.jpg"
-            alt="An elegant banquet hall at Q Dhaka set with dining tables under coffered ceilings"
-            :width="1400"
-            :height="1400"
-            sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw"
+            src="/images/all/catering.png"
+            alt="A chef plating seared salmon with asparagus and edible flowers, wearing a Q Dhaka apron"
+            :width="1604"
+            :height="981"
+            :quality="90"
+            sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw xxl:100vw"
           />
         </div>
       </div>
@@ -43,7 +52,7 @@
         <h3 class="font-display text-[1.75rem] font-normal leading-9 text-[#864926] md:text-4xl md:leading-[2.75rem]">
           Exceptional Taste. Every Occasion.
         </h3>
-        <p class="mt-3.5 max-w-[814px] text-base leading-[1.625rem] text-[#505155] md:text-lg">
+        <p class="mt-3.5 max-w-[814px] text-base font-[350] leading-[1.625rem] text-[#505155] md:text-lg">
           From intimate meetings to grand celebrations, our culinary team thoughtfully crafts menus to complement every occasion at Q Dhaka. Each dining experience is tailored to your event's schedule, service style, guest count and dietary requirements.
         </p>
       </FadeReveal>
@@ -55,17 +64,8 @@
           :class="['flex flex-col items-center gap-3.5', highlight.widthClass]"
         >
           <FadeReveal :distance="20" :delay="index * 0.06" class="flex flex-col items-center gap-3.5">
-            <div class="size-20 md:size-[100px]">
-              <BaseImage
-                :src="highlight.icon"
-                alt=""
-                :width="100"
-                :height="100"
-                sizes="xs:80px md:100px"
-                fit="contain"
-              />
-            </div>
-            <p class="text-lg leading-7 text-[#0F0F10] md:text-xl md:leading-[1.875rem]">
+            <CateringIcon :icon="highlight.icon" class="size-20 md:size-[100px]" />
+            <p class="text-lg font-[350] leading-7 text-[#0F0F10] md:text-xl md:leading-[1.875rem]">
               {{ highlight.label }}
             </p>
           </FadeReveal>
@@ -73,9 +73,9 @@
       </ul>
 
       <BaseArrowCta
-        to="/contact"
+        to="/meetings-events#catering"
         variant="gold"
-        label-class="text-sm font-medium leading-5"
+        label-class="text-sm !font-medium leading-5"
         class="mt-12"
       >
         Explore Our Catering Menu
@@ -87,6 +87,7 @@
 
 <script setup lang="ts">
 import type { ScrollTrigger as ScrollTriggerType } from 'gsap/ScrollTrigger'
+import type { CateringIconAsset } from './CateringIcon.vue'
 
 withDefaults(defineProps<{
   title?: string
@@ -94,16 +95,40 @@ withDefaults(defineProps<{
   title: 'Catering',
 })
 
+/** Line icons from Figma (6674:2820), placed as in their 100px icon frames */
+const ICON_DIR = '/images/meetings/catering'
+
 /** Label widths follow the Figma frames so each label breaks onto two lines */
-const highlights = [
-  { label: 'Tailored Menus', icon: '/images/meetings/catering/icon-tailored-menus.png', widthClass: 'w-[120px]' },
-  { label: 'Flexible Service Styles', icon: '/images/meetings/catering/icon-service-styles.png', widthClass: 'w-[123px]' },
-  { label: 'Dietary Considerations', icon: '/images/meetings/catering/icon-dietary.png', widthClass: 'w-[136px]' },
-  { label: 'Personalized Dining Experiences', icon: '/images/meetings/catering/icon-dining-experience.png', widthClass: 'w-[174px]' },
-  { label: 'Expert Culinary Team', icon: '/images/meetings/catering/icon-culinary-team.png', widthClass: 'w-[128px]' },
-] as const
+const highlights: { label: string, icon: CateringIconAsset, widthClass: string }[] = [
+  {
+    label: 'Tailored Menus',
+    icon: { src: `${ICON_DIR}/icon-tailored-menus.svg`, width: 100, height: 100, frameClass: 'inset-0', artClass: 'inset-0' },
+    widthClass: 'w-[120px]',
+  },
+  {
+    label: 'Flexible Service Styles',
+    icon: { src: `${ICON_DIR}/icon-service-styles.svg`, width: 100, height: 100, frameClass: 'inset-0', artClass: 'inset-0' },
+    widthClass: 'w-[123px]',
+  },
+  {
+    label: 'Dietary Considerations',
+    icon: { src: `${ICON_DIR}/icon-dietary.svg`, width: 76, height: 85, frameClass: 'inset-[8.33%_12.5%]', artClass: 'inset-[-0.72%_-0.8%]' },
+    widthClass: 'w-[136px]',
+  },
+  {
+    label: 'Personalized Dining Experiences',
+    icon: { src: `${ICON_DIR}/icon-dining-experience.svg`, width: 85, height: 72, frameClass: 'inset-[16.67%_8.33%_12.5%_8.33%]', artClass: 'inset-[-0.85%_-0.72%]' },
+    widthClass: 'w-[174px]',
+  },
+  {
+    label: 'Expert Culinary Team',
+    icon: { src: `${ICON_DIR}/icon-culinary-team.svg`, width: 68, height: 85, frameClass: 'inset-[8.33%_16.67%_8.32%_16.67%]', artClass: 'inset-[-0.72%_-0.9%]' },
+    widthClass: 'w-[128px]',
+  },
+]
 
 const sectionRef = ref<HTMLElement | null>(null)
+const titleRef = ref<HTMLElement | null>(null)
 const mediaRef = ref<HTMLElement | null>(null)
 const mediaImageRef = ref<HTMLElement | null>(null)
 const detailsRef = ref<HTMLElement | null>(null)
@@ -127,14 +152,30 @@ function headerHeight() {
   return document.querySelector('header')?.getBoundingClientRect().bottom ?? readHeaderHeight()
 }
 
+/** Untransformed distance from `ancestor`'s top edge to `element`'s */
+function offsetWithin(element: HTMLElement, ancestor: HTMLElement) {
+  let top = 0
+  let current: HTMLElement | null = element
+  while (current && current !== ancestor) {
+    top += current.offsetTop
+    current = current.offsetParent as HTMLElement | null
+  }
+  return top
+}
+
 /**
  * Scrubs the frame from `measureStart()` down to its square slot. The frame
  * scales non-uniformly from its top edge; the image inside is counter-scaled
- * to always cover the frame at a uniform scale, so it never distorts.
+ * to always cover the frame at a uniform scale, so it never distorts. The
+ * frame also starts raised to the section's top edge, covering its top
+ * spacing and the hidden title, and settles back into its slot as the title
+ * fades in.
  */
 function createWindowShrink(
+  section: HTMLElement,
   media: HTMLElement,
   image: HTMLElement,
+  title: HTMLElement,
   measureStart: () => WindowSize,
   scrollTrigger: ScrollTrigger.Vars,
   /** Content below the photograph, faded in over the last stretch */
@@ -146,10 +187,12 @@ function createWindowShrink(
 
   const setMediaScaleX = gsap.quickSetter(media, 'scaleX')
   const setMediaScaleY = gsap.quickSetter(media, 'scaleY')
+  const setMediaY = gsap.quickSetter(media, 'y', 'px')
   const setImageScaleX = gsap.quickSetter(image, 'scaleX')
   const setImageScaleY = gsap.quickSetter(image, 'scaleY')
   const state = { progress: 0 }
   let startScale = { x: 1, y: 1 }
+  let startY = 0
 
   const measure = () => {
     // offsetWidth/Height ignore transforms: always the settled slot size
@@ -158,6 +201,8 @@ function createWindowShrink(
       x: Math.max(1, start.width / media.offsetWidth),
       y: Math.max(1, start.height / media.offsetHeight),
     }
+    // Raise the frame from its slot up to the section's top edge
+    startY = -offsetWithin(media, section)
   }
 
   const render = () => {
@@ -166,6 +211,7 @@ function createWindowShrink(
     const cover = Math.max(scaleX, scaleY) * gsap.utils.interpolate(START_ZOOM, 1, state.progress)
     setMediaScaleX(scaleX)
     setMediaScaleY(scaleY)
+    setMediaY(gsap.utils.interpolate(startY, 0, state.progress))
     setImageScaleX(cover / scaleX)
     setImageScaleY(cover / scaleY)
   }
@@ -185,12 +231,17 @@ function createWindowShrink(
     },
   })
 
+  // The title stays hidden under the large photograph until it has settled
+  gsap.set(title, { autoAlpha: 0 })
+
   timeline.to(state, {
     progress: 1,
     ease: 'power2.inOut',
     duration: 1,
     onUpdate: render,
   })
+
+  timeline.to(title, { autoAlpha: 1, ease: 'power2.out', duration: 0.2 }, 0.8)
 
   // The content below sits under the large photograph; reveal it only once
   // the photograph has nearly settled, so the two never visibly overlap
@@ -210,8 +261,9 @@ onMounted(async () => {
   const section = sectionRef.value
   const media = mediaRef.value
   const image = mediaImageRef.value
+  const title = titleRef.value
   const details = detailsRef.value ?? undefined
-  if (!section || !media || !image || !gsap || !ScrollTrigger || prefersReducedMotion.value) {
+  if (!section || !media || !image || !title || !gsap || !ScrollTrigger || prefersReducedMotion.value) {
     return
   }
 
@@ -222,22 +274,23 @@ onMounted(async () => {
   // clear them explicitly whenever a breakpoint's setup is torn down
   const clearTransforms = () => gsap.set([media, image], { clearProps: 'transform' })
 
-  // md+: the title scrolls away normally. Once the photograph's top edge is
-  // just below the fixed header the section pins, and the photograph shrinks
-  // from a window filling the rest of the viewport into its square slot.
+  // md+: once the section's top edge is just below the fixed header it pins,
+  // and the photograph shrinks from a screen-wide window filling the rest of
+  // the viewport into its square slot.
   mediaMatcher.add('(min-width: 768px)', () => {
-    const gap = 40
     const context = createContext(() => {
       createWindowShrink(
+        section,
         media,
         image,
+        title,
         () => ({
-          width: Math.min(section.clientWidth - 64, 1656),
-          height: window.innerHeight - headerHeight() - gap * 2,
+          width: section.clientWidth,
+          height: window.innerHeight - headerHeight(),
         }),
         {
-          trigger: media,
-          start: () => `top top+=${headerHeight() + gap}`,
+          trigger: section,
+          start: () => `top top+=${headerHeight()}`,
           end: '+=130%',
           pin: section,
           scrub: 1,
@@ -253,19 +306,21 @@ onMounted(async () => {
     }
   })
 
-  // Below md: no pin. The photograph starts as a wide 4:3 window and shrinks
-  // into its slot as it travels up the viewport.
+  // Below md: no pin. The photograph starts as a screen-wide 4:3 window and
+  // shrinks into its slot as it travels up the viewport.
   mediaMatcher.add('(max-width: 767px)', () => {
     const context = createContext(() => {
       createWindowShrink(
+        section,
         media,
         image,
+        title,
         () => {
-          const width = section.clientWidth - 40
+          const width = section.clientWidth
           return { width, height: width * 0.75 }
         },
         {
-          trigger: media,
+          trigger: section,
           start: 'top 90%',
           end: 'top 30%',
           scrub: 0.8,
